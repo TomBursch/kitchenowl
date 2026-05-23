@@ -7,7 +7,8 @@ def importExpense(household: Household, args: dict):
     expense = Expense()
     expense.household = household
     expense.name = args["name"]
-    expense.date = datetime.fromtimestamp(args["date"] / 1000, timezone.utc)
+    if "date" in args:
+        expense.date = datetime.fromtimestamp(args["date"] / 1000, timezone.utc)
     expense.amount = args["amount"]
     if "photo" in args:
         expense.photo = file_has_access_or_download(args["photo"])
@@ -16,7 +17,7 @@ def importExpense(household: Household, args: dict):
         if not category:
             category = ExpenseCategory()
             category.name = args["category"]["name"]
-            category.color = args["category"]["color"]
+            category.color = args["category"].get("color")
             category.household_id = household.id
             category = category.save()
         expense.category = category

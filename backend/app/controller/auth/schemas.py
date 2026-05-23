@@ -1,82 +1,55 @@
-from marshmallow import fields, Schema
+from typing import Annotated, Self
+
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    StringConstraints,
+    model_validator,
+)
 
 from app.config import EMAIL_MANDATORY
+from app.helpers.validators import (
+    Email,
+    validate_non_blank,
+    validate_non_empty_no_at,
+)
+
+NonBlankStr = Annotated[str, StringConstraints(min_length=1, strip_whitespace=True)]
+# Passwords must be kept verbatim (no stripping), only blank ones are rejected
+Password = Annotated[str, AfterValidator(validate_non_blank)]
 
 
-class Login(Schema):
-    username = fields.String(required=True, validate=lambda a: a and not a.isspace())
-    password = fields.String(
-        required=True,
-        validate=lambda a: a and not a.isspace(),
-        load_only=True,
-    )
-    device = fields.String(
-        required=False,
-        validate=lambda a: a and not a.isspace(),
-        load_only=True,
-    )
+class Login(BaseModel):
+    username: NonBlankStr
+    password: Password
+    device: NonBlankStr | None = None
 
 
-class Signup(Schema):
-    username = fields.String(
-        required=True, validate=lambda a: a and not a.isspace() and "@" not in a
-    )
-    email = fields.String(
-        required=EMAIL_MANDATORY,
-        validate=lambda a: a and not a.isspace() and "@" in a,
-        load_only=True,
-    )
-    name = fields.String(required=True, validate=lambda a: a and not a.isspace())
-    password = fields.String(
-        required=True,
-        validate=lambda a: a and not a.isspace(),
-        load_only=True,
-    )
-    device = fields.String(
-        required=False,
-        validate=lambda a: a and not a.isspace(),
-        load_only=True,
-    )
+class Signup(BaseModel):
+    username: Annotated[str, AfterValidator(validate_non_empty_no_at)]
+    email: Email | None = None
+    name: NonBlankStr
+    password: Password
+    device: NonBlankStr | None = None
+
+    @model_validator(mode="after")
+    def check_email_mandatory(self) -> Self:
+        if EMAIL_MANDATORY and self.email is None:
+            raise ValueError("email is required")
+        return self
 
 
-class CreateLongLivedToken(Schema):
-    device = fields.String(
-        required=True,
-        validate=lambda a: a and not a.isspace(),
-        load_only=True,
-    )
+class CreateLongLivedToken(BaseModel):
+    device: NonBlankStr
 
 
-class GetOIDCLoginUrl(Schema):
-    provider = fields.String(
-        validate=lambda a: a and not a.isspace(),
-        load_only=True,
-    )
-    kitchenowl_scheme = fields.Boolean(
-        required=False,
-        load_default=False,
-        load_only=True,
-    )
+class GetOIDCLoginUrl(BaseModel):
+    provider: NonBlankStr | None = None
+    kitchenowl_scheme: bool = False
 
 
-class LoginOIDC(Schema):
-    state = fields.String(
-        validate=lambda a: a and not a.isspace(),
-        required=True,
-        load_only=True,
-    )
-    code = fields.String(
-        validate=lambda a: a and not a.isspace(),
-        required=True,
-        load_only=True,
-    )
-    name = fields.String(
-        validate=lambda a: a and not a.isspace(),
-        required=False,
-        load_only=True,
-    )
-    device = fields.String(
-        validate=lambda a: a and not a.isspace(),
-        required=False,
-        load_only=True,
-    )
+class LoginOIDC(BaseModel):
+    state: NonBlankStr
+    code: NonBlankStr
+    name: NonBlankStr | None = None
+    device: NonBlankStr | None = None

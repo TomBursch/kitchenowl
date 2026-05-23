@@ -1,98 +1,87 @@
-from marshmallow import EXCLUDE, fields, Schema, validate
+from typing import Annotated, Literal
+from pydantic import BaseModel, Field, StringConstraints
 
 
-class AddRecipe(Schema):
-    class Meta:
-        unknown = EXCLUDE
+class AddRecipe(BaseModel):
+    class RecipeItem(BaseModel):
+        name: Annotated[str, StringConstraints(min_length=1, strip_whitespace=True)]
+        description: str = ""
+        optional: bool = True
 
-    class RecipeItem(Schema):
-        name = fields.String(required=True, validate=lambda a: a and not a.isspace())
-        description = fields.String(load_default="")
-        optional = fields.Boolean(load_default=True)
-
-    name = fields.String(required=True, validate=lambda a: a and not a.isspace())
-    description = fields.String(validate=lambda a: a is not None)
-    time = fields.Integer(validate=lambda a: a >= 0)
-    cook_time = fields.Integer(validate=lambda a: a >= 0)
-    prep_time = fields.Integer(validate=lambda a: a >= 0)
-    yields = fields.Integer(validate=lambda a: a >= 0)
-    source = fields.String()
-    server_curated = fields.Boolean()
-    photo = fields.String()
-    visibility = fields.Integer(validate=lambda a: a >= 0)
-    items = fields.List(fields.Nested(RecipeItem()))
-    tags = fields.List(fields.String())
+    name: Annotated[str, StringConstraints(min_length=1, strip_whitespace=True)]
+    description: str = ""
+    time: int | None = Field(default=None, ge=0)
+    cook_time: int | None = Field(default=None, ge=0)
+    prep_time: int | None = Field(default=None, ge=0)
+    yields: int | None = Field(default=None, ge=0)
+    source: str | None = None
+    server_curated: bool | None = None
+    photo: str | None = None
+    visibility: int | None = Field(default=None, ge=0, le=2)
+    items: list[RecipeItem] | None = None
+    tags: list[str] | None = None
 
 
-class UpdateRecipe(Schema):
-    class Meta:
-        unknown = EXCLUDE
+class UpdateRecipe(BaseModel):
+    class RecipeItem(BaseModel):
+        name: Annotated[str, StringConstraints(min_length=1, strip_whitespace=True)]
+        description: str | None = None
+        optional: bool = True
 
-    class RecipeItem(Schema):
-        name = fields.String(required=True, validate=lambda a: a and not a.isspace())
-        description = fields.String()
-        optional = fields.Boolean(load_default=True)
-
-    name = fields.String(validate=lambda a: a and not a.isspace())
-    description = fields.String(validate=lambda a: a is not None)
-    time = fields.Integer(validate=lambda a: a >= 0)
-    cook_time = fields.Integer(validate=lambda a: a >= 0)
-    prep_time = fields.Integer(validate=lambda a: a >= 0)
-    yields = fields.Integer(validate=lambda a: a >= 0)
-    source = fields.String()
-    server_curated = fields.Boolean()
-    photo = fields.String()
-    visibility = fields.Integer(validate=lambda a: a >= 0)
-    items = fields.List(fields.Nested(RecipeItem()))
-    tags = fields.List(fields.String())
-
-
-class SearchByNameRequest(Schema):
-    query = fields.String(required=True, validate=lambda a: a and not a.isspace())
-    page = fields.Integer(validate=lambda a: a >= 0, load_default=0)
-    language = fields.String()
-    only_ids = fields.Boolean(
-        load_default=False,
-    )
+    name: Annotated[
+        str | None, StringConstraints(min_length=1, strip_whitespace=True)
+    ] = None
+    description: str | None = None
+    time: int | None = Field(default=None, ge=0)
+    cook_time: int | None = Field(default=None, ge=0)
+    prep_time: int | None = Field(default=None, ge=0)
+    yields: int | None = Field(default=None, ge=0)
+    source: str | None = None
+    server_curated: bool | None = None
+    photo: str | None = None
+    visibility: int | None = Field(default=None, ge=0, le=2)
+    items: list[RecipeItem] | None = None
+    tags: list[str] | None = None
 
 
-class SearchByTagRequest(Schema):
-    tag = fields.String(required=True, validate=lambda a: a and not a.isspace())
-    page = fields.Integer(validate=lambda a: a >= 0, load_default=0)
-    language = fields.String()
+class SearchByNameRequest(BaseModel):
+    query: Annotated[str, StringConstraints(min_length=1, strip_whitespace=True)]
+    page: int = Field(default=0, ge=0)
+    language: str | None = None
+    only_ids: bool = False
 
 
-class GetAllFilterRequest(Schema):
-    filter = fields.List(fields.String())
+class SearchByTagRequest(BaseModel):
+    tag: Annotated[str, StringConstraints(min_length=1, strip_whitespace=True)]
+    page: int = Field(default=0, ge=0)
+    language: str | None = None
 
 
-class AddItemByName(Schema):
-    name = fields.String(required=True)
-    description = fields.String()
+class GetAllFilterRequest(BaseModel):
+    filter: list[str] = Field(default_factory=list)
 
 
-class RemoveItem(Schema):
-    item_id = fields.Integer(
-        required=True,
-    )
+class AddItemByName(BaseModel):
+    name: str
+    description: str | None = None
 
 
-class ScrapeRecipe(Schema):
-    url = fields.String(required=True, validate=lambda a: a and not a.isspace())
-    stream = fields.Boolean(load_default=False)
+class RemoveItem(BaseModel):
+    item_id: int
 
 
-class GenerateRecipe(Schema):
-    class Message(Schema):
-        role = fields.String(
-            required=True, validate=validate.OneOf(["user", "assistant"])
-        )
-        content = fields.String(required=True, validate=validate.Length(1, 20000))
-
-    messages = fields.List(
-        fields.Nested(Message()), required=True, validate=validate.Length(1, 50)
-    )
+class ScrapeRecipe(BaseModel):
+    url: Annotated[str, StringConstraints(min_length=1, strip_whitespace=True)]
+    stream: bool = False
 
 
-class SuggestionsRecipe(Schema):
-    language = fields.String()
+class GenerateRecipe(BaseModel):
+    class Message(BaseModel):
+        role: Literal["user", "assistant"]
+        content: Annotated[str, StringConstraints(min_length=1, max_length=20000)]
+
+    messages: list[Message] = Field(min_length=1, max_length=50)
+
+
+class SuggestionsRecipe(BaseModel):
+    language: str | None = None

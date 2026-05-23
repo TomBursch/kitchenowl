@@ -2,6 +2,12 @@ import os
 from flask import Blueprint
 from app.config import app, api_spec
 import app.controller as api
+from app.controller.auth.schemas import (
+    CreateLongLivedToken,
+    Login,
+    LoginOIDC,
+    Signup,
+)
 
 # Register Endpoints
 apiv1 = Blueprint("api", __name__)
@@ -52,6 +58,13 @@ mcp_enabled = os.getenv("KITCHENOWL_MCP_ENABLED", "False").lower() == "true"
 if mcp_enabled or app.config.get("TESTING", False):
     app.register_blueprint(api.mcp, url_prefix="/mcp")
 
+
+# Request body schemas referenced by name in the endpoint docstrings
+for model in (Login, Signup, LoginOIDC, CreateLongLivedToken):
+    api_spec.components.schema(
+        model.__name__,
+        model.model_json_schema(ref_template="#/components/schemas/{model}"),
+    )
 
 with app.test_request_context():
     for rule in app.url_map.iter_rules():

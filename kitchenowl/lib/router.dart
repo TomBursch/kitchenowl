@@ -1,5 +1,6 @@
 import 'package:animations/animations.dart';
 import 'package:collection/collection.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -40,7 +41,16 @@ import 'package:tuple/tuple.dart';
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>();
 final RouteObserver<ModalRoute> routeObserver = RouteObserver<ModalRoute>();
 
-Uri? initialLocation;
+/// The location the app was opened at, restored after the authentication state
+/// settles (see the listener in `app.dart`).
+///
+/// On web this is seeded from the browser URL: [AuthCubit] can reach a final
+/// state before the [GoRouter] redirect below ever runs, and without the seed
+/// the listener would fall back to `/signin` and drop the requested location.
+/// That is what broke the logged-out OIDC sign-in: the provider sends the
+/// browser to `/signin/redirect?code=…&state=…`, the redirect page was never
+/// built, so `POST /api/auth/callback` was never sent.
+Uri? initialLocation = kIsWeb ? Uri.base : null;
 
 const List<String> publicRoutes = [
   "/register",

@@ -7,6 +7,9 @@
         <loc>https://docs.kitchenowl.org/dev/Tips-%26-Tricks/</loc>
       </url>
       <url>
+        <loc>https://docs.kitchenowl.org/dev/Tips-%26-Tricks/faq/</loc>
+      </url>
+      <url>
         <loc>https://docs.kitchenowl.org/dev/Tips-%26-Tricks/markdown/</loc>
       </url>
       <url>
@@ -26,6 +29,9 @@
       </url>
       <url>
         <loc>https://docs.kitchenowl.org/dev/self-hosting/advanced/</loc>
+      </url>
+      <url>
+        <loc>https://docs.kitchenowl.org/dev/self-hosting/backup/</loc>
       </url>
       <url>
         <loc>https://docs.kitchenowl.org/dev/self-hosting/ingredient_parsing/</loc>

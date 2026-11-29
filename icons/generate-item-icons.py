@@ -87,7 +87,7 @@ class SvgToFontGenerator():
         file_paths = list()
         for directory in self.source_directories:
             file_paths += [os.path.join(directory, filename) 
-                           for filename in list(glob.glob1(directory, "*.svg"))]
+                           for filename in glob.glob("**/*.svg", root_dir=directory, recursive=True)]
         
         svg_files = [SvgFile(file_path, self.use_svg_dirname_as_prefix) 
                      for file_path in file_paths]
@@ -105,9 +105,9 @@ class SvgToFontGenerator():
 
 if __name__ == "__main__":
     folderPath = os.path.dirname(os.path.abspath(__file__))
-    fontGenerator = SvgToFontGenerator([folderPath + '/icons8', folderPath + '/'], folderPath + '/../kitchenowl/fonts/Items.ttf')
+    fontGenerator = SvgToFontGenerator([folderPath], folderPath + '/../kitchenowl/fonts/Items.ttf')
     fontGenerator.generate()
-    names = [svg.name.lower().replace("-", "_").replace("icons8_","") for svg in fontGenerator.source_svg_files]
+    names = [svg.name.lower().replace("-", "_") for svg in fontGenerator.source_svg_files]
     with open(folderPath + '/../kitchenowl/lib/item_icons.dart', 'w') as f:
         f.write("""
 /* generated code, do not edit */

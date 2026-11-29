@@ -40,7 +40,14 @@ import 'package:tuple/tuple.dart';
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>();
 final RouteObserver<ModalRoute> routeObserver = RouteObserver<ModalRoute>();
 
-Uri? initialLocation;
+Uri? _getInitialLocation() {
+  final routeName = WidgetsBinding.instance.platformDispatcher.defaultRouteName;
+  if (routeName.isEmpty || routeName == '/') return null;
+
+  return Uri.tryParse(routeName);
+}
+
+Uri? initialLocation = _getInitialLocation();
 
 const List<String> publicRoutes = [
   "/register",

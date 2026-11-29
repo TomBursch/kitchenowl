@@ -1,17 +1,16 @@
-from marshmallow import fields, Schema, EXCLUDE
+from typing import Annotated
+
+from pydantic import AfterValidator, BaseModel
 
 
-class AddReport(Schema):
-    class Meta:
-        unknown = EXCLUDE
+def _not_whitespace_only(value: str | None) -> str | None:
+    # an empty description is fine, a blank (whitespace-only) one is not
+    if value and value.isspace():
+        raise ValueError("Value must not be just whitespace")
+    return value
 
-    description = fields.String(
-        validate=lambda a: not a or not a.isspace(),
-        allow_none=True,
-    )
-    recipe_id = fields.Integer(
-        allow_none=True,
-    )
-    user_id = fields.Integer(
-        allow_none=True,
-    )
+
+class AddReport(BaseModel):
+    description: Annotated[str | None, AfterValidator(_not_whitespace_only)] = None
+    recipe_id: int | None = None
+    user_id: int | None = None

@@ -69,7 +69,7 @@ COPY --chown=nginx:nginx default.conf.template /etc/nginx/templates/
 
 USER nginx
 
-HEALTHCHECK --interval=30s --timeout=3s CMD curl -f http://localhost/ || exit 1
+HEALTHCHECK --interval=30s --timeout=3s CMD curl -f http://localhost:8080/ || exit 1
 
 # Set ENV
 ENV BACK_URL='back:5000'

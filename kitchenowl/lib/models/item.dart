@@ -227,6 +227,8 @@ class ShoppinglistItem extends ItemWithDescription {
         ordering: ordering,
         isDefault: isDefault,
         defaultKey: defaultKey,
+        createdAt: createdAt,
+        createdById: createdById,
       );
 
   @override

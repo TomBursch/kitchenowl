@@ -16,6 +16,7 @@ import 'package:kitchenowl/services/transactions/shoppinglist.dart';
 import 'package:kitchenowl/services/transaction_handler.dart';
 
 class ShoppinglistCubit extends Cubit<ShoppinglistCubitState> {
+  final TransactionHandler _transactionHandler;
   final Household household;
   Future<void>? _refreshThread;
   String? _refreshCurrentQuery;
@@ -26,7 +27,10 @@ class ShoppinglistCubit extends Cubit<ShoppinglistCubitState> {
       ? (state as SearchShoppinglistCubitState).query
       : "";
 
-  ShoppinglistCubit(this.household)
+  ShoppinglistCubit(Household household)
+      : this.forTesting(TransactionHandler.getInstance(), household);
+
+  ShoppinglistCubit.forTesting(this._transactionHandler, this.household)
       : super(const LoadingShoppinglistCubitState()) {
     PreferenceStorage.getInstance().readInt(key: 'itemSorting').then((i) {
       if (i != null && state.sorting.index != i) {
@@ -89,14 +93,12 @@ class ShoppinglistCubit extends Cubit<ShoppinglistCubitState> {
 
   void onShoppinglistItemAdd(dynamic data) {
     final item = ShoppinglistItem.fromJson(data["item"]);
-    TransactionHandler.getInstance().runTransaction(
+    _transactionHandler.applyRemoteChange(
       TransactionShoppingListAddItem(
         household: household,
         shoppinglist: ShoppingList.fromJson(data["shoppinglist"]),
         item: item,
       ),
-      forceOffline: true,
-      saveTransaction: false,
     );
     addLocally(
       ShoppinglistItem.fromJson(data["item"]),
@@ -106,14 +108,12 @@ class ShoppinglistCubit extends Cubit<ShoppinglistCubitState> {
 
   void onShoppinglistItemRemove(dynamic data) {
     final item = ShoppinglistItem.fromJson(data["item"]);
-    TransactionHandler.getInstance().runTransaction(
+    _transactionHandler.applyRemoteChange(
       TransactionShoppingListRemoveItem(
         household: household,
         shoppinglist: ShoppingList.fromJson(data["shoppinglist"]),
         item: item,
       ),
-      forceOffline: true,
-      saveTransaction: false,
     );
     removeLocally(item, data["shoppinglist"]["id"]);
   }
@@ -127,8 +127,7 @@ class ShoppinglistCubit extends Cubit<ShoppinglistCubitState> {
       emit(_state.toStateWithoutSearch());
     }
     if (_state.selectedShoppinglist == null) return;
-    await TransactionHandler.getInstance()
-        .runTransaction(TransactionShoppingListAddItem(
+    await _transactionHandler.runTransaction(TransactionShoppingListAddItem(
       household: household,
       shoppinglist: _state.selectedShoppinglist!,
       item: item,
@@ -175,7 +174,7 @@ class ShoppinglistCubit extends Cubit<ShoppinglistCubitState> {
   Future<void> remove(ShoppinglistItem item) async {
     final _state = state;
     removeLocally(item);
-    if (!await TransactionHandler.getInstance()
+    if (!await _transactionHandler
         .runTransaction(TransactionShoppingListRemoveItem(
       household: household,
       shoppinglist: _state.selectedShoppinglist!,
@@ -276,7 +275,7 @@ class ShoppinglistCubit extends Cubit<ShoppinglistCubitState> {
                   .copyWith(items: l, recentItems: recent)),
           selectedListItems: []));
     }
-    if (!await TransactionHandler.getInstance()
+    if (!await _transactionHandler
         .runTransaction(TransactionShoppingListRemoveItems(
       household: household,
       shoppinglist: _state.selectedShoppinglist!,
@@ -338,7 +337,7 @@ class ShoppinglistCubit extends Cubit<ShoppinglistCubitState> {
 
   Future<Map<int, ShoppingList>> fetchShoppingLists(
       [bool forceOffline = false]) async {
-    final shoppingLists = await TransactionHandler.getInstance()
+    final shoppingLists = await _transactionHandler
         .runTransaction(
           TransactionShoppingListGet(household: household),
           forceOffline: forceOffline,
@@ -354,7 +353,7 @@ class ShoppinglistCubit extends Cubit<ShoppinglistCubitState> {
   }
 
   Future<List<Category>> fetchCategories([bool forceOffline = false]) {
-    return TransactionHandler.getInstance().runTransaction(
+    return _transactionHandler.runTransaction(
       TransactionCategoriesGet(household: household),
       forceOffline: forceOffline,
     );
@@ -413,32 +412,31 @@ class ShoppinglistCubit extends Cubit<ShoppinglistCubitState> {
       ));
     }
 
-    final shoppingLists = await fetchShoppingLists();
+    final fetchedShoppingLists = await fetchShoppingLists();
 
     int? selectedShoppinglistId = state.selectedShoppinglistId;
     if (selectedShoppinglistId != null &&
-        !shoppingLists.containsKey(selectedShoppinglistId)) {
+        !fetchedShoppingLists.containsKey(selectedShoppinglistId)) {
       selectedShoppinglistId = null;
     }
-    selectedShoppinglistId ??= shoppingLists.values.firstOrNull?.id;
+    selectedShoppinglistId ??= fetchedShoppingLists.values.firstOrNull?.id;
 
     if (selectedShoppinglistId == null) return;
 
-    final shoppinglist = shoppingLists[selectedShoppinglistId];
-
     Future<List<Category>> categories = fetchCategories();
+    List<Item>? searchResult;
+    String queryName = query?.trim() ?? '';
+    String? queryDescription;
 
     if (query != null && query.isNotEmpty) {
       // Split query into name and description
       final splitIndex = query.indexOf(',');
-      String queryName = query.trim();
-      String? queryDescription;
       if (splitIndex >= 0) {
         queryName = query.substring(0, splitIndex).trim();
         queryDescription = query.substring(splitIndex + 1).trim();
       }
 
-      Future<List<Item>> searchItems = TransactionHandler.getInstance()
+      Future<List<Item>> searchItems = _transactionHandler
           .runTransaction(
             TransactionShoppingListSearchItem(
               household: household,
@@ -452,8 +450,18 @@ class ShoppinglistCubit extends Cubit<ShoppinglistCubitState> {
                   ))
               .toList());
 
-      List<Item> loadedItems = await searchItems;
+      searchResult = await searchItems;
+    }
+    final loadedCategories = await categories;
 
+    // Items ticked off or added while categories or search results were
+    // loading are in the cache but not in fetchedShoppingLists, so build the
+    // new state from the cache. Reading it doesn't go to the network.
+    final shoppingLists = await fetchShoppingLists(true);
+    final shoppinglist = shoppingLists[selectedShoppinglistId];
+
+    if (searchResult != null) {
+      final loadedItems = searchResult;
       _mergeShoppinglistItems(loadedItems, shoppinglist?.items);
       if (loadedItems.isEmpty ||
           !loadedItems.any((e) =>
@@ -467,8 +475,8 @@ class ShoppinglistCubit extends Cubit<ShoppinglistCubitState> {
         shoppinglists: shoppingLists,
         selectedShoppinglistId: selectedShoppinglistId,
         result: loadedItems,
-        query: query,
-        categories: await categories,
+        query: query!,
+        categories: loadedCategories,
         sorting: state.sorting,
         selectedListItems: state.selectedListItems
             .map((e) =>
@@ -480,7 +488,7 @@ class ShoppinglistCubit extends Cubit<ShoppinglistCubitState> {
       resState = ShoppinglistCubitState(
         shoppinglists: shoppingLists,
         selectedShoppinglistId: selectedShoppinglistId,
-        categories: await categories,
+        categories: loadedCategories,
         sorting: state.sorting,
         selectedListItems: state.selectedListItems
             .map((e) =>

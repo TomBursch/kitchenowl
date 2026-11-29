@@ -8,7 +8,87 @@ import 'package:kitchenowl/services/storage/mem_storage.dart';
 import 'package:kitchenowl/services/transaction.dart';
 import 'package:kitchenowl/services/api/api_service.dart';
 
-class TransactionShoppingListGet extends Transaction<List<ShoppingList>> {
+/// A change to a shopping list that can be applied to any copy of the lists.
+///
+/// The TransactionHandler re-applies changes to every snapshot of the lists
+/// fetched from the server until it knows the server has them, so [applyTo]
+/// must not modify its argument, and applying a change twice must give the
+/// same result as applying it once.
+mixin ShoppingListChange on Transaction<bool> {
+  ShoppingList get shoppinglist;
+
+  /// The names of the items this change puts on, takes off or edits.
+  Iterable<String> get itemNames;
+
+  /// Whether this change takes items off the list.
+  bool get removesItems => false;
+
+  /// Whether this change sets the description of the items it puts on the
+  /// list, whatever it was before.
+  bool get setsDescription => false;
+
+  List<ShoppingList> applyTo(List<ShoppingList> shoppingLists);
+
+  /// A copy of this change that only affects the items named [names].
+  ShoppingListChange only(Set<String> names) => this;
+
+  /// Taking an item off the list replaces any older change to it. Putting it
+  /// on the list replaces an older removal, and setting its description
+  /// replaces any older change that put it on the list.
+  @override
+  Transaction? supersede(Transaction older) {
+    if (older is! ShoppingListChange ||
+        older.shoppinglist.id != shoppinglist.id ||
+        !(removesItems || setsDescription || older.removesItems)) {
+      return older;
+    }
+    final olderNames = older.itemNames.toSet();
+    final left = olderNames.difference(itemNames.toSet());
+    if (left.length == olderNames.length) return older;
+
+    return left.isEmpty ? null : older.only(left);
+  }
+}
+
+bool _sameItem(Item a, Item b) =>
+    a.id != null && b.id != null ? a.id == b.id : a.name == b.name;
+
+/// Applies [change] to the cached lists of [household]. Returns false if
+/// [shoppinglist] is not cached.
+Future<bool> _applyToCache(
+  Household household,
+  ShoppingList shoppinglist,
+  ShoppingListChange change,
+) async {
+  final shoppingLists =
+      await MemStorage.getInstance().readShoppingLists(household) ?? [];
+  if (!shoppingLists.any((e) => e.id == shoppinglist.id)) return false;
+  await MemStorage.getInstance()
+      .writeShoppingLists(household, change.applyTo(shoppingLists));
+
+  return true;
+}
+
+List<ShoppingList> _updateShoppingList(
+  List<ShoppingList> shoppingLists,
+  ShoppingList shoppinglist,
+  ShoppingList Function(ShoppingList) update,
+) =>
+    shoppingLists.map((e) => e.id == shoppinglist.id ? update(e) : e).toList();
+
+List<ItemWithDescription> _recentWithout(
+  ShoppingList shoppingList,
+  Iterable<String> names,
+) {
+  final remove = names.toSet();
+
+  return shoppingList.recentItems
+      .where((e) => !remove.contains(e.name))
+      .toList();
+}
+
+class TransactionShoppingListGet extends Transaction<List<ShoppingList>>
+    implements SnapshotTransaction<List<ShoppingList>> {
   final Household household;
   final ShoppinglistSorting sorting;
 
@@ -28,16 +108,25 @@ class TransactionShoppingListGet extends Transaction<List<ShoppingList>> {
 
   @override
   Future<List<ShoppingList>?> runOnline() async {
-    final lists = await ApiService.getInstance().getShoppingLists(
+    // Cached by [rebase], once pending changes are re-applied on top.
+    return ApiService.getInstance().getShoppingLists(
       household,
       sorting: sorting,
       recentItemlimit: App.settings.recentItemsCount + 3,
     );
-    if (lists != null) {
-      MemStorage.getInstance().writeShoppingLists(household, lists);
-    }
+  }
 
-    return lists;
+  @override
+  Future<List<ShoppingList>> rebase(
+    List<ShoppingList> snapshot,
+    List<Transaction> changes,
+  ) async {
+    final shoppingLists = changes
+        .whereType<ShoppingListChange>()
+        .fold(snapshot, (lists, change) => change.applyTo(lists));
+    await MemStorage.getInstance().writeShoppingLists(household, shoppingLists);
+
+    return shoppingLists;
   }
 }
 
@@ -79,7 +168,8 @@ class TransactionShoppingListSearchItem extends Transaction<List<Item>> {
   }
 }
 
-class TransactionShoppingListAddItem extends Transaction<bool> {
+class TransactionShoppingListAddItem extends Transaction<bool>
+    with ShoppingListChange {
   final Household household;
   final ShoppingList shoppinglist;
   final Item item;
@@ -117,19 +207,33 @@ class TransactionShoppingListAddItem extends Transaction<bool> {
     });
 
   @override
-  Future<bool> runLocal() async {
-    final shoppingLists =
-        await MemStorage.getInstance().readShoppingLists(household) ?? [];
-    final latestShoppingList =
-        shoppingLists.where((e) => e.id == shoppinglist.id).firstOrNull;
-    if (latestShoppingList == null) return false;
-    latestShoppingList.items.add(ShoppinglistItem.fromItem(item: item));
-    latestShoppingList.recentItems
-        .removeWhere((item) => item.name == this.item.name);
-    MemStorage.getInstance().writeShoppingLists(household, shoppingLists);
+  Iterable<String> get itemNames => [item.name];
 
-    return true;
-  }
+  @override
+  bool get setsDescription => item.id != null;
+
+  @override
+  List<ShoppingList> applyTo(List<ShoppingList> shoppingLists) =>
+      _updateShoppingList(shoppingLists, shoppinglist, (list) {
+        final added = ShoppinglistItem.fromItem(item: item);
+        final items = List.of(list.items);
+        final i = items.indexWhere((e) => e.name == item.name);
+        if (i < 0) {
+          items.add(added);
+        } else if (item.id != null) {
+          // Like the server: adding by id sets the description, adding by
+          // name leaves an item that is already on the list as it is.
+          items[i] = items[i].copyWith(description: added.description);
+        }
+
+        return list.copyWith(
+          items: items,
+          recentItems: _recentWithout(list, [item.name]),
+        );
+      });
+
+  @override
+  Future<bool> runLocal() => _applyToCache(household, shoppinglist, this);
 
   @override
   Future<bool?> runOnline() {
@@ -150,7 +254,8 @@ class TransactionShoppingListAddItem extends Transaction<bool> {
   }
 }
 
-class TransactionShoppingListRemoveItem extends Transaction<bool> {
+class TransactionShoppingListRemoveItem extends Transaction<bool>
+    with ShoppingListChange {
   final Household household;
   final ShoppingList shoppinglist;
   final ShoppinglistItem item;
@@ -188,19 +293,27 @@ class TransactionShoppingListRemoveItem extends Transaction<bool> {
     });
 
   @override
-  Future<bool> runLocal() async {
-    final shoppingLists =
-        await MemStorage.getInstance().readShoppingLists(household) ?? [];
-    final latestShoppingList =
-        shoppingLists.where((e) => e.id == shoppinglist.id).firstOrNull;
-    if (latestShoppingList == null) return false;
-    latestShoppingList.items.removeWhere((e) => e.name == item.name);
-    latestShoppingList.recentItems.removeWhere((e) => e.name == item.name);
-    latestShoppingList.recentItems.insert(0, item);
-    MemStorage.getInstance().writeShoppingLists(household, shoppingLists);
+  Iterable<String> get itemNames => [item.name];
 
-    return true;
-  }
+  @override
+  bool get removesItems => true;
+
+  @override
+  List<ShoppingList> applyTo(List<ShoppingList> shoppingLists) =>
+      _updateShoppingList(
+        shoppingLists,
+        shoppinglist,
+        (list) => list.copyWith(
+          items: list.items.where((e) => e.name != item.name).toList(),
+          recentItems: [
+            item,
+            ..._recentWithout(list, [item.name])
+          ],
+        ),
+      );
+
+  @override
+  Future<bool> runLocal() => _applyToCache(household, shoppinglist, this);
 
   @override
   Future<bool?> runOnline() {
@@ -210,7 +323,8 @@ class TransactionShoppingListRemoveItem extends Transaction<bool> {
   }
 }
 
-class TransactionShoppingListRemoveItems extends Transaction<bool> {
+class TransactionShoppingListRemoveItems extends Transaction<bool>
+    with ShoppingListChange {
   final Household household;
   final ShoppingList shoppinglist;
   final List<ShoppinglistItem> items;
@@ -250,19 +364,36 @@ class TransactionShoppingListRemoveItems extends Transaction<bool> {
     });
 
   @override
-  Future<bool> runLocal() async {
-    final shoppingLists =
-        await MemStorage.getInstance().readShoppingLists(household) ?? [];
-    final latestShoppingList =
-        shoppingLists.where((e) => e.id == shoppinglist.id).firstOrNull;
-    if (latestShoppingList == null) return false;
-    latestShoppingList.items
-        .removeWhere((e) => items.map((e) => e.name).contains(e.name));
-    latestShoppingList.recentItems.insertAll(0, items);
-    MemStorage.getInstance().writeShoppingLists(household, shoppingLists);
+  Iterable<String> get itemNames => items.map((e) => e.name);
 
-    return true;
+  @override
+  bool get removesItems => true;
+
+  @override
+  ShoppingListChange only(Set<String> names) =>
+      TransactionShoppingListRemoveItems(
+        household: household,
+        shoppinglist: shoppinglist,
+        items: items.where((e) => names.contains(e.name)).toList(),
+        timestamp: timestamp,
+      );
+
+  @override
+  List<ShoppingList> applyTo(List<ShoppingList> shoppingLists) {
+    final names = items.map((e) => e.name).toSet();
+
+    return _updateShoppingList(
+      shoppingLists,
+      shoppinglist,
+      (list) => list.copyWith(
+        items: list.items.where((e) => !names.contains(e.name)).toList(),
+        recentItems: [...items, ..._recentWithout(list, names)],
+      ),
+    );
   }
+
+  @override
+  Future<bool> runLocal() => _applyToCache(household, shoppinglist, this);
 
   @override
   Future<bool?> runOnline() {
@@ -272,7 +403,8 @@ class TransactionShoppingListRemoveItems extends Transaction<bool> {
   }
 }
 
-class TransactionShoppingListUpdateItem extends Transaction<bool> {
+class TransactionShoppingListUpdateItem extends Transaction<bool>
+    with ShoppingListChange {
   final Household household;
   final ShoppingList shoppinglist;
   final Item item;
@@ -314,32 +446,34 @@ class TransactionShoppingListUpdateItem extends Transaction<bool> {
     });
 
   @override
-  Future<bool> runLocal() async {
-    final shoppingLists =
-        await MemStorage.getInstance().readShoppingLists(household) ?? [];
-    final latestShoppingList =
-        shoppingLists.where((e) => e.id == shoppinglist.id).firstOrNull;
-    if (latestShoppingList == null) return false;
+  Iterable<String> get itemNames => [item.name];
 
-    if (item is ShoppinglistItem) {
-      final int i = latestShoppingList.items.indexWhere((e) => e.id == item.id);
-      latestShoppingList.items[i] =
-          (item as ShoppinglistItem).copyWith(description: description);
-      MemStorage.getInstance().writeShoppingLists(household, shoppingLists);
+  @override
+  bool get setsDescription => item.id != null;
 
-      return true;
-    } else if (description.isNotEmpty) {
-      latestShoppingList.items
-          .add(ShoppinglistItem(name: item.name, description: description));
-      latestShoppingList.recentItems
-          .removeWhere((item) => item.name == this.item.name);
-      MemStorage.getInstance().writeShoppingLists(household, shoppingLists);
+  /// Like the server, puts the item on the list if it isn't (for example
+  /// because it was ticked off while being edited) and sets its description.
+  @override
+  List<ShoppingList> applyTo(List<ShoppingList> shoppingLists) =>
+      _updateShoppingList(shoppingLists, shoppinglist, (list) {
+        final items = List.of(list.items);
+        final i = items.indexWhere((e) => _sameItem(e, item));
+        if (i >= 0) {
+          items[i] = items[i].copyWith(description: description);
+        } else {
+          items.add(
+            ShoppinglistItem.fromItem(item: item, description: description),
+          );
+        }
 
-      return true;
-    }
+        return list.copyWith(
+          items: items,
+          recentItems: _recentWithout(list, [item.name]),
+        );
+      });
 
-    return false;
-  }
+  @override
+  Future<bool> runLocal() => _applyToCache(household, shoppinglist, this);
 
   @override
   Future<bool?> runOnline() async {
@@ -350,7 +484,8 @@ class TransactionShoppingListUpdateItem extends Transaction<bool> {
   }
 }
 
-class TransactionShoppingListAddRecipeItems extends Transaction<bool> {
+class TransactionShoppingListAddRecipeItems extends Transaction<bool>
+    with ShoppingListChange {
   final Household household;
   final ShoppingList shoppinglist;
   final List<RecipeItem> items;
@@ -392,26 +527,38 @@ class TransactionShoppingListAddRecipeItems extends Transaction<bool> {
     });
 
   @override
-  Future<bool> runLocal() async {
-    final shoppingLists =
-        await MemStorage.getInstance().readShoppingLists(household) ?? [];
-    final latestShoppingList =
-        shoppingLists.where((e) => e.id == shoppinglist.id).firstOrNull;
-    if (latestShoppingList == null) return false;
+  Iterable<String> get itemNames => items.map((e) => e.name);
 
-    for (final item in items) {
-      final int i = latestShoppingList.items.indexWhere((e) => e.id == item.id);
-      if (i >= 0) {
-        latestShoppingList.items[i] = item.toShoppingListItem();
-      } else {
-        latestShoppingList.items.add(item.toShoppingListItem());
-        latestShoppingList.recentItems.removeWhere((e) => e.name == item.name);
-      }
-    }
-    MemStorage.getInstance().writeShoppingLists(household, shoppingLists);
+  @override
+  ShoppingListChange only(Set<String> names) =>
+      TransactionShoppingListAddRecipeItems(
+        household: household,
+        shoppinglist: shoppinglist,
+        items: items.where((e) => names.contains(e.name)).toList(),
+        timestamp: timestamp,
+      );
 
-    return true;
-  }
+  @override
+  List<ShoppingList> applyTo(List<ShoppingList> shoppingLists) =>
+      _updateShoppingList(shoppingLists, shoppinglist, (list) {
+        final listItems = List.of(list.items);
+        for (final item in items) {
+          final i = listItems.indexWhere((e) => e.id == item.id);
+          if (i >= 0) {
+            listItems[i] = item.toShoppingListItem();
+          } else {
+            listItems.add(item.toShoppingListItem());
+          }
+        }
+
+        return list.copyWith(
+          items: listItems,
+          recentItems: _recentWithout(list, items.map((e) => e.name)),
+        );
+      });
+
+  @override
+  Future<bool> runLocal() => _applyToCache(household, shoppinglist, this);
 
   @override
   Future<bool?> runOnline() {

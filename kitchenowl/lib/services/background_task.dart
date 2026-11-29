@@ -47,10 +47,14 @@ class BackgroundTask {
     await ApiService.connectTo(url, refreshToken: token);
     if (!ApiService.getInstance().isAuthenticated()) return;
 
-    await Future.wait([
-      TransactionHandler.getInstance().runOpenTransactions(),
-      _refreshShoppingLists(preferenceStorage),
-    ]);
+    // Send queued changes first: the lists are cached as fetched, so they
+    // must already include them. If some could not be sent, keep the cached
+    // lists, which do; the app's next refresh re-applies them.
+    final handler = TransactionHandler.getInstance();
+    await handler.runOpenTransactions();
+    if (!await handler.hasQueuedChanges()) {
+      await _refreshShoppingLists(preferenceStorage);
+    }
   }
 
   static Future<void> _refreshShoppingLists(

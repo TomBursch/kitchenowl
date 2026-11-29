@@ -50,28 +50,54 @@ class SliverImageAppBarrState extends State<SliverImageAppBar> {
           actionCount: isCollapsed ? actions?.length ?? 0 : 0,
         );
       }),
-      leading: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 200),
-        child:
-            (widget.imageUrl == null || widget.imageUrl!.isEmpty || isCollapsed
-                ? IconButton.new
-                : IconButton.filledTonal)(
-          key: ValueKey('back' + isCollapsed.toString()),
-          icon: const BackButtonIcon(),
-          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-          onPressed: () {
-            if (Navigator.canPop(context))
-              Navigator.of(context).pop(widget.popValue());
-            else
-              context.go("/");
-          },
-        ),
-      ),
+      leading: _buildBackButton(context),
       expandedHeight: widget.imageUrl?.isNotEmpty ?? false
           ? (MediaQuery.sizeOf(context).height / 3.3).clamp(160, 350)
           : null,
       pinned: true,
       actions: actions,
+    );
+  }
+
+  Widget _buildBackButton(BuildContext context) {
+    final isOverlay =
+        widget.imageUrl != null && widget.imageUrl!.isNotEmpty && !isCollapsed;
+    final tooltip = MaterialLocalizations.of(context).backButtonTooltip;
+    void onPressed() {
+      if (Navigator.canPop(context)) {
+        Navigator.of(context).pop(widget.popValue());
+      } else {
+        context.go("/");
+      }
+    }
+
+    if (AdaptiveSurface.useGlass(context)) {
+      return Center(
+        child: TweenAnimationBuilder<double>(
+          tween: Tween<double>(end: isOverlay ? 1.0 : 0.0),
+          duration: const Duration(milliseconds: 200),
+          builder: (context, opacity, child) => AdaptiveSurface.circular(
+            opacity: opacity,
+            child: child!,
+          ),
+          child: IconButton(
+            icon: const BackButtonIcon(),
+            padding: EdgeInsets.zero,
+            tooltip: tooltip,
+            onPressed: onPressed,
+          ),
+        ),
+      );
+    }
+
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 200),
+      child: (!isOverlay ? IconButton.new : IconButton.filledTonal)(
+        key: ValueKey('back$isCollapsed'),
+        icon: const BackButtonIcon(),
+        tooltip: tooltip,
+        onPressed: onPressed,
+      ),
     );
   }
 }

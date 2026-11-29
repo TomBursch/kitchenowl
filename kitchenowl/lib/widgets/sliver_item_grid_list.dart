@@ -95,7 +95,7 @@ class SliverItemGridList<T extends Item> extends StatelessWidget {
         item is ItemWithDescription ? extractSingleUrl(item.description) : null;
     if (url == null) return _openItemPage(context, item);
 
-    await showModalBottomSheet<void>(
+    await showKitchenOwlBottomSheet<void>(
       context: context,
       showDragHandle: true,
       useRootNavigator: true,

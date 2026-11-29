@@ -99,7 +99,7 @@ class SliverHouseholdFeatureSettings<
                       AppLocalizations.of(context)!.set,
                 ),
                 onPressed: () async {
-                  final language = await showModalBottomSheet<Nullable<String>>(
+                  final language = await showKitchenOwlBottomSheet<Nullable<String>>(
                     context: context,
                     showDragHandle: true,
                     builder: (BuildContext context) {

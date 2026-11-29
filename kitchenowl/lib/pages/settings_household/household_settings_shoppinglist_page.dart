@@ -114,7 +114,7 @@ class HouseholdSettingsShoppinglistPage extends StatelessWidget {
                           context,
                           state.shoppingLists,
                           i,
-                          await showModalBottomSheet(
+                          await showKitchenOwlBottomSheet(
                             context: context,
                             showDragHandle: true,
                             builder: (context) => SafeArea(

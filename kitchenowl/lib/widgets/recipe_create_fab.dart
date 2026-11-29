@@ -44,7 +44,7 @@ class RecipeCreateFab extends StatelessWidget {
           },
           icon: Icons.note_add_rounded,
         ),
-        FloatingActionButton(
+        KitchenOwlFab.action(
           heroTag: null,
           tooltip: AppLocalizations.of(context)!.recipeAddUrl,
           onPressed: () async {

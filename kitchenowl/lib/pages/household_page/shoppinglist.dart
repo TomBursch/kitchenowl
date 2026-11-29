@@ -128,6 +128,7 @@ class _ShoppinglistPageState extends State<ShoppinglistPage>
     final cubit = BlocProvider.of<ShoppinglistCubit>(context);
 
     return SafeArea(
+      bottom: false,
       child: Column(
         children: [
           SizedBox(
@@ -278,6 +279,12 @@ class _ShoppinglistPageState extends State<ShoppinglistPage>
                                     }
                                   }),
                                 ),
+                                const SliverSafeArea(
+                                  top: false,
+                                  sliver: SliverToBoxAdapter(
+                                    child: SizedBox.shrink(),
+                                  ),
+                                ),
                               ],
                             ),
                           )
@@ -336,6 +343,12 @@ class _ShoppinglistPageState extends State<ShoppinglistPage>
                                       }),
                                       onRecentPressed: Nullable(cubit.add),
                                       onRefresh: cubit.refresh,
+                                    ),
+                                    const SliverSafeArea(
+                                      top: false,
+                                      sliver: SliverToBoxAdapter(
+                                        child: SizedBox.shrink(),
+                                      ),
                                     ),
                                   ],
                                 ),

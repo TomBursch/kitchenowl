@@ -1,3 +1,5 @@
+import 'package:kitchenowl/widgets/kitchenowl_fab.dart';
+import 'package:kitchenowl/widgets/adaptive_surface.dart';
 import 'package:material_ui/material_ui.dart';
 import 'dart:math' as math;
 
@@ -106,22 +108,30 @@ class ExpandableFabState extends State<ExpandableFab>
   }
 
   Widget _buildTapToCloseFab() {
-    return SizedBox(
-      width: 56.0,
-      height: 56.0,
-      child: Center(
-        child: Material(
-          shape: const CircleBorder(),
-          clipBehavior: Clip.antiAlias,
-          elevation: 4.0,
-          child: InkWell(
-            onTap: _toggle,
-            child: Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Icon(
-                Icons.close,
-                color: Theme.of(context).hintColor.withAlpha(80),
-              ),
+    final closeIcon = Icon(
+      Icons.close,
+      color: Theme.of(context).hintColor.withAlpha(80),
+    );
+    return AnimatedBuilder(
+      animation: _expandAnimation,
+      builder: (context, child) {
+        if (_expandAnimation.value == 0) return const SizedBox.shrink();
+        return Transform.scale(
+          scale: _expandAnimation.value,
+          child: child,
+        );
+      },
+      child: SizedBox(
+        width: 56.0,
+        height: 56.0,
+        child: Center(
+          child: AdaptiveSurface.circular(
+            tinted: false,
+            elevation: 4.0,
+            child: IconButton(
+              onPressed: _toggle,
+              padding: EdgeInsets.zero,
+              icon: closeIcon,
             ),
           ),
         ),
@@ -132,25 +142,21 @@ class ExpandableFabState extends State<ExpandableFab>
   Widget _buildTapToOpenFab() {
     return IgnorePointer(
       ignoring: _open,
-      child: AnimatedContainer(
-        transformAlignment: Alignment.center,
-        transform: Matrix4.diagonal3Values(
-          _open ? 0.7 : 1.0,
-          _open ? 0.7 : 1.0,
-          1.0,
-        ),
-        duration: const Duration(milliseconds: 250),
-        curve: const Interval(0.0, 0.5, curve: Curves.easeOut),
-        child: AnimatedOpacity(
-          opacity: _open ? 0.0 : 1.0,
-          curve: const Interval(0.25, 1.0, curve: Curves.easeInOut),
-          duration: const Duration(milliseconds: 250),
-          child: FloatingActionButton(
-            heroTag: null,
-            tooltip: widget.tooltip ?? "",
-            onPressed: _toggle,
-            child: widget.openIcon,
-          ),
+      child: AnimatedBuilder(
+        animation: _expandAnimation,
+        builder: (context, child) {
+          final scale = 1.0 - _expandAnimation.value;
+          if (scale == 0) return const SizedBox.shrink();
+          return Transform.scale(
+            scale: scale,
+            child: child,
+          );
+        },
+        child: KitchenOwlFab.action(
+          heroTag: null,
+          tooltip: widget.tooltip ?? "",
+          onPressed: _toggle,
+          child: widget.openIcon,
         ),
       ),
     );
@@ -176,6 +182,8 @@ class _ExpandingActionButton extends StatelessWidget {
     return AnimatedBuilder(
       animation: progress,
       builder: (BuildContext context, Widget? child) {
+        if (progress.value == 0) return const SizedBox.shrink();
+
         final offset = Offset.fromDirection(
           directionInDegrees * (math.pi / 180.0),
           progress.value * maxDistance,
@@ -184,16 +192,16 @@ class _ExpandingActionButton extends StatelessWidget {
         return Positioned(
           right: 4.0 + offset.dx,
           bottom: 4.0 + offset.dy,
-          child: Transform.rotate(
-            angle: (1.0 - progress.value) * math.pi / 2,
-            child: child!,
+          child: Transform.scale(
+            scale: progress.value,
+            child: Transform.rotate(
+              angle: (1.0 - progress.value) * math.pi / 2,
+              child: child!,
+            ),
           ),
         );
       },
-      child: FadeTransition(
-        opacity: progress,
-        child: child,
-      ),
+      child: child,
     );
   }
 }

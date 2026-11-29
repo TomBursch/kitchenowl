@@ -63,6 +63,7 @@ class _RecipeListPageState extends State<RecipeListPage> {
     final cubit = BlocProvider.of<RecipeListCubit>(context);
 
     return SafeArea(
+      bottom: false,
       child: Column(
         children: [
           SizedBox(
@@ -253,6 +254,12 @@ class _RecipeListPageState extends State<RecipeListPage> {
                                     ),
                                   ),
                           ),
+                          const SliverSafeArea(
+                            top: false,
+                            sliver: SliverToBoxAdapter(
+                              child: SizedBox.shrink(),
+                            ),
+                          ),
                         ],
                       ),
                       if (state is! SearchRecipeListState)
@@ -261,25 +268,26 @@ class _RecipeListPageState extends State<RecipeListPage> {
                           child: IndexBar(
                             controller: scrollController,
                             names: recipes.map((r) => r.name).toList(),
-                            indexHintDecoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .primary
-                                  .withAlpha(0xFF),
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: Colors.black54,
-                                  offset: Offset(1, 1),
-                                  blurRadius: 6,
-                                  spreadRadius: -2,
+                            indexHintBuilder: (context, tag) {
+                              final colorScheme = Theme.of(context).colorScheme;
+                              return AdaptiveSurface.circular(
+                                size: 50,
+                                elevation: 4,
+                                touch: null,
+                                child: Center(
+                                  child: Text(
+                                    tag,
+                                    style: TextStyle(
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.w600,
+                                      color: AdaptiveSurface.useGlass(context)
+                                          ? colorScheme.primary
+                                          : colorScheme.onPrimary,
+                                    ),
+                                  ),
                                 ),
-                              ],
-                            ),
-                            indexHintTextStyle: TextStyle(
-                              fontSize: 20,
-                              color: Theme.of(context).colorScheme.onPrimary,
-                            ),
+                              );
+                            },
                           ),
                         ),
                     ],

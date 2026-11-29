@@ -103,7 +103,7 @@ class _LocationEditDialogState extends State<LocationEditDialog> {
       decimal: true,
     );
 
-    return AlertDialog(
+    return KitchenOwlAlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       title: Text(widget.location == null
           ? AppLocalizations.of(context)!.shoppingListLocationAdd

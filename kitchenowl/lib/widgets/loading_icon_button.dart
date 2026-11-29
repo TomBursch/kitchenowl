@@ -1,3 +1,4 @@
+import 'package:kitchenowl/widgets/adaptive_surface.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum LoadingIconButtonVariant { standard, filled, filledTonal, outlined }
@@ -56,6 +57,28 @@ class _LoadingIconButtonState extends State<LoadingIconButton> {
           ),
         ),
       );
+
+    if (AdaptiveSurface.useGlass(context) &&
+        (widget.variant == LoadingIconButtonVariant.standard ||
+            widget.variant == LoadingIconButtonVariant.filledTonal)) {
+      return TweenAnimationBuilder<double>(
+        tween: Tween<double>(
+          end: widget.variant == LoadingIconButtonVariant.filledTonal ? 1 : 0,
+        ),
+        duration: const Duration(milliseconds: 200),
+        builder: (context, opacity, child) => AdaptiveSurface.circular(
+          opacity: opacity,
+          child: child!,
+        ),
+        child: IconButton(
+          tooltip: widget.tooltip,
+          style: widget.style,
+          onPressed: widget.onPressed != null ? _onPressed : null,
+          icon: widget.icon,
+          padding: widget.padding ?? EdgeInsets.zero,
+        ),
+      );
+    }
 
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 200),

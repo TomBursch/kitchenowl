@@ -10,15 +10,18 @@ The SSRF protection of requests_hardened is kept: every hop (including each
 redirect target) is resolved and checked with the IP filter of
 requests_hardened, and the connection is pinned to the checked IP address so
 a second DNS lookup cannot point it to an internal address (DNS rebinding).
+Proxies from the environment are ignored: a proxy resolves the hostname on its
+own, which would bypass the pinned address.
 """
 
+from http.cookiejar import CookieJar
 from urllib.parse import urljoin, urlsplit
 
 import requests
 from curl_cffi import CurlOpt
 from curl_cffi import requests as curl_requests
 from curl_cffi.requests import BrowserTypeLiteral, Response
-from curl_cffi.requests.session import HttpMethod
+from curl_cffi.requests.session import HttpMethod, ThreadType
 from requests_hardened.ip_filter import filter_host
 
 REDIRECT_CODES = (301, 302, 303, 307, 308)
@@ -32,15 +35,22 @@ class BrowserRequestManager:
         timeout: tuple[float, float] = (2, 10),
         max_redirects: int = 10,
         allow_loopback: bool = False,
+        thread: ThreadType | None = "gevent",
     ):
         self._impersonate: BrowserTypeLiteral = impersonate
         self._timeout = timeout
         self._max_redirects = max_redirects
         self._allow_loopback = allow_loopback
+        # The backend runs gevent workers: libcurl blocks the worker unless the
+        # transfer runs in the native thread pool of gevent
+        self._thread: ThreadType | None = thread
 
     def send_request(self, method: HttpMethod, url: str) -> Response:
+        # Cookies set during the redirects of this request, not shared between
+        # requests. The jar keeps domain, path and Secure restrictions.
+        cookies = CookieJar()
         for _ in range(self._max_redirects + 1):
-            res = self._send_pinned(method, url)
+            res = self._send_pinned(method, url, cookies)
             location = res.headers.get("location")
             if res.status_code not in REDIRECT_CODES or not location:
                 return res
@@ -49,7 +59,9 @@ class BrowserRequestManager:
                 method = "GET"
         raise requests.TooManyRedirects(f"Exceeded {self._max_redirects} redirects")
 
-    def _send_pinned(self, method: HttpMethod, url: str) -> Response:
+    def _send_pinned(
+        self, method: HttpMethod, url: str, cookies: CookieJar
+    ) -> Response:
         parts = urlsplit(url)
         if parts.scheme not in DEFAULT_PORTS:
             raise requests.exceptions.InvalidSchema(f"Unsupported scheme: {url}")
@@ -65,11 +77,14 @@ class BrowserRequestManager:
         # cache of an earlier request can bypass the pinned address.
         try:
             with curl_requests.Session(
+                thread=self._thread,
+                trust_env=False,
+                cookies=cookies,
                 curl_options={
                     CurlOpt.RESOLVE: [f"{hostname}:{port}:{ip}"],
                     CurlOpt.PROTOCOLS_STR: "http,https",
                     CurlOpt.REDIR_PROTOCOLS_STR: "http,https",
-                }
+                },
             ) as session:
                 return session.request(
                     method,

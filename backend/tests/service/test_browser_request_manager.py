@@ -1,6 +1,8 @@
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
+import gevent
 import pytest
 import requests
 from requests_hardened.ip_filter import InvalidIPAddress
@@ -13,9 +15,13 @@ from app.service.browser_request_manager import BrowserRequestManager
 class _Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         self.server.hits.append((self.path, self.headers.get("Host")))
+        self.server.cookies.append(self.headers.get("Cookie"))
+        time.sleep(self.server.delay)
         if self.server.redirect_to:
             self.send_response(302)
             self.send_header("Location", self.server.redirect_to)
+            if self.server.set_cookie:
+                self.send_header("Set-Cookie", self.server.set_cookie)
             self.send_header("Content-Length", "0")
             self.end_headers()
             return
@@ -30,10 +36,13 @@ class _Handler(BaseHTTPRequestHandler):
         pass
 
 
-def _start_server(redirect_to=None):
+def _start_server(redirect_to=None, set_cookie=None, delay=0.0):
     server = HTTPServer(("127.0.0.1", 0), _Handler)
     server.hits = []
+    server.cookies = []
     server.redirect_to = redirect_to
+    server.set_cookie = set_cookie
+    server.delay = delay
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return server
 
@@ -42,8 +51,8 @@ def _start_server(redirect_to=None):
 def servers():
     started = []
 
-    def start(redirect_to=None):
-        server = _start_server(redirect_to)
+    def start(redirect_to=None, set_cookie=None, delay=0.0):
+        server = _start_server(redirect_to, set_cookie, delay)
         started.append(server)
         return server
 
@@ -147,6 +156,82 @@ def test_stops_redirect_loops(servers, monkeypatch):
         BrowserRequestManager(max_redirects=3).send_request("GET", loop.redirect_to)
 
     assert len(loop.hits) == 4
+
+
+def _allow_all(monkeypatch):
+    monkeypatch.setattr(
+        browser_request_manager,
+        "filter_host",
+        lambda hostname, port, *, allow_loopback: "127.0.0.1",
+    )
+
+
+def test_keeps_cookies_across_redirects(servers, monkeypatch):
+    """
+    A cookie set on a redirect is sent to the redirect target, but not to the
+    next request of the manager.
+    """
+    target = servers()
+    target_port = target.server_address[1]
+    start = servers(
+        redirect_to=f"http://shop.invalid:{target_port}/final",
+        set_cookie="session=abc; Path=/",
+    )
+    _allow_all(monkeypatch)
+    manager = BrowserRequestManager()
+
+    manager.send_request("GET", f"http://shop.invalid:{start.server_address[1]}/")
+    manager.send_request("GET", f"http://shop.invalid:{target_port}/again")
+
+    assert start.cookies == [None]
+    assert target.cookies == ["session=abc", None]
+
+
+def test_ignores_proxies_from_the_environment(servers, monkeypatch):
+    """
+    A proxy resolves the hostname on its own and would bypass the pinned
+    address, so the proxy variables of the environment are ignored.
+    """
+    proxy = servers()
+    target = servers()
+    proxy_url = f"http://127.0.0.1:{proxy.server_address[1]}"
+    for name in ("http_proxy", "HTTP_PROXY", "https_proxy", "HTTPS_PROXY", "all_proxy"):
+        monkeypatch.setenv(name, proxy_url)
+    monkeypatch.delenv("no_proxy", raising=False)
+    monkeypatch.delenv("NO_PROXY", raising=False)
+    _allow_all(monkeypatch)
+
+    res = BrowserRequestManager().send_request(
+        "GET", f"http://target.invalid:{target.server_address[1]}/recipe"
+    )
+
+    assert res.status_code == 200
+    assert proxy.hits == []
+    assert len(target.hits) == 1
+
+
+def test_does_not_block_other_greenlets(servers, monkeypatch):
+    """
+    The backend runs gevent workers: a slow recipe fetch must not stall the
+    other greenlets of the worker.
+    """
+    slow = servers(delay=0.5)
+    _allow_all(monkeypatch)
+    ticks = []
+
+    def ticker():
+        for _ in range(20):
+            ticks.append(time.monotonic())
+            gevent.sleep(0.02)
+
+    greenlet = gevent.spawn(ticker)
+    BrowserRequestManager().send_request(
+        "GET", f"http://slow.invalid:{slow.server_address[1]}/"
+    )
+    ticks_during_fetch = len(ticks)
+    greenlet.kill()
+
+    assert ticks_during_fetch >= 10
 
 
 @pytest.mark.parametrize(

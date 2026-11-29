@@ -2,11 +2,10 @@ from collections.abc import Generator
 import re
 from typing import Any
 from flask import current_app
-from importlib.metadata import version
-from requests_hardened import Config, Manager
 import requests
 from app.config import FRONT_URL
 from app.errors import ForbiddenRequest
+from app.service.browser_request_manager import BrowserRequestManager
 from app.models.recipe import RecipeVisibility
 from app.models import Recipe, Household
 from app.service.recipe_public_scraping import (
@@ -16,20 +15,10 @@ from app.service.recipe_public_scraping import (
     scrapeHTMLStream,
 )
 
-# read from the package metadata: importing recipe_scrapers loads every scraper
-recipe_scrapers_version = version("recipe-scrapers")
-# taken from the recipe-scrapers library to circumvent anti-scraping measures that block requests with the default user agent
-USER_AGENT = f"Mozilla/5.0 (compatible; Windows NT 10.0; Win64; x64; rv:{recipe_scrapers_version}) recipe-scrapers/{recipe_scrapers_version}"
-
-request_manager = Manager(
-    Config(
-        default_timeout=(2, 10),
-        never_redirect=False,
-        ip_filter_enable=True,
-        ip_filter_allow_loopback_ips=False,
-        user_agent_override=USER_AGENT,
-    )
-)
+# Fetch with the TLS fingerprint of a browser: bot protections like Cloudflare
+# block python-requests regardless of its User-Agent. Keeps the IP filtering of
+# requests_hardened (no internal or loopback addresses, also on redirects).
+request_manager = BrowserRequestManager(impersonate="chrome", timeout=(2, 10))
 
 
 def scrapePublicStream(

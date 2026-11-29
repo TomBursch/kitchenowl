@@ -43,6 +43,7 @@ dependencies = [
     "psycopg[binary]>=3.2.0",
     "uWSGI>=2.0.28",
     "uwsgi-tools>=1.1.1",
+    "curl-cffi>=0.17.0",
 ]
 
 [dependency-groups]

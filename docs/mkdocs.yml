@@ -11,9 +11,15 @@ theme:
   logo: img/icon.png
   favicon: img/icon.png
   features:
+    - content.code.copy
     - content.tabs.link
     - toc.follow
+    - navigation.footer
+    - navigation.indexes
     - navigation.tabs
+    - navigation.top
+    - search.highlight
+    - search.suggest
     - social
   palette:
     - media: "(prefers-color-scheme: light)"
@@ -60,3 +66,22 @@ extra_css:
   - stylesheets/extra.css
 plugins:
   - search
+nav:
+  - Home: index.md
+  - Self-Hosting:
+      - self-hosting/index.md
+      - Advanced Configuration: self-hosting/advanced.md
+      - Reverse Proxy: self-hosting/reverse-proxy.md
+      - OpenID Connect: self-hosting/oidc.md
+      - AI & Ingredient Parsing: self-hosting/ingredient_parsing.md
+      - Server Management: reference/management.md
+      - Backup & Restore: self-hosting/backup.md
+      - Migration: self-hosting/migration.md
+  - Tips & Tricks:
+      - Tips-&-Tricks/index.md
+      - Recipe Markdown: Tips-&-Tricks/markdown.md
+      - FAQ & Troubleshooting: Tips-&-Tricks/faq.md
+  - Reference:
+      - REST API: reference/API.md
+      - MCP Server: reference/MCP.md
+  - Contributing: reference/contributing.md

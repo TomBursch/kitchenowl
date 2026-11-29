@@ -104,7 +104,7 @@ class HouseholdSettingsExpenseCategoryPage extends StatelessWidget {
                           context,
                           state.expenseCategories,
                           i,
-                          await showModalBottomSheet(
+                          await showKitchenOwlBottomSheet(
                             context: context,
                             showDragHandle: true,
                             builder: (context) => SafeArea(

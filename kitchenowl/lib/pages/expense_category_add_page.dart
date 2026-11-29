@@ -116,7 +116,7 @@ class _AddExpenseCategoryPageState extends State<AddExpenseCategoryPage> {
                                 onPressed: () {
                                   showDialog(
                                     context: context,
-                                    builder: (context) => AlertDialog(
+                                    builder: (context) => KitchenOwlAlertDialog(
                                       title: Text(
                                         AppLocalizations.of(context)!
                                             .colorSelect,

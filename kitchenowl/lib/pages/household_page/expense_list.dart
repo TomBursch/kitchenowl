@@ -42,6 +42,7 @@ class _ExpensePageState extends State<ExpenseListPage> {
     final cubit = BlocProvider.of<ExpenseListCubit>(context);
 
     return SafeArea(
+      bottom: false,
       child: Scrollbar(
         controller: scrollController,
         child: RefreshIndicator(
@@ -480,6 +481,12 @@ class _ExpensePageState extends State<ExpenseListPage> {
                                 child: const SizedBox(height: 16),
                               ),
                             ...expenseList,
+                            const SliverSafeArea(
+                              top: false,
+                              sliver: SliverToBoxAdapter(
+                                child: SizedBox.shrink(),
+                              ),
+                            ),
                           ],
                         ),
                       ),

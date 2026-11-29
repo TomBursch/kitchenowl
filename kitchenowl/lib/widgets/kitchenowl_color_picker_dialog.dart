@@ -29,7 +29,7 @@ class _KitchenOwlColorPickerDialogState
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
+    return KitchenOwlAlertDialog(
       title: Text(
         AppLocalizations.of(context)!.colorSelect,
       ),

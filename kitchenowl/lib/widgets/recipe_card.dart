@@ -128,15 +128,50 @@ class RecipeCard extends StatelessWidget {
                         padding: const EdgeInsets.all(8),
                         child: Align(
                           alignment: Alignment.topLeft,
-                          child: Chip(
-                            avatar: Icon(Icons.timer_rounded),
-                            label: Text(
-                              "${recipe.time} min",
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
-                          ),
+                          child: AdaptiveSurface.useGlass(context)
+                              ? AdaptiveSurface(
+                                  cornerRadius: 8,
+                                  showShadow: false,
+                                  tinted: true,
+                                  lite: true,
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 5,
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          Icons.timer_rounded,
+                                          size: 18,
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .primary,
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          "${recipe.time} min",
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodySmall,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                )
+                              : Chip(
+                                  avatar: const Icon(Icons.timer_rounded),
+                                  label: Text(
+                                    "${recipe.time} min",
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style:
+                                        Theme.of(context).textTheme.bodySmall,
+                                  ),
+                                ),
                         ),
                       ),
                   ],

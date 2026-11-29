@@ -15,6 +15,9 @@ import 'package:kitchenowl/pages/household_page/more.dart';
 import 'package:kitchenowl/pages/page_not_found.dart';
 import 'package:kitchenowl/router.dart';
 import 'package:kitchenowl/helpers/responsive.dart';
+import 'package:kitchenowl/widgets/kitchenowl_bottom_sheet.dart';
+import 'package:kitchenowl/widgets/adaptive_surface.dart';
+import 'package:kitchenowl/widgets/kitchenowl_navigation_bar.dart';
 
 class HouseholdPage extends StatefulWidget {
   final Household household;
@@ -135,7 +138,7 @@ class _HouseholdPageState extends State<HouseholdPage>
         expenseListCubit.refresh();
         break;
       case ViewsEnum.more:
-        showModalBottomSheet(
+        showKitchenOwlBottomSheet(
           context: context,
           showDragHandle: true,
           isScrollControlled: true,
@@ -234,11 +237,63 @@ class _HouseholdPageState extends State<HouseholdPage>
             );
           }
 
+          final useFloatingNavBar =
+              useBottomNavigationBar && AdaptiveSurface.useGlass(context);
+
+          Widget buildNavBar() => BlocBuilder<AuthCubit, AuthState>(
+                builder: (context, state) => KitchenOwlNavigationBar(
+                  destinations: pages
+                      .take(5)
+                      .map((e) => KitchenOwlNavigationDestination(
+                            icon: e.toIcon(context),
+                            selectedIcon: e.toSelectedIcon(context),
+                            iconWidget: e.toIconWidget(context),
+                            label: e.toLocalizedShortString(context),
+                            tooltip: e.toLocalizedString(context),
+                            isAction: e == ViewsEnum.more,
+                          ))
+                      .toList(),
+                  selectedIndex: _selectedIndex,
+                  onDestinationSelected: (i) => _onItemTapped(
+                    context,
+                    pages[i],
+                    pages[_selectedIndex],
+                  ),
+                ),
+              );
+
+          Widget? fab = pages[_selectedIndex].floatingActionButton(context);
+          if (useFloatingNavBar) {
+            const extraBottom = KitchenOwlNavigationBar.floatingBarHeight +
+                KitchenOwlNavigationBar.floatingBottomMargin;
+            final mediaQuery = MediaQuery.of(context);
+            body = Stack(
+              children: [
+                MediaQuery(
+                  data: mediaQuery.copyWith(
+                    padding: mediaQuery.padding.copyWith(
+                      bottom: mediaQuery.padding.bottom + extraBottom,
+                    ),
+                  ),
+                  child: body,
+                ),
+                buildNavBar(),
+              ],
+            );
+            if (fab != null) {
+              fab = Padding(
+                padding: EdgeInsets.only(
+                  bottom: extraBottom + mediaQuery.padding.bottom,
+                ),
+                child: fab,
+              );
+            }
+          }
+
           return Scaffold(
             key: scaffoldKey,
             body: body,
-            floatingActionButton:
-                pages[_selectedIndex].floatingActionButton(context),
+            floatingActionButton: fab,
             drawer: HouseholdDrawer(
               onPageSelected: _onItemTapped,
               pages: pages,
@@ -246,29 +301,8 @@ class _HouseholdPageState extends State<HouseholdPage>
               popOnSelection: true,
             ),
             drawerEnableOpenDragGesture: false,
-            bottomNavigationBar: useBottomNavigationBar
-                ? BlocBuilder<AuthCubit, AuthState>(
-                    builder: (context, state) => NavigationBar(
-                      labelBehavior:
-                          NavigationDestinationLabelBehavior.onlyShowSelected,
-                      destinations: pages
-                          .map((e) => NavigationDestination(
-                                icon: e.toIconWidget(context) ??
-                                    Icon(e.toIcon(context)),
-                                selectedIcon: Icon(e.toSelectedIcon(context)),
-                                label: e.toLocalizedShortString(context),
-                                tooltip: e.toLocalizedString(context),
-                              ))
-                          .take(5)
-                          .toList(),
-                      selectedIndex: _selectedIndex,
-                      onDestinationSelected: (i) => _onItemTapped(
-                        context,
-                        pages[i],
-                        pages[_selectedIndex],
-                      ),
-                    ),
-                  )
+            bottomNavigationBar: useBottomNavigationBar && !useFloatingNavBar
+                ? buildNavBar()
                 : null,
           );
         },

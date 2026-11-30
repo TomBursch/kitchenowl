@@ -7,8 +7,10 @@ def importExpense(household: Household, args: dict):
     expense = Expense()
     expense.household = household
     expense.name = args["name"]
+    expense.description = args.get("description")
     expense.date = datetime.fromtimestamp(args["date"] / 1000, timezone.utc)
     expense.amount = args["amount"]
+    expense.exclude_from_statistics = args["exclude_from_statistics"]
     if "photo" in args:
         expense.photo = file_has_access_or_download(args["photo"])
     if "category" in args:

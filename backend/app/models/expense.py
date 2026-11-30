@@ -94,9 +94,11 @@ class Expense(Model, DbModelAuthorizeMixin):
     def obj_to_export_dict(self) -> dict[str, Any]:
         res: dict[str, Any] = {
             "name": self.name,
+            "description": self.description,
             "amount": self.amount,
             "date": self.date,
             "photo": self.photo,
+            "exclude_from_statistics": self.exclude_from_statistics,
             "paid_for": [
                 {"factor": e.factor, "username": e.user.username} for e in self.paid_for
             ],

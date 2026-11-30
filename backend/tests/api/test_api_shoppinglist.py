@@ -121,3 +121,24 @@ def test_shoppinglist_locations_invalid(
         f"/api/shoppinglist/{shoppinglist_id}", json={"locations": [location]}
     )
     assert response.status_code == 400
+
+
+def test_import_creates_exported_shopping_lists(
+    user_client_with_household, household_id
+):
+    client = user_client_with_household
+    client.post(f"/api/household/{household_id}/shoppinglist", json={"name": "Walmart"})
+    exported = client.get(f"/api/household/{household_id}/export").get_json()
+    user_id = client.get("/api/user").get_json()["id"]
+    other_id = client.post(
+        "/api/household", json={"name": "other", "member": [user_id]}
+    ).get_json()["id"]
+
+    response = client.post(f"/api/household/{other_id}/import", json=exported)
+    assert response.status_code == 200
+
+    lists = client.get(f"/api/household/{other_id}/shoppinglist").get_json()
+    assert sorted(shoppinglist["name"] for shoppinglist in lists) == [
+        "Default",
+        "Walmart",
+    ]

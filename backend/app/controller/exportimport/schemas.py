@@ -49,8 +49,10 @@ class ImportSchema(Schema):
             color = fields.Integer(allow_none=True)
 
         name = fields.String(required=True, validate=lambda a: a and not a.isspace())
+        description = fields.String(allow_none=True)
         amount = fields.Float(required=True)
         date = fields.Integer()
+        exclude_from_statistics = fields.Boolean(load_default=False)
         paid_by = fields.String(required=True, validate=lambda a: a and not a.isspace())
         paid_for = fields.List(fields.Nested(PaidFor))
         photo = fields.String(allow_none=True)

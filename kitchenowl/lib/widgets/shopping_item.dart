@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:kitchenowl/item_icons.dart';
+import 'package:kitchenowl/widgets/item_icon.dart';
 import 'package:kitchenowl/models/item.dart';
 import 'package:kitchenowl/styles/dynamic.dart';
 import 'package:kitchenowl/widgets/selectable_button_card.dart';
@@ -36,7 +36,7 @@ class ShoppingItemWidget<T extends Item> extends StatelessWidget {
         ? SelectableButtonCard(
             title: item.name,
             selected: selected,
-            icon: ItemIcons.get(item),
+            icon: buildItemIcon(item),
             description: (item is ItemWithDescription)
                 ? (item as ItemWithDescription).description
                 : null,
@@ -48,7 +48,7 @@ class ShoppingItemWidget<T extends Item> extends StatelessWidget {
         : SelectableButtonListTile(
             title: item.name,
             selected: selected,
-            icon: ItemIcons.get(item),
+            icon: buildItemIcon(item),
             listStyle: listStyle,
             raised: raised ??
                 item is ShoppinglistItem || item is RecipeItem && selected,

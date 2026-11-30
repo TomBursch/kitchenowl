@@ -13,7 +13,7 @@ from sqlalchemy.orm import Mapped
 
 Model = db.Model
 if TYPE_CHECKING:
-    from app.models import Household, Recipe, Expense
+    from app.models import Household, Recipe, Expense, ItemIcon
     from app.helpers.db_model_base import DbModelBase
 
     Model = DbModelBase
@@ -67,6 +67,8 @@ class File(Model, DbModelAuthorizeMixin):
         ),
     )
 
+    item_icon: Mapped["ItemIcon | None"] = db.relationship("ItemIcon", uselist=False)
+
     def delete(self):
         """
         Delete this instance of model from db
@@ -84,12 +86,17 @@ class File(Model, DbModelAuthorizeMixin):
             and not self.recipe
             and not self.expense
             and not self.profile_picture
+            and not self.item_icon
         )
 
     def checkAuthorized(
         self, requires_admin: bool = False, household_id: int | None = None
     ):
-        if self.created_by and current_user and self.created_by == current_user.id:
+        if self.item_icon:
+            super().checkAuthorized(
+                household_id=self.item_icon.household_id, requires_admin=requires_admin
+            )
+        elif self.created_by and current_user and self.created_by == current_user.id:
             pass  # created by user can access his pictures
         elif self.profile_picture and current_user:
             pass  # profile pictures are public for logged in users

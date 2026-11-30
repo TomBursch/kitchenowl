@@ -26,6 +26,9 @@ api.household.register_blueprint(
 api.household.register_blueprint(
     api.shoppinglistHousehold, url_prefix="/<int:household_id>/shoppinglist"
 )
+api.household.register_blueprint(
+    api.item_icons, url_prefix="/<int:household_id>/item-icons"
+)
 api.household.register_blueprint(api.tagHousehold, url_prefix="/<int:household_id>/tag")
 
 apiv1.register_blueprint(

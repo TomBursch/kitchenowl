@@ -43,7 +43,9 @@ class Planner(Model, DbModelAuthorizeMixin):
 
     def obj_to_full_dict(self) -> dict[str, Any]:
         res = self.obj_to_dict()
-        res["recipe"] = self.recipe.obj_to_full_dict()
+        res["recipe"] = self.recipe.obj_to_full_dict(
+            viewing_household_id=self.household_id
+        )
         return res
 
     @classmethod

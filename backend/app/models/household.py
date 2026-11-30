@@ -9,6 +9,7 @@ Model = db.Model
 if TYPE_CHECKING:
     from app.models import (
         Item,
+        ItemIcon,
         Shoppinglist,
         Category,
         Recipe,
@@ -51,6 +52,9 @@ class Household(Model):
             back_populates="household",
             cascade="all, delete-orphan",
         ),
+    )
+    item_icons: Mapped[List["ItemIcon"]] = db.relationship(
+        "ItemIcon", cascade="all, delete-orphan"
     )
     shoppinglists: Mapped[List["Shoppinglist"]] = cast(
         Mapped[List["Shoppinglist"]],

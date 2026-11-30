@@ -174,7 +174,9 @@ def scrapeHTMLStream(
         name = ingredient.name if ingredient.name else ingredient.originalText or ""
         item = Item.find_name_starts_with(household.id, name)
         if item:
-            items[ingredient.originalText] = item.obj_to_dict() | {
+            items[ingredient.originalText] = item.obj_to_dict(
+                viewing_household_id=household.id
+            ) | {
                 "description": ingredient.description,
                 "optional": ingredient.optional,
             }
@@ -276,7 +278,9 @@ Return only JSON and nothing else.
             continue
         item = Item.find_by_name(household.id, name)
         items[ingredient.get("original_text") or name] = (
-            item.obj_to_dict() if item else {"name": name}
+            item.obj_to_dict(viewing_household_id=household.id)
+            if item
+            else {"name": name}
         ) | {
             "description": str(ingredient.get("description") or ""),
             "optional": bool(ingredient.get("optional")),

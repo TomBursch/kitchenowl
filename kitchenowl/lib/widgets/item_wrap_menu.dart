@@ -15,7 +15,7 @@ enum _ItemAction {
 class ItemWrapMenu extends StatelessWidget {
   final Item item;
   final Household? household;
-  final void Function(String?) setIcon;
+  final void Function(ItemIconChoice) setIcon;
   final void Function(String) setName;
   final void Function(Item) mergeItem;
   final void Function() deleteItem;
@@ -69,14 +69,8 @@ class ItemWrapMenu extends StatelessWidget {
       BuildContext context, _ItemAction action) async {
     switch (action) {
       case _ItemAction.changeIcon:
-        final icon = await Navigator.of(context)
-            .push<Nullable<String?>>(MaterialPageRoute(
-          builder: (context) => IconSelectionPage(
-            oldIcon: item.icon,
-            name: item.name,
-          ),
-        ));
-        if (icon != null) setIcon(icon.value);
+        final icon = await IconSelectionPage.show(context, household!, item);
+        if (icon != null) setIcon(icon);
         break;
       case _ItemAction.rename:
         final res = await showDialog<String>(

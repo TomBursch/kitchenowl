@@ -72,7 +72,8 @@ def getShoppinglists(args, household_id):
     recentItems = {}
     for shoppinglist in shoppinglists:
         recentItems[shoppinglist.id] = [
-            e.item.obj_to_dict() | {"description": e.description}
+            e.item.obj_to_dict(viewing_household_id=shoppinglist.household_id)
+            | {"description": e.description}
             for e in History.get_recent(shoppinglist.id, args["recent_limit"])
         ]
 
@@ -219,7 +220,11 @@ def getRecentItems(args, id):
 
     items = History.get_recent(id, args["limit"])
     return jsonify(
-        [e.item.obj_to_dict() | {"description": e.description} for e in items]
+        [
+            e.item.obj_to_dict(viewing_household_id=shoppinglist.household_id)
+            | {"description": e.description}
+            for e in items
+        ]
     )
 
 
@@ -300,7 +305,12 @@ def getSuggestedItems(id):
         id, item_suggestion_count - len(suggestions)
     )
 
-    return jsonify([item.obj_to_dict() for item in suggestions])
+    return jsonify(
+        [
+            item.obj_to_dict(viewing_household_id=shoppinglist.household_id)
+            for item in suggestions
+        ]
+    )
 
 
 @shoppinglist.route("/<int:id>/add-item-by-name", methods=["POST"])
@@ -336,7 +346,7 @@ def addShoppinglistItemByName(args, id):
             to="household/" + str(shoppinglist.household_id),
         )
 
-    return jsonify(item.obj_to_dict())
+    return jsonify(item.obj_to_dict(viewing_household_id=shoppinglist.household_id))
 
 
 @shoppinglist.route("/<int:id>/item", methods=["DELETE"])
@@ -357,7 +367,7 @@ def removeShoppinglistItem(args, id: int):
         socketio.emit(
             "shoppinglist_item:remove",
             {
-                "item": con.obj_to_item_dict(),
+                "item": con.obj_to_item_dict(shoppinglist=shoppinglist),
                 "shoppinglist": shoppinglist.obj_to_dict(),
             },
             to="household/" + str(shoppinglist.household_id),
@@ -385,7 +395,7 @@ def removeShoppinglistItems(args, id: int):
             socketio.emit(
                 "shoppinglist_item:remove",
                 {
-                    "item": con.obj_to_item_dict(),
+                    "item": con.obj_to_item_dict(shoppinglist=shoppinglist),
                     "shoppinglist": shoppinglist.obj_to_dict(),
                 },
                 to="household/" + str(shoppinglist.household_id),

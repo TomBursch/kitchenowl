@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:kitchenowl/item_icons.dart';
+import 'package:kitchenowl/widgets/item_icon.dart';
 import 'package:kitchenowl/models/item.dart';
 
 class ItemChip extends StatelessWidget {
@@ -16,9 +16,9 @@ class ItemChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    IconData? icon = ItemIcons.get(item);
+    final icon = buildItemIcon(item);
     return Chip(
-      avatar: icon != null ? Icon(icon) : null,
+      avatar: icon,
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
       padding: EdgeInsets.zero,
       labelPadding:

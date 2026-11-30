@@ -57,7 +57,7 @@ def on_remove(args):
         emit(
             "shoppinglist_item:remove",
             {
-                "item": con.obj_to_item_dict(),
+                "item": con.obj_to_item_dict(shoppinglist=shoppinglist),
                 "shoppinglist": shoppinglist.obj_to_dict(),
             },
             to="household/" + str(shoppinglist.household_id),

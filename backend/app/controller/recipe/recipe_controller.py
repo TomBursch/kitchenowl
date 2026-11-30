@@ -39,7 +39,10 @@ recipeHousehold = Blueprint("recipe", __name__)
 @authorize_household()
 def getAllRecipes(household_id):
     return jsonify(
-        [e.obj_to_full_dict() for e in Recipe.all_from_household_by_name(household_id)]
+        [
+            e.obj_to_full_dict(viewing_household_id=household_id)
+            for e in Recipe.all_from_household_by_name(household_id)
+        ]
     )
 
 
@@ -70,10 +73,10 @@ def getRecipeById(id):
         raise NotFoundRequest()
     if recipe.visibility == RecipeVisibility.PRIVATE:
         recipe.checkAuthorized()
-        return jsonify(recipe.obj_to_full_dict())
+        return jsonify(recipe.obj_to_full_dict(viewing_household_id=recipe.household_id))
 
     if recipe.isAuthorized():
-        return jsonify(recipe.obj_to_full_dict())
+        return jsonify(recipe.obj_to_full_dict(viewing_household_id=recipe.household_id))
 
     return jsonify(recipe.obj_to_public_dict())
 
@@ -136,7 +139,7 @@ def addRecipe(args, household_id):
             con.tag = tag
             con.recipe = recipe
             con.save()
-    return jsonify(recipe.obj_to_full_dict())
+    return jsonify(recipe.obj_to_full_dict(viewing_household_id=recipe.household_id))
 
 
 @recipe.route("/<int:id>", methods=["POST"])
@@ -206,7 +209,7 @@ def updateRecipe(args, id):  # noqa: C901
                 con.tag = tag
                 con.recipe = recipe
                 con.save()
-    return jsonify(recipe.obj_to_full_dict())
+    return jsonify(recipe.obj_to_full_dict(viewing_household_id=recipe.household_id))
 
 
 @recipe.route("/<int:id>", methods=["DELETE"])
@@ -228,7 +231,10 @@ def searchRecipeInHouseholdByName(args, household_id):
     if "only_ids" in args and args["only_ids"]:
         return jsonify([e.id for e in Recipe.search_name(args["query"], household_id)])
     return jsonify(
-        [e.obj_to_full_dict() for e in Recipe.search_name(args["query"], household_id)]
+        [
+            e.obj_to_full_dict(viewing_household_id=household_id)
+            for e in Recipe.search_name(args["query"], household_id)
+        ]
     )
 
 
@@ -239,7 +245,7 @@ def searchRecipeInHouseholdByName(args, household_id):
 def getAllFiltered(args, household_id):
     return jsonify(
         [
-            e.obj_to_full_dict()
+            e.obj_to_full_dict(viewing_household_id=household_id)
             for e in Recipe.all_by_name_with_filter(household_id, args["filter"])
         ]
     )

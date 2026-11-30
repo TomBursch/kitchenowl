@@ -135,7 +135,7 @@ def _tool_add_item_by_name(args: dict[str, Any]) -> Any:
         con.save()
         History.create_added(shoppinglist, item, description)
 
-    return item.obj_to_dict()
+    return item.obj_to_dict(viewing_household_id=shoppinglist.household_id)
 
 
 def _recipe_discovery_page(query, args: dict[str, Any]) -> dict[str, Any]:
@@ -367,7 +367,7 @@ def _tool_create_recipe(args: dict[str, Any]) -> Any:
         con.recipe = recipe
         con.save()
 
-    return recipe.obj_to_full_dict()
+    return recipe.obj_to_full_dict(viewing_household_id=recipe.household_id)
 
 
 def _tool_get_recipe(args: dict[str, Any]) -> Any:
@@ -376,7 +376,7 @@ def _tool_get_recipe(args: dict[str, Any]) -> Any:
     if not recipe:
         raise NotFoundRequest()
     recipe.checkAuthorized()
-    return recipe.obj_to_full_dict()
+    return recipe.obj_to_full_dict(viewing_household_id=recipe.household_id)
 
 
 def _tool_delete_recipe(args: dict[str, Any]) -> Any:
@@ -399,7 +399,7 @@ def _tool_list_items(args: dict[str, Any]) -> Any:
     if search:
         q = q.filter(Item.name.ilike(f"%{search}%"))
     items = q.order_by(Item.name).limit(100).all()
-    return {"items": [i.obj_to_dict() for i in items]}
+    return {"items": [i.obj_to_dict(viewing_household_id=household_id) for i in items]}
 
 
 def _tool_list_tags(args: dict[str, Any]) -> Any:
@@ -470,7 +470,7 @@ def _tool_remove_item_from_list(args: dict[str, Any]) -> Any:
     if not con:
         return {"removed": False, "reason": "not_found"}
 
-    removed_item = con.item.obj_to_dict()
+    removed_item = con.item.obj_to_dict(viewing_household_id=shoppinglist.household_id)
     con.delete()
     return {"removed": True, "list_id": list_id, "item": removed_item}
 
@@ -505,7 +505,7 @@ def _tool_add_recipe_item(args: dict[str, Any]) -> Any:
     con.item = item
     con.recipe = recipe
     con.save()
-    return recipe.obj_to_full_dict()
+    return recipe.obj_to_full_dict(viewing_household_id=recipe.household_id)
 
 
 def _tool_remove_recipe_item(args: dict[str, Any]) -> Any:
@@ -520,7 +520,7 @@ def _tool_remove_recipe_item(args: dict[str, Any]) -> Any:
     if not con:
         return {"removed": False, "reason": "not_found"}
     con.delete()
-    return recipe.obj_to_full_dict()
+    return recipe.obj_to_full_dict(viewing_household_id=recipe.household_id)
 
 
 def _tool_add_recipe_tag(args: dict[str, Any]) -> Any:
@@ -545,7 +545,7 @@ def _tool_add_recipe_tag(args: dict[str, Any]) -> Any:
         con.recipe = recipe
         con.save()
 
-    return recipe.obj_to_full_dict()
+    return recipe.obj_to_full_dict(viewing_household_id=recipe.household_id)
 
 
 def _tool_remove_recipe_tag(args: dict[str, Any]) -> Any:
@@ -570,7 +570,7 @@ def _tool_remove_recipe_tag(args: dict[str, Any]) -> Any:
         return {"removed": False, "reason": "not_found"}
 
     con.delete()
-    return recipe.obj_to_full_dict()
+    return recipe.obj_to_full_dict(viewing_household_id=recipe.household_id)
 
 
 def _tool_update_recipe(args: dict[str, Any]) -> Any:
@@ -598,7 +598,7 @@ def _tool_update_recipe(args: dict[str, Any]) -> Any:
         recipe.visibility = RecipeVisibility(int(args["visibility"]))
 
     recipe.save()
-    return recipe.obj_to_full_dict()
+    return recipe.obj_to_full_dict(viewing_household_id=recipe.household_id)
 
 
 def _tool_list_expenses(args: dict[str, Any]) -> Any:

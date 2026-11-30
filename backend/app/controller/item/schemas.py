@@ -26,6 +26,8 @@ class UpdateItem(Schema):
         allow_none=True,
     )
 
+    custom_icon_id = fields.Integer(allow_none=True, validate=lambda id: id > 0)
+
     # if set this merges the specified item into this item thus combining them to one
     merge_item_id = fields.Integer(
         validate=lambda a: a > 0,
@@ -34,6 +36,8 @@ class UpdateItem(Schema):
 
 
 class AddItem(Schema):
+    custom_icon_id = fields.Integer(allow_none=True, validate=lambda id: id > 0)
+
     class Meta:
         unknown = EXCLUDE
 

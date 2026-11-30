@@ -3,7 +3,7 @@ import 'package:kitchenowl/styles/dynamic.dart';
 
 class SelectableButtonListTile extends StatefulWidget {
   final String title;
-  final IconData? icon;
+  final Widget? icon;
   final String? description;
   final bool selected;
   final bool raised;
@@ -50,10 +50,15 @@ class _SelectableButtonListTileState extends State<SelectableButtonListTile> {
         leading: widget.selected
             ? const Icon(Icons.check_rounded)
             : widget.icon != null
-                ? Icon(widget.icon,
-                    color: !widget.raised
-                        ? Theme.of(context).iconTheme.color!.withAlpha(85)
-                        : Theme.of(context).iconTheme.color!.withAlpha(170))
+                ? IconTheme.merge(
+                    data: IconThemeData(
+                      color: Theme.of(context)
+                          .iconTheme
+                          .color!
+                          .withAlpha(widget.raised ? 170 : 85),
+                    ),
+                    child: widget.icon!,
+                  )
                 : null,
         title: Text(
           widget.title,

@@ -54,7 +54,9 @@ def getAllPlannedRecipes(household_id):
     recipes = (
         Recipe.query.filter(Recipe.id.in_(plannedRecipes)).order_by(Recipe.name).all()
     )
-    return jsonify([e.obj_to_full_dict() for e in recipes])
+    return jsonify(
+        [e.obj_to_full_dict(viewing_household_id=household_id) for e in recipes]
+    )
 
 
 @plannerHousehold.route("", methods=["GET"])
@@ -143,7 +145,9 @@ def removePlannedRecipeById(args, household_id, id):
 @authorize_household()
 def getRecentRecipes(household_id, page):
     recipes = RecipeHistory.get_recent(household_id, page)
-    return jsonify([e.recipe.obj_to_full_dict() for e in recipes])
+    return jsonify(
+        [e.recipe.obj_to_full_dict(viewing_household_id=household_id) for e in recipes]
+    )
 
 
 @plannerHousehold.route("/suggested-recipes", methods=["GET"], defaults={"page": 0})
@@ -156,7 +160,12 @@ def getSuggestedRecipes(household_id, page):
     # remove recipes on recent list
     # recents = [e.recipe.id for e in RecipeHistory.get_recent(household_id)]
     # suggested_recipes = [s for s in suggested_recipes if s.id not in recents]
-    return jsonify([r.obj_to_full_dict() for r in suggested_recipes])
+    return jsonify(
+        [
+            r.obj_to_full_dict(viewing_household_id=household_id)
+            for r in suggested_recipes
+        ]
+    )
 
 
 @plannerHousehold.route("/refresh-suggested-recipes", methods=["GET", "POST"])

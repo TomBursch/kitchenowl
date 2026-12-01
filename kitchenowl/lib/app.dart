@@ -16,6 +16,7 @@ import 'package:kitchenowl/kitchenowl.dart';
 import 'package:kitchenowl/router.dart';
 import 'package:kitchenowl/services/api/api_service.dart';
 import 'package:kitchenowl/services/background_task.dart';
+import 'package:kitchenowl/services/cooking_timer_service.dart';
 import 'package:kitchenowl/services/location_service.dart';
 import 'package:kitchenowl/services/storage/storage.dart';
 import 'package:kitchenowl/services/transaction_handler.dart';
@@ -59,6 +60,7 @@ class App extends StatefulWidget {
 
 class _AppState extends State<App> with WidgetsBindingObserver {
   StreamSubscription? _intentDataStreamSubscription;
+  StreamSubscription? _timerFinishedSubscription;
 
   @override
   void initState() {
@@ -84,6 +86,9 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     LocationService.requestedShoppingList
         .addListener(_handleRequestedShoppingList);
     LocationService.initialize();
+
+    _timerFinishedSubscription =
+        CookingTimerService.getInstance().finished.listen(_handleTimerFinished);
 
     if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
       BackgroundFetch.configure(
@@ -133,8 +138,31 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     router.go("/household/${request.householdId}/items");
   }
 
+  void _handleTimerFinished(CookingTimer timer) {
+    final service = CookingTimerService.getInstance();
+    // Rings until the dialog is closed
+    service.startAlert();
+    final context = router.routerDelegate.navigatorKey.currentContext;
+    if (context == null) return service.stopAlert();
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        icon: const Icon(Icons.timer_rounded),
+        title: Text(AppLocalizations.of(context)!.timerFinished),
+        content: Text(timer.name, textAlign: TextAlign.center),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(AppLocalizations.of(context)!.done),
+          ),
+        ],
+      ),
+    ).whenComplete(service.stopAlert);
+  }
+
   @override
   void dispose() {
+    _timerFinishedSubscription?.cancel();
     LocationService.requestedShoppingList
         .removeListener(_handleRequestedShoppingList);
     WidgetsBinding.instance.removeObserver(this);

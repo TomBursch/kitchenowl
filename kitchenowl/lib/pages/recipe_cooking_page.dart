@@ -6,6 +6,7 @@ import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:fraction/fraction.dart';
 import 'package:kitchenowl/helpers/markdown_extract_item.dart';
 import 'package:kitchenowl/helpers/recipe_item_markdown_extension.dart';
+import 'package:kitchenowl/helpers/recipe_timer_markdown_extension.dart';
 import 'package:kitchenowl/helpers/short_image_markdown_extension.dart';
 import 'package:kitchenowl/kitchenowl.dart';
 import 'package:kitchenowl/models/item.dart';
@@ -89,11 +90,13 @@ class _RecipeCookingPageState extends State<RecipeCookingPage> {
   Widget build(BuildContext context) {
     md.ExtensionSet extensionSet = md.ExtensionSet(
       md.ExtensionSet.gitHubWeb.blockSyntaxes,
-      md.ExtensionSet.gitHubWeb.inlineSyntaxes +
-          [
-            ShortImageMarkdownSyntax(),
-            RecipeExplicitItemMarkdownSyntax(widget.recipe),
-          ],
+      [
+        // Has to come before the GitHub strikethrough syntax
+        RecipeTimerMarkdownSyntax(widget.recipe),
+        ...md.ExtensionSet.gitHubWeb.inlineSyntaxes,
+        ShortImageMarkdownSyntax(),
+        RecipeExplicitItemMarkdownSyntax(widget.recipe),
+      ],
     );
 
     List<List<md.Node>> nodes = _parseAndGroupMarkdown(extensionSet);
@@ -175,7 +178,10 @@ class _RecipeCookingPageState extends State<RecipeCookingPage> {
                                   'recipeItem': RecipeItemMarkdownBuilder(
                                     items: widget.recipe.items,
                                     itemScaledFactor: widget.recipeScaleFactor,
-                                  )
+                                  ),
+                                  'recipeTimer': RecipeTimerMarkdownBuilder(
+                                    recipe: widget.recipe,
+                                  ),
                                 },
                                 textScaler: TextScaler.linear(textScaleFactor),
                                 extensionSet: extensionSet,

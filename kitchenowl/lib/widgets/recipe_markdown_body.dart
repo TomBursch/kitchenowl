@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:kitchenowl/cubits/recipe_cubit.dart';
 import 'package:kitchenowl/helpers/recipe_item_markdown_extension.dart';
+import 'package:kitchenowl/helpers/recipe_timer_markdown_extension.dart';
 import 'package:kitchenowl/helpers/short_image_markdown_extension.dart';
 import 'package:kitchenowl/kitchenowl.dart';
 import 'package:kitchenowl/models/recipe.dart';
@@ -73,11 +74,13 @@ class RecipeMarkdownBody extends StatelessWidget {
   Widget build(BuildContext context) {
     md.ExtensionSet extensionSet = md.ExtensionSet(
       md.ExtensionSet.gitHubWeb.blockSyntaxes,
-      md.ExtensionSet.gitHubWeb.inlineSyntaxes +
-          [
-            ShortImageMarkdownSyntax(),
-            RecipeExplicitItemMarkdownSyntax(recipe),
-          ],
+      [
+        // Has to come before the GitHub strikethrough syntax
+        RecipeTimerMarkdownSyntax(recipe),
+        ...md.ExtensionSet.gitHubWeb.inlineSyntaxes,
+        ShortImageMarkdownSyntax(),
+        RecipeExplicitItemMarkdownSyntax(recipe),
+      ],
     );
 
     List<md.Node> nodes = _parseAndGroupMarkdown(extensionSet);
@@ -92,6 +95,7 @@ class RecipeMarkdownBody extends StatelessWidget {
                 RecipeCubitItemMarkdownBuilder(
                   cubit: BlocProvider.of<RecipeCubit>(context),
                 ),
+            'recipeTimer': RecipeTimerMarkdownBuilder(recipe: recipe),
           },
           extensionSet: extensionSet,
           imageBuilder: (uri, title, alt) => Image(

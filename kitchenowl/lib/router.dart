@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kitchenowl/cubits/auth_cubit.dart';
+import 'package:kitchenowl/cubits/server_info_cubit.dart';
 import 'package:kitchenowl/enums/expenselist_sorting.dart';
 import 'package:kitchenowl/helpers/fade_through_transition_page.dart';
 import 'package:kitchenowl/helpers/shared_axis_transition_page.dart';
@@ -49,6 +50,8 @@ Uri? _getInitialLocation() {
 
 Uri? initialLocation = _getInitialLocation();
 
+const String pendingOAuthAuthorizeUriKey = 'pendingOAuthAuthorizeUri';
+
 const List<String> publicRoutes = [
   "/register",
   "/signin",
@@ -69,6 +72,15 @@ final router = GoRouter(
     if (authState is Onboarding) return "/onboarding";
     if (authState is Unauthenticated &&
         !publicRoutes.any((path) => state.uri.path.startsWith(path))) {
+      if (state.uri.path == '/oauth/authorize') {
+        final serverInfo = BlocProvider.of<ServerInfoCubit>(context).state;
+        if (serverInfo is ConnectedServerInfoState && serverInfo.mcpEnabled) {
+          PreferenceStorage.getInstance().write(
+            key: pendingOAuthAuthorizeUriKey,
+            value: state.uri.toString(),
+          );
+        }
+      }
       return "/signin";
     }
     if (authState is Unreachable) return "/unreachable";

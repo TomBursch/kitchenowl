@@ -104,3 +104,104 @@ def test_half_hourly_cleans_expired_oauth_codes(user_client):
     with patch.object(OAuthAuthorizationCode, "delete_expired") as mock_delete:
         halfHourly()
         mock_delete.assert_called_once()
+
+
+def test_protected_resource_metadata_paths(client, monkeypatch):
+    from app import config
+
+    monkeypatch.setattr(config, "FRONT_URL", "https://kitchenowl.example.org/")
+
+    for path in (
+        "/.well-known/oauth-protected-resource",
+        "/.well-known/oauth-protected-resource/mcp",
+    ):
+        res = client.get(path)
+        assert res.status_code == 200
+        body = res.get_json()
+        assert body["resource"] == "https://kitchenowl.example.org/mcp"
+        assert body["authorization_servers"] == ["https://kitchenowl.example.org"]
+        assert body["bearer_methods_supported"] == ["header"]
+        assert "mcp" in body["scopes_supported"]
+
+
+def test_authorization_server_metadata_respects_forwarded_headers(client, monkeypatch):
+    from app import config
+
+    monkeypatch.setattr(config, "FRONT_URL", None)
+
+    res = client.get(
+        "/.well-known/oauth-authorization-server",
+        headers={
+            "X-Forwarded-Proto": "https, http",
+            "X-Forwarded-Host": "ko.example.net, internal:8080",
+        },
+    )
+    assert res.status_code == 200
+    body = res.get_json()
+    assert body["issuer"] == "https://ko.example.net"
+    assert body["authorization_endpoint"] == "https://ko.example.net/oauth/authorize"
+    assert body["token_endpoint"] == "https://ko.example.net/mcp/oauth/token"
+    assert body["registration_endpoint"] == "https://ko.example.net/mcp/oauth/register"
+    assert body["revocation_endpoint"] == "https://ko.example.net/mcp/oauth/revoke"
+    assert body["code_challenge_methods_supported"] == ["S256"]
+    assert "authorization_code" in body["grant_types_supported"]
+    assert "refresh_token" in body["grant_types_supported"]
+
+
+def test_mcp_401_includes_www_authenticate_resource_metadata(client, monkeypatch):
+    from app import config
+
+    monkeypatch.setattr(config, "FRONT_URL", "https://kitchenowl.example.org")
+
+    res = client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "ping"})
+    assert res.status_code == 401
+    www_auth = res.headers.get("WWW-Authenticate", "")
+    assert (
+        'Bearer resource_metadata="https://kitchenowl.example.org/.well-known/oauth-protected-resource/mcp"'
+        in www_auth
+    )
+
+
+def test_mcp_and_oauth_routes_blocked_when_mcp_disabled(client, monkeypatch):
+    monkeypatch.setenv("KITCHENOWL_MCP_ENABLED", "false")
+    for method, path in (
+        ("get", "/.well-known/oauth-protected-resource"),
+        ("get", "/.well-known/oauth-protected-resource/mcp"),
+        ("get", "/.well-known/oauth-authorization-server"),
+        ("post", "/mcp"),
+    ):
+        assert getattr(client, method)(path).status_code == 404
+    health = client.get("/api/health/8M4F88S8ooi4sMbLBfkkV7ctWwgibW6V").get_json()
+    assert "mcp_enabled" not in health
+
+
+def test_health_exposes_mcp_enabled_when_enabled(client, monkeypatch):
+    monkeypatch.setenv("KITCHENOWL_MCP_ENABLED", "true")
+    health = client.get("/api/health/8M4F88S8ooi4sMbLBfkkV7ctWwgibW6V").get_json()
+    assert health.get("mcp_enabled") is True
+
+
+def test_warn_if_mcp_oauth_not_https(monkeypatch, caplog):
+    import logging
+
+    from app import config
+    from app.controller.mcp_oauth_controller import warn_if_mcp_oauth_not_https
+
+    monkeypatch.setenv("KITCHENOWL_MCP_ENABLED", "true")
+    monkeypatch.setattr(config, "FRONT_URL", "http://kitchenowl.example.org")
+    with caplog.at_level(logging.WARNING):
+        warn_if_mcp_oauth_not_https()
+    assert any("HTTPS" in r.message for r in caplog.records)
+
+    caplog.clear()
+    monkeypatch.setattr(config, "FRONT_URL", "https://kitchenowl.example.org")
+    with caplog.at_level(logging.WARNING):
+        warn_if_mcp_oauth_not_https()
+    assert not caplog.records
+
+    caplog.clear()
+    monkeypatch.setattr(config, "FRONT_URL", "http://localhost:8080")
+    with caplog.at_level(logging.WARNING):
+        warn_if_mcp_oauth_not_https()
+    assert not caplog.records
+

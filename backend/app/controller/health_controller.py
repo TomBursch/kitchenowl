@@ -9,6 +9,7 @@ from app.config import (
     DISABLE_USERNAME_PASSWORD_LOGIN,
 )
 from app.config import SUPPORTED_LANGUAGES, oidc_clients
+from app.controller.mcp_oauth_controller import is_mcp_enabled
 from app.service.recipe_generation import LLM_RECIPE_GENERATION
 
 health = Blueprint("health", __name__)
@@ -34,6 +35,8 @@ def get_health():
         info["disable_username_password_login"] = True
     if LLM_RECIPE_GENERATION:
         info["llm_recipe_generation"] = True
+    if is_mcp_enabled():
+        info["mcp_enabled"] = True
     return jsonify(info)
 
 

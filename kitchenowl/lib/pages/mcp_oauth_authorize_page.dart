@@ -44,10 +44,13 @@ class _McpOAuthAuthorizePageState extends State<McpOAuthAuthorizePage> {
   }
 
   Future<void> _loadRequest() async {
-    final loader =
-        widget.loadRequest ?? ApiService.getInstance().getMcpOAuthRequest;
+    final customLoader = widget.loadRequest;
     try {
-      final info = await loader(widget.queryParams);
+      final info = customLoader != null
+          ? await customLoader(widget.queryParams)
+          : await ApiService.getInstance().getMcpOAuthRequest(
+              widget.queryParams,
+            );
       if (!mounted) return;
       if (info == null) {
         setState(() {
@@ -83,16 +86,20 @@ class _McpOAuthAuthorizePageState extends State<McpOAuthAuthorizePage> {
       _submitting = true;
     });
 
-    final submitter = widget.submitDecision ??
-        ApiService.getInstance().submitMcpOAuthDecision;
-    final redirecter = widget.onRedirect ?? _defaultRedirect;
+    final customSubmitter = widget.submitDecision;
+    final customRedirecter = widget.onRedirect;
 
     String? redirectUrl;
     try {
-      redirectUrl = await submitter(
-        queryParams: widget.queryParams,
-        approve: approve,
-      );
+      redirectUrl = customSubmitter != null
+          ? await customSubmitter(
+              queryParams: widget.queryParams,
+              approve: approve,
+            )
+          : await ApiService.getInstance().submitMcpOAuthDecision(
+              queryParams: widget.queryParams,
+              approve: approve,
+            );
     } catch (_) {
       redirectUrl = null;
     }
@@ -117,7 +124,11 @@ class _McpOAuthAuthorizePageState extends State<McpOAuthAuthorizePage> {
     });
 
     try {
-      await redirecter(redirectUrl);
+      if (customRedirecter != null) {
+        await customRedirecter(redirectUrl);
+      } else {
+        await _defaultRedirect(redirectUrl);
+      }
     } catch (_) {
       if (!mounted) return;
       setState(() {

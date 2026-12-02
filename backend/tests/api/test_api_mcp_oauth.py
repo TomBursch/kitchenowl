@@ -763,3 +763,130 @@ def test_token_atomic_claim_race_revokes_token_family(
 
 
 
+
+
+def test_authorization_server_metadata_mcp_subpath(client, monkeypatch):
+    from app import config
+
+    monkeypatch.setattr(config, "FRONT_URL", "https://kitchenowl.example.org")
+    res = client.get("/.well-known/oauth-authorization-server/mcp")
+    assert res.status_code == 200
+    body = res.get_json()
+    assert body["issuer"] == "https://kitchenowl.example.org"
+    assert body["token_endpoint"] == "https://kitchenowl.example.org/mcp/oauth/token"
+
+    monkeypatch.setenv("KITCHENOWL_MCP_ENABLED", "false")
+    assert client.get("/.well-known/oauth-authorization-server/mcp").status_code == 404
+
+
+def test_oauth_tokens_are_restricted_to_mcp_routes(
+    user_client_with_household, username, password, monkeypatch
+):
+    import base64
+    import hashlib
+    from urllib.parse import parse_qs, urlparse
+
+    from app import config
+
+    monkeypatch.setattr(config, "FRONT_URL", "https://kitchenowl.example.org")
+
+    verifier = "scope-restriction-pkce-verifier-0123456789abcdef"
+    challenge = (
+        base64.urlsafe_b64encode(hashlib.sha256(verifier.encode("ascii")).digest())
+        .rstrip(b"=")
+        .decode("ascii")
+    )
+
+    reg = user_client_with_household.post(
+        "/mcp/oauth/register",
+        json={
+            "client_name": "Scope Test Client",
+            "redirect_uris": ["http://127.0.0.1:9876/cb"],
+        },
+    ).get_json()
+
+    approve = user_client_with_household.post(
+        "/api/mcp/oauth/authorize",
+        json={
+            "response_type": "code",
+            "client_id": reg["client_id"],
+            "redirect_uri": "http://127.0.0.1:9876/cb",
+            "code_challenge": challenge,
+            "code_challenge_method": "S256",
+            "approve": True,
+        },
+    ).get_json()
+    code = parse_qs(urlparse(approve["redirect_uri"]).query)["code"][0]
+
+    tokens = user_client_with_household.post(
+        "/mcp/oauth/token",
+        data={
+            "grant_type": "authorization_code",
+            "code": code,
+            "client_id": reg["client_id"],
+            "redirect_uri": "http://127.0.0.1:9876/cb",
+            "code_verifier": verifier,
+        },
+    ).get_json()
+
+    # OAuth access token works on /mcp
+    ok_mcp = user_client_with_household.post(
+        "/mcp",
+        headers={"Authorization": f"Bearer {tokens['access_token']}"},
+        json={"jsonrpc": "2.0", "id": 1, "method": "ping"},
+    )
+    assert ok_mcp.status_code == 200
+
+    # OAuth access token is blocked on native REST / auth routes
+    for method, path, body in (
+        ("post", "/api/auth/llt", {"name": "Escalated Token"}),
+        ("get", "/api/user", None),
+        ("get", "/api/household", None),
+        ("get", "/api/mcp/oauth/authorize", None),
+    ):
+        res = getattr(user_client_with_household, method)(
+            path,
+            headers={"Authorization": f"Bearer {tokens['access_token']}"},
+            json=body,
+        )
+        assert res.status_code == 401
+
+    # OAuth refresh token is blocked on native /api/auth/refresh
+    native_ref = user_client_with_household.get(
+        "/api/auth/refresh",
+        headers={"Authorization": f"Bearer {tokens['refresh_token']}"},
+    )
+    assert native_ref.status_code == 401
+
+    # OAuth refresh via /mcp/oauth/token succeeds and preserves restriction
+    rotated = user_client_with_household.post(
+        "/mcp/oauth/token",
+        data={"grant_type": "refresh_token", "refresh_token": tokens["refresh_token"]},
+    ).get_json()
+    assert (
+        user_client_with_household.post(
+            "/api/auth/llt",
+            headers={"Authorization": f"Bearer {rotated['access_token']}"},
+            json={"name": "Still Blocked"},
+        ).status_code
+        == 401
+    )
+    assert (
+        user_client_with_household.post(
+            "/mcp",
+            headers={"Authorization": f"Bearer {rotated['access_token']}"},
+            json={"jsonrpc": "2.0", "id": 2, "method": "ping"},
+        ).status_code
+        == 200
+    )
+
+    # Regular web/app refresh token cannot be used at /mcp/oauth/token
+    login = user_client_with_household.post(
+        "/api/auth", json={"username": username, "password": password}
+    ).get_json()
+    bad_ref = user_client_with_household.post(
+        "/mcp/oauth/token",
+        data={"grant_type": "refresh_token", "refresh_token": login["refresh_token"]},
+    )
+    assert bad_ref.status_code == 400
+    assert bad_ref.get_json()["error"] == "invalid_grant"

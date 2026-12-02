@@ -102,6 +102,9 @@ def oauth_protected_resource_metadata() -> Response:
 
 
 @mcp_oauth_well_known.route("/.well-known/oauth-authorization-server", methods=["GET"])
+@mcp_oauth_well_known.route(
+    "/.well-known/oauth-authorization-server/mcp", methods=["GET"]
+)
 def oauth_authorization_server_metadata() -> Response:
     base = get_public_base_url()
     return jsonify(
@@ -537,10 +540,16 @@ def _handle_authorization_code_grant(
             "invalid_grant", "Authorization code has already been used."
         )
 
+    oauth_claims: dict[str, object] = {
+        "scope": code_model.scope,
+        "mcp_oauth": True,
+    }
     refresh_token, refresh_model = Token.create_refresh_token(
-        user, device=f"MCP: {client.client_name}"
+        user, device=f"MCP: {client.client_name}", additional_claims=oauth_claims
     )
-    access_token, _ = Token.create_access_token(user, refresh_model)
+    access_token, _ = Token.create_access_token(
+        user, refresh_model, additional_claims=oauth_claims
+    )
     code_model.used_at = now
     code_model.issued_refresh_token_id = refresh_model.id
     code_model.save()
@@ -577,8 +586,15 @@ def _handle_refresh_token_grant(
     except (PyJWTError, JWTExtendedException, ValueError, TypeError):
         return _token_error("invalid_grant", "Invalid or expired refresh token.")
 
-    if decoded.get("type") != "refresh":
-        return _token_error("invalid_grant", "Token is not a refresh token.")
+    if decoded.get("type") != "refresh" or decoded.get("mcp_oauth") is not True:
+        return _token_error("invalid_grant", "Token is not an OAuth refresh token.")
+
+    scope_raw = decoded.get("scope")
+    scope = scope_raw if isinstance(scope_raw, str) and scope_raw else "mcp"
+    oauth_claims: dict[str, object] = {
+        "scope": scope,
+        "mcp_oauth": True,
+    }
 
     jti = decoded.get("jti")
     sub = decoded.get("sub")
@@ -596,9 +612,11 @@ def _handle_refresh_token_grant(
 
     try:
         new_refresh_token, new_refresh_model = Token.create_refresh_token(
-            user, oldRefreshToken=refresh_model
+            user, oldRefreshToken=refresh_model, additional_claims=oauth_claims
         )
-        access_token, _ = Token.create_access_token(user, new_refresh_model)
+        access_token, _ = Token.create_access_token(
+            user, new_refresh_model, additional_claims=oauth_claims
+        )
     except UnauthorizedRequest:
         return _token_error("invalid_grant", "Refresh token is no longer valid.")
 
@@ -608,7 +626,7 @@ def _handle_refresh_token_grant(
             "token_type": "Bearer",
             "expires_in": int(config.JWT_ACCESS_TOKEN_EXPIRES.total_seconds()),
             "refresh_token": new_refresh_token,
-            "scope": "mcp",
+            "scope": scope,
         },
         status=200,
     )

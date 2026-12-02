@@ -28,6 +28,11 @@ from app.models.oauth import (
         ("vbscript:msgbox(1)", False),
         ("file:///etc/passwd", False),
         ("https://claude.ai/cb#fragment", False),
+        ("https://claude.ai/cb#", False),
+        ("https://:8080/cb", False),
+        ("https://claude.ai/cb with space", False),
+        ("https://claude.ai/cb\n", False),
+        ("https://claude.ai/" + "a" * 512, False),
         ("http://[::1/cb", False),
         ("/relative/path", False),
         ("", False),
@@ -149,6 +154,38 @@ def test_authorization_server_metadata_respects_forwarded_headers(client, monkey
     assert "refresh_token" in body["grant_types_supported"]
 
 
+def test_authorization_server_metadata_forwarded_proto_independently(
+    client, monkeypatch
+):
+    from app import config
+
+    monkeypatch.setattr(config, "FRONT_URL", None)
+
+    # X-Forwarded-Proto without X-Forwarded-Host should still use https with Host
+    res = client.get(
+        "/.well-known/oauth-authorization-server",
+        headers={
+            "Host": "ko.example.org",
+            "X-Forwarded-Proto": "https",
+        },
+    )
+    assert res.status_code == 200
+    body = res.get_json()
+    assert body["issuer"] == "https://ko.example.org"
+    assert body["token_endpoint"] == "https://ko.example.org/mcp/oauth/token"
+
+    # Invalid X-Forwarded-Proto (e.g. javascript) is ignored and falls back to request.scheme
+    res_invalid = client.get(
+        "/.well-known/oauth-authorization-server",
+        headers={
+            "Host": "ko.example.org",
+            "X-Forwarded-Proto": "javascript",
+        },
+    )
+    assert res_invalid.status_code == 200
+    assert res_invalid.get_json()["issuer"] == "http://ko.example.org"
+
+
 def test_mcp_401_includes_www_authenticate_resource_metadata(client, monkeypatch):
     from app import config
 
@@ -202,6 +239,12 @@ def test_warn_if_mcp_oauth_not_https(monkeypatch, caplog):
 
     caplog.clear()
     monkeypatch.setattr(config, "FRONT_URL", "http://localhost:8080")
+    with caplog.at_level(logging.WARNING):
+        warn_if_mcp_oauth_not_https()
+    assert not caplog.records
+
+    caplog.clear()
+    monkeypatch.setattr(config, "FRONT_URL", "http://[::1]:8080")
     with caplog.at_level(logging.WARNING):
         warn_if_mcp_oauth_not_https()
     assert not caplog.records
@@ -647,6 +690,76 @@ def test_token_and_revoke_blocked_when_mcp_disabled(client, monkeypatch):
     assert (
         client.post("/mcp/oauth/revoke", data={"token": "abc"}).status_code == 404
     )
+
+
+def test_token_atomic_claim_race_revokes_token_family(
+    user_client_with_household, monkeypatch
+):
+    import base64
+    import hashlib
+
+    from app.controller import mcp_oauth_controller
+    from app.models import Token
+
+    user = User.find_by_username("testuser")
+    assert user is not None
+    client_model = OAuthClient.create_client(
+        client_name="Race Client",
+        redirect_uris=["http://127.0.0.1:54321/callback"],
+    )
+    code_verifier = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
+    code_challenge = (
+        base64.urlsafe_b64encode(
+            hashlib.sha256(code_verifier.encode("ascii")).digest()
+        )
+        .rstrip(b"=")
+        .decode("ascii")
+    )
+    raw_code, code_model = OAuthAuthorizationCode.issue(
+        client=client_model,
+        user=user,
+        redirect_uri="http://127.0.0.1:54321/callback",
+        code_challenge=code_challenge,
+    )
+
+    # Simulate another worker winning the race right before atomic claim
+    _, winning_refresh = Token.create_refresh_token(user, device="MCP: Race Client")
+    winning_access, _ = Token.create_access_token(user, winning_refresh)
+
+    real_verify = mcp_oauth_controller.verify_pkce_s256
+
+    def verify_and_simulate_race(verifier: str, challenge: str) -> bool:
+        ok = real_verify(verifier, challenge)
+        if ok:
+            code_model.used_at = datetime.now(UTC)
+            code_model.issued_refresh_token_id = winning_refresh.id
+            code_model.save()
+        return ok
+
+    monkeypatch.setattr(
+        mcp_oauth_controller, "verify_pkce_s256", verify_and_simulate_race
+    )
+
+    res = user_client_with_household.post(
+        "/mcp/oauth/token",
+        data={
+            "grant_type": "authorization_code",
+            "code": raw_code,
+            "client_id": client_model.client_id,
+            "redirect_uri": "http://127.0.0.1:54321/callback",
+            "code_verifier": code_verifier,
+        },
+    )
+    assert res.status_code == 400
+    assert res.get_json()["error"] == "invalid_grant"
+
+    # The winning token family must be revoked when the race is detected
+    mcp_res = user_client_with_household.post(
+        "/mcp",
+        json={"jsonrpc": "2.0", "id": 1, "method": "ping"},
+        headers={"Authorization": f"Bearer {winning_access}"},
+    )
+    assert mcp_res.status_code == 401
 
 
 

@@ -19,7 +19,7 @@ from flask_jwt_extended import (
 from flask_jwt_extended.exceptions import JWTExtendedException
 from jwt import PyJWTError
 
-from app import config
+from app import config, db
 from app.errors import UnauthorizedRequest
 from app.models import OAuthAuthorizationCode, OAuthClient, Token, User
 from app.models.oauth import is_valid_redirect_uri
@@ -37,17 +37,18 @@ def get_public_base_url() -> str:
     if config.FRONT_URL:
         return config.FRONT_URL.rstrip("/")
 
+    forwarded_proto = request.headers.get("X-Forwarded-Proto")
+    raw_proto = (
+        forwarded_proto.split(",", 1)[0].strip().lower() if forwarded_proto else ""
+    )
+    proto = raw_proto if raw_proto in {"http", "https"} else request.scheme
+
     forwarded_host = request.headers.get("X-Forwarded-Host")
-    if forwarded_host:
-        host = forwarded_host.split(",", 1)[0].strip()
-        if host:
-            forwarded_proto = request.headers.get("X-Forwarded-Proto")
-            proto = (
-                forwarded_proto.split(",", 1)[0].strip()
-                if forwarded_proto
-                else request.scheme
-            ) or request.scheme
-            return f"{proto}://{host}".rstrip("/")
+    raw_host = forwarded_host.split(",", 1)[0].strip() if forwarded_host else ""
+    host = raw_host or request.host
+
+    if host:
+        return f"{proto}://{host}".rstrip("/")
 
     return request.url_root.rstrip("/")
 
@@ -61,7 +62,11 @@ def warn_if_mcp_oauth_not_https() -> None:
         parsed = urlparse(front_url)
         if parsed.scheme == "https":
             return
-        if parsed.scheme == "http" and parsed.hostname in ("localhost", "127.0.0.1"):
+        if parsed.scheme == "http" and parsed.hostname in (
+            "localhost",
+            "127.0.0.1",
+            "::1",
+        ):
             return
 
     config.app.logger.warning(
@@ -512,11 +517,31 @@ def _handle_authorization_code_grant(
     if user is None or client is None:
         return _token_error("invalid_grant", "Invalid authorization grant.")
 
-    code_model.used_at = datetime.now(UTC)
+    now = datetime.now(UTC)
+    claimed = (
+        db.session.query(OAuthAuthorizationCode)
+        .filter(
+            OAuthAuthorizationCode.code_hash == code_model.code_hash,
+            OAuthAuthorizationCode.used_at.is_(None),
+        )
+        .update({"used_at": now}, synchronize_session=False)
+    )
+    db.session.commit()
+    if claimed != 1:
+        refetched = OAuthAuthorizationCode.find_by_raw_code(code)
+        if refetched is not None and refetched.issued_refresh_token_id is not None:
+            issued_refresh = Token.find_by_id(refetched.issued_refresh_token_id)
+            if issued_refresh is not None:
+                issued_refresh.delete_token_familiy()
+        return _token_error(
+            "invalid_grant", "Authorization code has already been used."
+        )
+
     refresh_token, refresh_model = Token.create_refresh_token(
         user, device=f"MCP: {client.client_name}"
     )
     access_token, _ = Token.create_access_token(user, refresh_model)
+    code_model.used_at = now
     code_model.issued_refresh_token_id = refresh_model.id
     code_model.save()
 

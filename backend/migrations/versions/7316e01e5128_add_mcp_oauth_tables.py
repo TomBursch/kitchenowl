@@ -44,9 +44,9 @@ def upgrade():
     sa.Column('issued_refresh_token_id', sa.Integer(), nullable=True),
     sa.Column('created_at', sa.DateTime(), nullable=False),
     sa.Column('updated_at', sa.DateTime(), nullable=False),
-    sa.ForeignKeyConstraint(['client_id'], ['oauth_client.client_id'], name=op.f('fk_oauth_authorization_code_client_id_oauth_client')),
+    sa.ForeignKeyConstraint(['client_id'], ['oauth_client.client_id'], name=op.f('fk_oauth_authorization_code_client_id_oauth_client'), ondelete='CASCADE'),
     sa.ForeignKeyConstraint(['issued_refresh_token_id'], ['token.id'], name=op.f('fk_oauth_authorization_code_issued_refresh_token_id_token'), ondelete='SET NULL'),
-    sa.ForeignKeyConstraint(['user_id'], ['user.id'], name=op.f('fk_oauth_authorization_code_user_id_user')),
+    sa.ForeignKeyConstraint(['user_id'], ['user.id'], name=op.f('fk_oauth_authorization_code_user_id_user'), ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('code_hash', name=op.f('pk_oauth_authorization_code'))
     )
     with op.batch_alter_table('oauth_authorization_code', schema=None) as batch_op:

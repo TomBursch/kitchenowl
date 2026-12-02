@@ -67,6 +67,16 @@ class _McpOAuthAuthorizePageState extends State<McpOAuthAuthorizePage> {
     }
   }
 
+  Future<void> _defaultRedirect(String url) async {
+    final launched = await ul.launchUrl(
+      Uri.parse(url),
+      webOnlyWindowName: '_self',
+    );
+    if (!launched) {
+      throw StateError('Could not launch redirect URI');
+    }
+  }
+
   Future<void> _handleDecision(bool approve) async {
     if (_submitting) return;
     setState(() {
@@ -75,13 +85,7 @@ class _McpOAuthAuthorizePageState extends State<McpOAuthAuthorizePage> {
 
     final submitter = widget.submitDecision ??
         ApiService.getInstance().submitMcpOAuthDecision;
-    final redirecter = widget.onRedirect ??
-        (String url) async {
-          await ul.launchUrl(
-            Uri.parse(url),
-            webOnlyWindowName: '_self',
-          );
-        };
+    final redirecter = widget.onRedirect ?? _defaultRedirect;
 
     String? redirectUrl;
     try {

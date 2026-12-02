@@ -31,7 +31,9 @@ def hash_oauth_code(raw_code: str) -> str:
 
 
 def is_valid_redirect_uri(uri: str) -> bool:
-    if not uri:
+    if not uri or len(uri) > 512:
+        return False
+    if "#" in uri or any(c.isspace() or ord(c) < 32 for c in uri):
         return False
     try:
         parsed = urlparse(uri)
@@ -44,7 +46,7 @@ def is_valid_redirect_uri(uri: str) -> bool:
     if scheme in _DISALLOWED_REDIRECT_SCHEMES:
         return False
     if scheme == "https":
-        return bool(parsed.netloc)
+        return bool(hostname)
     if scheme == "http":
         return hostname in _LOOPBACK_HOSTS
     return bool(_CUSTOM_SCHEME_RE.match(scheme))
@@ -102,13 +104,13 @@ class OAuthAuthorizationCode(Model):
     code_hash: Mapped[str] = db.Column(db.String(64), primary_key=True)
     client_id: Mapped[str] = db.Column(
         db.String(64),
-        db.ForeignKey("oauth_client.client_id"),
+        db.ForeignKey("oauth_client.client_id", ondelete="CASCADE"),
         nullable=False,
         index=True,
     )
     user_id: Mapped[int] = db.Column(
         db.Integer,
-        db.ForeignKey("user.id"),
+        db.ForeignKey("user.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
     )

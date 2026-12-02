@@ -6,22 +6,54 @@ The MCP endpoint lives next to the REST API and uses the same accounts: everythi
 
 ## Enabling the MCP server
 
-The MCP endpoint is disabled by default. Set `KITCHENOWL_MCP_ENABLED=true` on the backend container:
+The MCP endpoint is disabled by default. Set `KITCHENOWL_MCP_ENABLED=true` on the backend container (and `FRONT_URL` to your `https://` URL in production for OAuth 2.1):
 
 ```yml
 services:
   back:
     image: tombursch/kitchenowl-backend:latest
     environment:
+      FRONT_URL: https://your-kitchenowl.example.org
       JWT_SECRET_KEY: PLEASE_CHANGE_ME
       KITCHENOWL_MCP_ENABLED: "true"
 ```
 
-The server is then reachable at `https://<your-kitchenowl-instance>/mcp`. If you run the standard setup with the `tombursch/kitchenowl-web` frontend container, `/mcp` is already proxied to the backend with buffering disabled, so no reverse-proxy changes are needed. When you host the backend behind your own proxy, make sure streaming responses are not buffered (see [Reverse Proxy](../self-hosting/reverse-proxy.md)).
+The server is then reachable at `https://<your-kitchenowl-instance>/mcp`. If you run the standard setup with the `tombursch/kitchenowl-web` frontend container, `/mcp` (with buffering disabled) and `/.well-known/oauth-*` are already proxied to the backend with the required forwarding headers, so no extra reverse-proxy rules are needed. When you host the backend directly behind your own proxy, see [Reverse-proxy requirements](#reverse-proxy-requirements) below and [Reverse Proxy](../self-hosting/reverse-proxy.md).
 
 ## Authentication
 
-The MCP server authenticates requests with a regular KitchenOwl JWT access token, exactly like the [REST API](./API.md). Obtain a token by logging in:
+### OAuth 2.1 (recommended)
+
+Modern MCP clients (Claude, ChatGPT, Cursor, Antigravity, `mcp-remote`, …) authenticate automatically using OAuth 2.1 with PKCE and Dynamic Client Registration:
+
+1. Point your MCP client at `https://<your-kitchenowl-instance>/mcp`.
+2. When prompted, sign in and approve the connection in the KitchenOwl web UI.
+3. The client receives an access token and a rotating refresh token so sessions stay connected automatically.
+
+You can view and revoke connected MCP clients at any time under **User Settings → Devices/Sessions**.
+
+!!! note "HTTPS requirement"
+    MCP OAuth 2.1 requires HTTPS in production. Set `FRONT_URL` to your `https://` URL on the backend container (loopback `http://localhost` and `http://127.0.0.1` are allowed for local development only). If `FRONT_URL` is unset or not HTTPS in production, backend startup logs a warning.
+
+#### Reverse-proxy requirements
+
+If you use the standard `tombursch/kitchenowl-web` frontend container, all required routes and headers are configured out of the box. If you place a custom reverse proxy directly in front of the backend container, make sure it:
+
+- Forwards `/.well-known/oauth-protected-resource`, `/.well-known/oauth-protected-resource/mcp`, `/.well-known/oauth-authorization-server`, and `/mcp` (including `/mcp/oauth/*`) to the backend.
+- Disables response buffering on `/mcp` so streaming responses work properly.
+- Either sets `FRONT_URL` on the backend or forwards `X-Forwarded-Proto` and `X-Forwarded-Host` headers so OAuth discovery metadata advertises your public URL.
+
+### Static Bearer token (legacy / scripts)
+
+For headless scripts or legacy clients that do not support OAuth 2.1, `/mcp` also accepts a static bearer token in the `Authorization` header:
+
+```
+Authorization: Bearer <token>
+```
+
+Regular JWT access tokens obtained from `POST /api/auth` expire after **15 minutes**, so headless scripts and static-header clients should create a **Long-Lived Token** (`POST /api/auth/llt` or in **User Settings**) instead.
+
+For short-lived testing, you can obtain a 15-minute access token by logging in:
 
 ```bash
 curl -s -X POST https://your-kitchenowl.example.org/api/auth \
@@ -29,14 +61,8 @@ curl -s -X POST https://your-kitchenowl.example.org/api/auth \
   -d '{"username": "alice", "password": "secret"}' | jq -r .access_token
 ```
 
-and send it as a bearer token with every MCP request:
-
-```
-Authorization: Bearer <access_token>
-```
-
 !!! warning
-    The token grants full write access to all your households. Only give it to clients you trust, and log out the session (or rotate `JWT_SECRET_KEY`) if you no longer need it. Access tokens expire together with the refresh token lifetime (`JWT_REFRESH_TOKEN_EXPIRES`, default 30 days).
+    A bearer token (JWT or Long-Lived Token) grants full write access to all your households. Only give it to clients you trust, and revoke the Long-Lived Token in **User Settings** (or log out the session / rotate `JWT_SECRET_KEY`) if you no longer need it.
 
 ## Transports & protocol versions
 
@@ -94,9 +120,9 @@ Supported protocol versions: `2025-06-18`, `2025-03-26` and `2024-11-05`. An `in
 
 ## Connecting an MCP client
 
-Clients that speak MCP over HTTP (Open WebUI, Continue, …) can be pointed directly at `https://<your-kitchenowl-instance>/mcp` with the `Authorization: Bearer <access_token>` header.
+Clients with OAuth 2.1 support (Claude, ChatGPT, Cursor, Antigravity, Open WebUI, …) can be pointed directly at `https://<your-kitchenowl-instance>/mcp` — sign in and approve access in the KitchenOwl web UI when prompted.
 
-Clients that only support stdio servers (such as Claude Desktop) can use [`mcp-remote`](https://github.com/modelcontextprotocol/mcp-remote) as a bridge:
+Clients that only support stdio servers (such as Claude Desktop) can use [`mcp-remote`](https://github.com/modelcontextprotocol/mcp-remote) as a bridge, which handles OAuth 2.1 automatically without a `--header` argument:
 
 ```json
 {
@@ -106,14 +132,14 @@ Clients that only support stdio servers (such as Claude Desktop) can use [`mcp-r
       "args": [
         "-y",
         "mcp-remote",
-        "https://your-kitchenowl.example.org/mcp",
-        "--header",
-        "Authorization: Bearer <access_token>"
+        "https://your-kitchenowl.example.org/mcp"
       ]
     }
   }
 }
 ```
+
+For clients without OAuth support, pass a static Long-Lived Token via the `Authorization: Bearer <token>` HTTP header (or `--header "Authorization: Bearer <token>"` with `mcp-remote`).
 
 ## Implemented tools
 

@@ -21,6 +21,7 @@ export 'tag.dart';
 export 'upload.dart';
 export 'category.dart';
 export 'household.dart';
+export 'mcp_oauth.dart';
 
 enum Connection {
   disconnected,
@@ -215,6 +216,7 @@ class ApiService {
   Future<http.Response> post(
     String url,
     dynamic body, {
+    Map<String, String>? extraHeaders,
     Encoding? encoding,
     Duration? timeout,
   }) =>
@@ -223,7 +225,9 @@ class ApiService {
         () => _client.post(
           Uri.parse(baseUrl + url),
           body: body,
-          headers: headers,
+          headers: extraHeaders == null
+              ? headers
+              : {...headers, ...extraHeaders},
           encoding: encoding,
         ),
       );

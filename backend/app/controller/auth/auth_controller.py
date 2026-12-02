@@ -7,7 +7,7 @@ from oic import rndstr
 from oic.oic.message import AuthorizationResponse, UserInfoErrorResponse
 from oic.oauth2.message import ErrorResponse
 from app.helpers import validate_args
-from flask import jsonify, Blueprint
+from flask import jsonify, Blueprint, request
 from flask_jwt_extended import current_user, jwt_required, get_jwt
 from app.models import User, Token, OIDCLink, OIDCRequest, ChallengeMailVerify
 from app.errors import NotFoundRequest, UnauthorizedRequest, getClientIp
@@ -30,6 +30,8 @@ auth = Blueprint("auth", __name__)
 # Callback function to check if a JWT exists in the database blocklist
 @jwt.token_in_blocklist_loader
 def check_if_token_revoked(jwt_header, jwt_payload: dict) -> bool:
+    if jwt_payload.get("mcp_oauth") is True and request.blueprint != "mcp":
+        return True
     jti = jwt_payload["jti"]
     token = Token.find_by_jti(jti)
     if token is not None:

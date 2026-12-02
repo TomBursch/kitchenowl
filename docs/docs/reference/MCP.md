@@ -2,7 +2,7 @@
 
 KitchenOwl includes a [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server. It lets MCP clients and AI assistants (Claude, ChatGPT, Cursor, Open WebUI, …) read from and write to your KitchenOwl instance: shopping lists, items, recipes, tags, the meal plan and expenses.
 
-The MCP endpoint lives next to the REST API and uses the same accounts: everything an MCP client does is limited to the households the authenticated user belongs to.
+The MCP endpoint lives next to the REST API and uses the same accounts: everything an MCP client does is limited to the households the authenticated user belongs to. The Google Gemini app can connect to the same endpoint and talk to your shopping list.
 
 ## Enabling the MCP server
 
@@ -37,6 +37,24 @@ Authorization: Bearer <access_token>
 
 !!! warning
     The token grants full write access to all your households. Only give it to clients you trust, and log out the session (or rotate `JWT_SECRET_KEY`) if you no longer need it. Access tokens expire together with the refresh token lifetime (`JWT_REFRESH_TOKEN_EXPIRES`, default 30 days).
+
+## Google Gemini
+
+The Gemini app can use KitchenOwl as a custom connected app. You talk to Gemini; Gemini calls the shopping-list tools. Gemini confirms write actions before they run.
+
+This needs a publicly reachable `https` URL. Gemini's servers call your instance, so a laptop-only address will not work. Username and password login must be enabled (`DISABLE_USERNAME_PASSWORD_LOGIN` must stay false).
+
+1. Set `KITCHENOWL_MCP_ENABLED=true` and `FRONT_URL` to the public origin, for example `https://kitchenowl.example.org`, with no path and no trailing slash.
+2. Restart the backend. The standard web container already proxies `/mcp`, `/oauth/` and `/.well-known/`. If you terminate TLS yourself, proxy those three paths to the backend and do not buffer `/mcp`.
+3. In the Gemini web app, open Connected apps and add a custom app with this MCP URL: `https://kitchenowl.example.org/mcp`.
+4. Sign in with your KitchenOwl username and password, then allow access. The connection is then available in the Gemini mobile app as well.
+5. Try: "What's on my KitchenOwl shopping list?" or "Add milk and eggs to my KitchenOwl shopping list."
+
+Gemini currently offers custom apps only for personal Google accounts, in English, with Gemini history turned on, and only in supported regions. See [Google's custom apps help](https://support.google.com/gemini/answer/17209137). A bearer token pasted into a header is not required for this flow: Gemini uses OAuth with PKCE. An unauthenticated request to `/mcp` returns `401` and a `WWW-Authenticate` header pointing at the protected-resource metadata.
+
+The refresh token Gemini receives stays the same until it expires (`JWT_REFRESH_TOKEN_EXPIRES`, default 30 days) or you disconnect the app. Disconnect calls `POST /oauth/revoke`. After expiry, connect the custom app again.
+
+For a spoken request that adds or removes several items, Gemini should call `update_shopping_list` once. `read_shopping_list` answers what is still needed. Both use the only household and its default list when you do not pass ids.
 
 ## Transports & protocol versions
 
@@ -135,6 +153,8 @@ All tools return JSON, both as readable text content and as `structuredContent`.
 | `delete_shoppinglist` | `list_id` | Delete a shopping list. The default list cannot be deleted. |
 | `add_item_by_name` | `list_id`, `name` (`description`) | Add an item to a shopping list by name, creating the item if it does not exist yet. |
 | `remove_item_from_list` | `list_id` (`item_id` or `name`) | Remove an item from a shopping list by id or name. |
+| `read_shopping_list` | (`household_id`, `list_id`, `list_name`) | Read one shopping list. With one household and no ids, uses that household's default list. Prefer this for "what do we need?" |
+| `update_shopping_list` | (`household_id`, `list_id`, `list_name`, `add`, `remove`) | Add and remove items by name in one call. `add` and `remove` are arrays of item names. Prefer this for a spoken list of groceries. |
 
 ### Items
 

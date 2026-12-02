@@ -51,6 +51,7 @@ app.register_blueprint(apiv1, url_prefix="/api")
 mcp_enabled = os.getenv("KITCHENOWL_MCP_ENABLED", "False").lower() == "true"
 if mcp_enabled or app.config.get("TESTING", False):
     app.register_blueprint(api.mcp, url_prefix="/mcp")
+    app.register_blueprint(api.oauth)
 
 
 with app.test_request_context():

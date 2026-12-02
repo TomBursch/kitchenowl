@@ -143,9 +143,15 @@ class Token(Model):
 
     @classmethod
     def create_access_token(
-        cls, user: User, refreshTokenModel: Self
+        cls,
+        user: User,
+        refreshTokenModel: Self,
+        additional_claims: dict | None = None,
     ) -> Tuple[str, Self]:
-        accesssToken = create_access_token(identity=user)
+        access_kwargs: dict[str, Any] = {}
+        if additional_claims:
+            access_kwargs["additional_claims"] = additional_claims
+        accesssToken = create_access_token(identity=user, **access_kwargs)
         model = cls()
         model.jti = cast(str, get_jti(accesssToken))
         model.type = "access"
@@ -157,7 +163,11 @@ class Token(Model):
 
     @classmethod
     def create_refresh_token(
-        cls, user: User, device: str | None = None, oldRefreshToken: Self | None = None
+        cls,
+        user: User,
+        device: str | None = None,
+        oldRefreshToken: Self | None = None,
+        additional_claims: dict | None = None,
     ) -> Tuple[str, Self]:
         assert device or oldRefreshToken
         if oldRefreshToken and oldRefreshToken.type != "refresh":
@@ -200,7 +210,10 @@ class Token(Model):
                     newer_token.type = "revoked_refresh"
                     db.session.add(newer_token)
 
-        refreshToken = create_refresh_token(identity=user)
+        refresh_kwargs: dict[str, Any] = {}
+        if additional_claims:
+            refresh_kwargs["additional_claims"] = additional_claims
+        refreshToken = create_refresh_token(identity=user, **refresh_kwargs)
         model = cls()
         model.jti = cast(str, get_jti(refreshToken))
         model.type = "refresh"

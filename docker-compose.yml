@@ -14,7 +14,8 @@ services:
     environment:
       JWT_SECRET_KEY: PLEASE_CHANGE_ME
       # KITCHENOWL_MCP_ENABLED: "true" # Optional: enable MCP endpoint at /mcp
-      # FRONT_URL: http://localhost # Optional, see https://docs.kitchenowl.org/latest/self-hosting/advanced/
+      # FRONT_URL: https://kitchenowl.example.org # Required for Gemini; must be the public https origin
+
     volumes:
       - kitchenowl_data:/data
 

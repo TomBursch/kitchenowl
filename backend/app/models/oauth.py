@@ -43,7 +43,10 @@ class OAuthAuthorizationCode(Model):
     code_hash: Mapped[str] = db.Column(db.String(64), nullable=False, unique=True, index=True)
     client_id: Mapped[str] = db.Column(db.String(64), nullable=False, index=True)
     user_id: Mapped[int] = db.Column(
-        db.Integer, db.ForeignKey("user.id"), nullable=False, index=True
+        db.Integer,
+        db.ForeignKey("user.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
     redirect_uri: Mapped[str] = db.Column(db.String(512), nullable=False)
     code_challenge: Mapped[str] = db.Column(db.String(128), nullable=False)

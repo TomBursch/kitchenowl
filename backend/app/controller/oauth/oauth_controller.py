@@ -29,6 +29,7 @@ OAUTH_SCOPE = "mcp"
 CODE_TTL = timedelta(minutes=5)
 SESSION_TTL_SECONDS = 600
 OAUTH_COOKIE = "kitchenowl_oauth"
+OAUTH_NONCE_COOKIE = "kitchenowl_oauth_nonce"
 _PKCE_VERIFIER_CHARS = set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
 _DEFAULT_REDIRECT_PREFIXES = (
     "https://oauth-redirect.googleusercontent.com/r/",
@@ -159,18 +160,42 @@ def _session_user_id() -> int | None:
     return int(loaded["uid"])
 
 
-def _set_session_cookie(response: Response, user_id: int) -> None:
-    token = _serializer("kitchenowl-oauth-session").dumps({"uid": user_id})
-    forwarded = request.headers.get("X-Forwarded-Proto", "").split(",")[0].strip()
+def _cookie_secure() -> bool:
+    # FRONT_URL is the public origin. The web container may forward its own
+    # HTTP scheme when TLS is terminated further upstream.
+    return public_base_url().lower().startswith("https://")
+
+
+def _set_oauth_cookie(response: Response, name: str, value: str) -> None:
     response.set_cookie(
-        OAUTH_COOKIE,
-        str(token),
+        name,
+        value,
         max_age=SESSION_TTL_SECONDS,
         httponly=True,
         samesite="Lax",
-        secure=request.is_secure or forwarded == "https",
+        secure=_cookie_secure(),
         path="/oauth",
     )
+
+
+def _set_session_cookie(response: Response, user_id: int) -> None:
+    token = _serializer("kitchenowl-oauth-session").dumps({"uid": user_id})
+    _set_oauth_cookie(response, OAUTH_COOKIE, str(token))
+
+
+def _browser_nonce() -> str | None:
+    nonce = request.cookies.get(OAUTH_NONCE_COOKIE, "")
+    if not nonce or len(nonce) > 128:
+        return None
+    return nonce
+
+
+def _txn_matches_browser(txn_payload: dict[str, str]) -> bool:
+    nonce = _browser_nonce()
+    expected = txn_payload.get("nonce", "")
+    if not nonce or not expected:
+        return False
+    return secrets.compare_digest(nonce, expected)
 
 
 def _resource_matches(resource: str | None) -> bool:
@@ -352,18 +377,23 @@ def authorize():
     if isinstance(validated, Response):
         return validated
     client, txn_payload = validated
+    nonce = _browser_nonce() or secrets.token_urlsafe(32)
+    txn_payload["nonce"] = nonce
     txn = _sign_txn(txn_payload)
     user_id = _session_user_id()
     user = User.find_by_id(user_id) if user_id is not None else None
     if user is None:
-        return _page("Connect KitchenOwl", _login_body(txn))
-    return _page(f"Allow {client.client_name}", _consent_body(client, txn))
+        response = _page("Connect KitchenOwl", _login_body(txn))
+    else:
+        response = _page(f"Allow {client.client_name}", _consent_body(client, txn))
+    _set_oauth_cookie(response, OAUTH_NONCE_COOKIE, nonce)
+    return response
 
 
 @oauth.route("/oauth/login", methods=["POST"])
 def oauth_login():
     txn_payload = _load_txn(request.form.get("txn", ""))
-    if txn_payload is None:
+    if txn_payload is None or not _txn_matches_browser(txn_payload):
         return _page("Sign-in expired", "<p>Start the connection again from the Gemini app.</p>", 400)
     username = request.form.get("username", "").lower().replace(" ", "")
     user = User.find_by_email(username) if "@" in username else User.find_by_username(username)
@@ -395,7 +425,7 @@ def _redirect_with(redirect_uri: str, params: dict[str, str]) -> Response:
 @oauth.route("/oauth/consent", methods=["POST"])
 def oauth_consent():
     txn_payload = _load_txn(request.form.get("txn", ""))
-    if txn_payload is None:
+    if txn_payload is None or not _txn_matches_browser(txn_payload):
         return _page("Sign-in expired", "<p>Start the connection again from the Gemini app.</p>", 400)
     client = OAuthClient.find_by_client_id(txn_payload["client_id"])
     if client is None or txn_payload["redirect_uri"] not in client.redirect_uri_list():

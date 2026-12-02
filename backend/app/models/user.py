@@ -207,6 +207,11 @@ class User(Model):
         ).all():
             s.created_by = None
             s.save()
+        from app.models.oauth import OAuthAuthorizationCode
+
+        OAuthAuthorizationCode.query.filter(
+            OAuthAuthorizationCode.user_id == self.id
+        ).delete()
         super().delete()
 
     @classmethod

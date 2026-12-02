@@ -122,6 +122,9 @@ def test_gemini_can_authorize_and_update_the_shopping_list(
     )
     tools = {tool["name"]: tool for tool in listed.get_json()["result"]["tools"]}
     assert tools["update_shopping_list"]["annotations"]["readOnlyHint"] is False
+    assert tools["update_shopping_list"]["annotations"]["destructiveHint"] is True
+    assert tools["update_recipe"]["annotations"]["destructiveHint"] is True
+    assert tools["add_recipe_item"]["annotations"]["destructiveHint"] is True
     assert tools["read_shopping_list"]["annotations"]["readOnlyHint"] is True
     assert "groceries" in tools["update_shopping_list"]["description"]
 
@@ -141,6 +144,14 @@ def test_gemini_can_authorize_and_update_the_shopping_list(
     payload = updated.get_json()["result"]["structuredContent"]
     names = {item["name"].lower() for item in payload["items"]}
     assert names == {"milk", "eggs"}
+
+    denied = onboarded_client.get("/api/user")
+    assert denied.status_code == 401
+    previous_authorization = onboarded_client.environ_base["HTTP_AUTHORIZATION"]
+    onboarded_client.environ_base["HTTP_AUTHORIZATION"] = f"Bearer {refresh_token}"
+    native_refresh = onboarded_client.get("/api/auth/refresh")
+    assert native_refresh.status_code == 401
+    onboarded_client.environ_base["HTTP_AUTHORIZATION"] = previous_authorization
 
     refreshed = onboarded_client.post(
         "/oauth/token",

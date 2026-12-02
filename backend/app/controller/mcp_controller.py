@@ -542,19 +542,21 @@ def _tool_read_shopping_list(args: dict[str, Any]) -> Any:
 
 
 def _tool_update_shopping_list(args: dict[str, Any]) -> Any:
+    to_add = _string_list(args.get("add"), "add")
+    to_remove = _string_list(args.get("remove"), "remove")
+    if not to_add and not to_remove:
+        raise ValueError("add or remove must contain at least one item name")
     shoppinglist = _resolve_shoppinglist(args)
     added = [
         _tool_add_item_by_name(
             {"list_id": shoppinglist.id, "name": name, "description": ""}
         )
-        for name in _string_list(args.get("add"), "add")
+        for name in to_add
     ]
     removed = [
         _tool_remove_item_from_list({"list_id": shoppinglist.id, "name": name})
-        for name in _string_list(args.get("remove"), "remove")
+        for name in to_remove
     ]
-    if not added and not removed:
-        raise ValueError("add or remove must contain at least one item name")
     snapshot = _shoppinglist_snapshot(shoppinglist)
     snapshot["added"] = added
     snapshot["removed"] = removed
@@ -1158,13 +1160,19 @@ _DESTRUCTIVE_TOOLS = {
     "remove_recipe_tag",
     "remove_planner_entry",
 }
+# Overwrites or mixed add/remove. Kept separate so idempotentHint stays unchanged.
+_OVERWRITE_TOOLS = {
+    "update_shopping_list",
+    "update_recipe",
+    "add_recipe_item",
+}
 
 
 def _tool_annotations(name: str) -> dict[str, bool]:
     read_only = name in _READ_ONLY_TOOLS
     return {
         "readOnlyHint": read_only,
-        "destructiveHint": name in _DESTRUCTIVE_TOOLS,
+        "destructiveHint": name in _DESTRUCTIVE_TOOLS or name in _OVERWRITE_TOOLS,
         "idempotentHint": read_only or name in _DESTRUCTIVE_TOOLS or name == "add_item_by_name",
         "openWorldHint": name == "scrape_recipe",
     }

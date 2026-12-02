@@ -48,6 +48,7 @@ def upgrade():
             ["user_id"],
             ["user.id"],
             name=op.f("fk_oauth_authorization_code_user_id_user"),
+            ondelete="CASCADE",
         ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_oauth_authorization_code")),
         sa.UniqueConstraint("code_hash", name=op.f("uq_oauth_authorization_code_code_hash")),

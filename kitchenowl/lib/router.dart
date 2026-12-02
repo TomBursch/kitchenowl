@@ -19,6 +19,7 @@ import 'package:kitchenowl/pages/household_list_page.dart';
 import 'package:kitchenowl/pages/household_about_page.dart';
 import 'package:kitchenowl/pages/login_page.dart';
 import 'package:kitchenowl/pages/login_redirect_page.dart';
+import 'package:kitchenowl/pages/mcp_oauth_authorize_page.dart';
 import 'package:kitchenowl/pages/onboarding_page.dart';
 import 'package:kitchenowl/pages/page_not_found.dart';
 import 'package:kitchenowl/pages/password_forgot_page.dart';
@@ -464,6 +465,20 @@ final router = GoRouter(
         name: state.name,
         child: const PasswordForgotPage(),
       ),
+    ),
+    GoRoute(
+      path: '/oauth/authorize',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) {
+        final serverInfo = BlocProvider.of<ServerInfoCubit>(context).state;
+        if (serverInfo is! ConnectedServerInfoState || !serverInfo.mcpEnabled) {
+          return const PageNotFound();
+        }
+
+        return McpOAuthAuthorizePage(
+          queryParams: state.uri.queryParameters,
+        );
+      },
     ),
   ],
 );

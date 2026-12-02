@@ -3,7 +3,7 @@ from flask import jsonify, Blueprint
 from app.errors import InvalidUsage, NotFoundRequest
 import app.util.description_splitter as description_splitter
 from flask_jwt_extended import jwt_required
-from app.models import Item, RecipeItems, Recipe, Category
+from app.models import Item, ItemIcon, RecipeItems, Recipe, Category
 from .schemas import SearchByNameRequest, UpdateItem, AddItem
 
 item = Blueprint("item", __name__)
@@ -15,7 +15,10 @@ itemHousehold = Blueprint("item", __name__)
 @authorize_household()
 def getAllItems(household_id):
     return jsonify(
-        [e.obj_to_dict() for e in Item.all_from_household_by_name(household_id)]
+        [
+            e.obj_to_dict(viewing_household_id=household_id)
+            for e in Item.all_from_household_by_name(household_id)
+        ]
     )
 
 
@@ -26,7 +29,7 @@ def getItem(id):
     if not item:
         raise NotFoundRequest()
     item.checkAuthorized()
-    return jsonify(item.obj_to_dict())
+    return jsonify(item.obj_to_dict(viewing_household_id=item.household_id))
 
 
 @item.route("/<int:id>/recipes", methods=["GET"])
@@ -64,10 +67,21 @@ def searchItemByName(args, household_id):
     query, description = description_splitter.split(args["query"])
     return jsonify(
         [
-            e.obj_to_dict() | {"description": description}
+            e.obj_to_dict(viewing_household_id=household_id)
+            | {"description": description}
             for e in Item.search_name(query, household_id)
         ]
     )
+
+
+def set_custom_icon(item: Item, icon_id: int | None):
+    if icon_id is None:
+        item.custom_icon = None
+        return
+    icon = ItemIcon.query.filter_by(id=icon_id, household_id=item.household_id).first()
+    if not icon:
+        raise NotFoundRequest()
+    item.custom_icon = icon
 
 
 @itemHousehold.route("", methods=["POST"])
@@ -80,6 +94,8 @@ def addItem(args, household_id):
         raise InvalidUsage()
 
     item = Item(household_id=household_id, name=name)
+    if "custom_icon_id" in args:
+        set_custom_icon(item, args["custom_icon_id"])
     if "category" in args:
         if not args["category"]:
             item.category = None
@@ -94,7 +110,7 @@ def addItem(args, household_id):
         item.icon = args["icon"]
     item.save()
 
-    return jsonify(item.obj_to_dict())
+    return jsonify(item.obj_to_dict(viewing_household_id=item.household_id))
 
 
 @item.route("/<int:id>", methods=["POST"])
@@ -106,6 +122,8 @@ def updateItem(args, id):
         raise NotFoundRequest()
     item.checkAuthorized()
 
+    if "custom_icon_id" in args:
+        set_custom_icon(item, args["custom_icon_id"])
     if "category" in args:
         if not args["category"]:
             item.category = None
@@ -129,4 +147,4 @@ def updateItem(args, id):
         if mergeItem:
             item.merge(mergeItem)
 
-    return jsonify(item.obj_to_dict())
+    return jsonify(item.obj_to_dict(viewing_household_id=item.household_id))

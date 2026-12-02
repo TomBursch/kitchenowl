@@ -25,7 +25,10 @@ class TransactionItemGet extends Transaction<Item> {
 class TransactionItemUpdate extends Transaction<bool> {
   final Item item;
 
-  TransactionItemUpdate({required this.item, DateTime? timestamp})
+  final bool updateCustomIcon;
+
+  TransactionItemUpdate(
+      {required this.item, this.updateCustomIcon = false, DateTime? timestamp})
       : super.internal(timestamp ?? DateTime.now(), "TransactionItemUpdate");
 
   @override
@@ -35,7 +38,8 @@ class TransactionItemUpdate extends Transaction<bool> {
 
   @override
   Future<bool?> runOnline() async {
-    return await ApiService.getInstance().updateItem(item);
+    return await ApiService.getInstance()
+        .updateItem(item, updateCustomIcon: updateCustomIcon);
   }
 }
 

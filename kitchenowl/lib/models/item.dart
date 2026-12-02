@@ -5,10 +5,42 @@ import 'package:kitchenowl/models/model.dart';
 
 import 'nullable.dart';
 
+typedef ItemIconChoice = ({String? icon, HouseholdItemIcon? customIcon});
+
+class HouseholdItemIcon extends Model {
+  final int id;
+  final String name;
+  final String filename;
+
+  const HouseholdItemIcon({
+    required this.id,
+    required this.name,
+    required this.filename,
+  });
+
+  factory HouseholdItemIcon.fromJson(Map<String, dynamic> json) =>
+      HouseholdItemIcon(
+        id: json['id'],
+        name: json['name'],
+        filename: json['filename'],
+      );
+
+  @override
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'filename': filename,
+      };
+
+  @override
+  List<Object?> get props => [id, name, filename];
+}
+
 class Item extends Model {
   final int? id;
   final String name;
   final String? icon;
+  final HouseholdItemIcon? customIcon;
   final int ordering;
   final Category? category;
   final bool? isDefault;
@@ -18,6 +50,7 @@ class Item extends Model {
     this.id,
     required this.name,
     this.icon,
+    this.customIcon,
     this.ordering = 0,
     this.category,
     this.isDefault,
@@ -31,6 +64,7 @@ class Item extends Model {
         id: item.id,
         name: item.name,
         icon: item.icon,
+        customIcon: item.customIcon,
         category: item.category,
         ordering: item.ordering,
         isDefault: item.isDefault,
@@ -44,6 +78,9 @@ class Item extends Model {
         isDefault: map['default'],
         defaultKey: map['default_key'],
         icon: map['icon'],
+        customIcon: map['custom_icon'] == null
+            ? null
+            : HouseholdItemIcon.fromJson(map['custom_icon']),
         category:
             map['category'] != null ? Category.fromJson(map['category']) : null,
       );
@@ -52,18 +89,22 @@ class Item extends Model {
     String? name,
     Nullable<Category>? category,
     Nullable<String>? icon,
+    Nullable<HouseholdItemIcon>? customIcon,
   }) =>
       Item(
         id: id,
         name: name ?? this.name,
         category: (category ?? Nullable(this.category)).value,
         icon: (icon ?? Nullable(this.icon)).value,
+        customIcon: (customIcon ?? Nullable(this.customIcon)).value,
         ordering: ordering,
+        isDefault: isDefault,
+        defaultKey: defaultKey,
       );
 
   @override
   List<Object?> get props =>
-      [id, name, icon, ordering, isDefault, defaultKey, category];
+      [id, name, icon, customIcon, ordering, isDefault, defaultKey, category];
 
   @override
   Map<String, dynamic> toJson() => {
@@ -76,10 +117,18 @@ class Item extends Model {
       "id": id,
       "ordering": ordering,
       "icon": icon,
+      if (customIcon != null) "custom_icon": customIcon!.toJson(),
       "category": category?.toJsonWithId(),
       "default": isDefault,
       "default_key": defaultKey,
     });
+
+  Map<String, dynamic> toUpdateJson({required bool updateCustomIcon}) => {
+        'name': name,
+        'category': category?.toJsonWithId(),
+        'icon': icon,
+        if (updateCustomIcon) 'custom_icon_id': customIcon?.id,
+      };
 }
 
 class ItemWithDescription extends Item {
@@ -90,6 +139,7 @@ class ItemWithDescription extends Item {
     required super.name,
     super.ordering = 0,
     super.icon,
+    super.customIcon,
     super.isDefault,
     super.defaultKey,
     super.category,
@@ -102,6 +152,9 @@ class ItemWithDescription extends Item {
         name: map['name'],
         description: map['description'] ?? "",
         icon: map['icon'],
+        customIcon: map['custom_icon'] == null
+            ? null
+            : HouseholdItemIcon.fromJson(map['custom_icon']),
         isDefault: map['default'],
         defaultKey: map['default_key'],
         category:
@@ -116,6 +169,7 @@ class ItemWithDescription extends Item {
         id: item.id,
         name: item.name,
         icon: item.icon,
+        customIcon: item.customIcon,
         category: item.category,
         ordering: item.ordering,
         isDefault: item.isDefault,
@@ -135,6 +189,7 @@ class ItemWithDescription extends Item {
     String? name,
     Nullable<Category>? category,
     Nullable<String>? icon,
+    Nullable<HouseholdItemIcon>? customIcon,
     String? description,
   }) =>
       ItemWithDescription(
@@ -142,6 +197,7 @@ class ItemWithDescription extends Item {
         name: name ?? this.name,
         category: (category ?? Nullable(this.category)).value,
         icon: (icon ?? Nullable(this.icon)).value,
+        customIcon: (customIcon ?? Nullable(this.customIcon)).value,
         description: description ?? this.description,
         ordering: ordering,
         isDefault: isDefault,
@@ -162,6 +218,7 @@ class ShoppinglistItem extends ItemWithDescription {
     super.description = '',
     super.category,
     super.icon,
+    super.customIcon,
     super.ordering = 0,
     super.defaultKey,
     super.isDefault,
@@ -178,6 +235,9 @@ class ShoppinglistItem extends ItemWithDescription {
       isDefault: map['default'],
       defaultKey: map['default_key'],
       icon: map['icon'],
+      customIcon: map['custom_icon'] == null
+          ? null
+          : HouseholdItemIcon.fromJson(map['custom_icon']),
       category:
           map['category'] != null ? Category.fromJson(map['category']) : null,
       createdAt: map['created_at'] != null
@@ -201,6 +261,7 @@ class ShoppinglistItem extends ItemWithDescription {
         id: item.id,
         name: item.name,
         icon: item.icon,
+        customIcon: item.customIcon,
         description: description ??
             (item is ItemWithDescription ? item.description : ""),
         category: item.category,
@@ -216,6 +277,7 @@ class ShoppinglistItem extends ItemWithDescription {
     String? name,
     Nullable<Category>? category,
     Nullable<String>? icon,
+    Nullable<HouseholdItemIcon>? customIcon,
     String? description,
   }) =>
       ShoppinglistItem(
@@ -223,10 +285,13 @@ class ShoppinglistItem extends ItemWithDescription {
         name: name ?? this.name,
         category: (category ?? Nullable(this.category)).value,
         icon: (icon ?? Nullable(this.icon)).value,
+        customIcon: (customIcon ?? Nullable(this.customIcon)).value,
         description: description ?? this.description,
         ordering: ordering,
         isDefault: isDefault,
         defaultKey: defaultKey,
+        createdAt: createdAt,
+        createdById: createdById,
       );
 
   @override
@@ -252,6 +317,7 @@ class RecipeItem extends ItemWithDescription {
     super.isDefault,
     super.category,
     super.icon,
+    super.customIcon,
     this.optional = false,
   });
 
@@ -260,6 +326,9 @@ class RecipeItem extends ItemWithDescription {
         name: map['name'] ?? '',
         description: map['description'],
         icon: map['icon'],
+        customIcon: map['custom_icon'] == null
+            ? null
+            : HouseholdItemIcon.fromJson(map['custom_icon']),
         isDefault: map['default'],
         defaultKey: map['default_key'],
         optional: map['optional'],
@@ -276,6 +345,7 @@ class RecipeItem extends ItemWithDescription {
         id: item.id,
         name: item.name,
         icon: item.icon,
+        customIcon: item.customIcon,
         category: item.category,
         ordering: item.ordering,
         isDefault: item.isDefault,
@@ -296,6 +366,7 @@ class RecipeItem extends ItemWithDescription {
     String? name,
     Nullable<Category>? category,
     Nullable<String>? icon,
+    Nullable<HouseholdItemIcon>? customIcon,
     String? description,
     bool? optional,
   }) =>
@@ -304,6 +375,7 @@ class RecipeItem extends ItemWithDescription {
         name: name ?? this.name,
         category: (category ?? Nullable(this.category)).value,
         icon: (icon ?? Nullable(this.icon)).value,
+        customIcon: (customIcon ?? Nullable(this.customIcon)).value,
         description: description ?? this.description,
         optional: optional ?? this.optional,
         ordering: ordering,
@@ -324,6 +396,7 @@ class RecipeItem extends ItemWithDescription {
         id: id,
         name: name,
         icon: icon,
+        customIcon: customIcon,
         ordering: ordering,
         defaultKey: defaultKey,
         isDefault: isDefault,
@@ -334,6 +407,7 @@ class RecipeItem extends ItemWithDescription {
         id: id,
         name: name,
         icon: icon,
+        customIcon: customIcon,
         ordering: ordering,
         defaultKey: defaultKey,
         isDefault: isDefault,
@@ -345,6 +419,7 @@ class RecipeItem extends ItemWithDescription {
         id: id,
         name: name,
         icon: icon,
+        customIcon: customIcon,
         ordering: ordering,
         defaultKey: defaultKey,
         isDefault: isDefault,

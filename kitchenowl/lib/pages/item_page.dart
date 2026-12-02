@@ -65,7 +65,10 @@ class _ItemPageState<T extends Item> extends State<ItemPage<T>> {
     return BlocBuilder<ItemEditCubit, ItemEditState>(
       bloc: cubit,
       buildWhen: (prev, curr) =>
-          prev.hasChanged(widget.item) != curr.hasChanged(widget.item),
+          prev.hasChanged(widget.item) != curr.hasChanged(widget.item) ||
+          prev.icon != curr.icon ||
+          prev.customIcon != curr.customIcon ||
+          prev.name != curr.name,
       builder: (context, state) => PopScope(
         canPop: !state.hasChanged(widget.item),
         onPopInvokedWithResult: (didPop, result) async {
@@ -293,11 +296,12 @@ class _ItemPageState<T extends Item> extends State<ItemPage<T>> {
                                   Text(AppLocalizations.of(context)!.ordering),
                               trailing: Text(widget.item.ordering.toString()),
                             ),
-                            if (state.icon != null)
+                            if ((state.customIcon?.name ?? state.icon)
+                                case final iconName?)
                               ListTile(
                                 contentPadding: EdgeInsets.zero,
                                 title: Text(AppLocalizations.of(context)!.icon),
-                                trailing: Text(state.icon ?? ""),
+                                trailing: Text(iconName),
                               ),
                             ListTile(
                               contentPadding: EdgeInsets.zero,

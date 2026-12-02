@@ -135,8 +135,12 @@ class ShoppinglistItems(Model):
         ),
     )
 
-    def obj_to_item_dict(self) -> dict[str, Any]:
-        res = self.item.obj_to_dict()
+    def obj_to_item_dict(
+        self, *, shoppinglist: "Shoppinglist | None" = None
+    ) -> dict[str, Any]:
+        res = self.item.obj_to_dict(
+            viewing_household_id=(shoppinglist or self.shoppinglist).household_id
+        )
         res["description"] = getattr(self, "description")
         res["created_at"] = getattr(self, "created_at")
         res["updated_at"] = getattr(self, "updated_at")

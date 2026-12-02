@@ -160,9 +160,14 @@ class Recipe(Model, DbModelAuthorizeMixin):
         self,
         skip_columns: list[str] | None = None,
         include_columns: list[str] | None = None,
+        *,
+        viewing_household_id: int | None = None,
     ) -> dict[str, Any]:
         res = self.obj_to_dict(skip_columns, include_columns)
-        res["items"] = [e.obj_to_item_dict() for e in self.items]
+        res["items"] = [
+            e.obj_to_item_dict(viewing_household_id=viewing_household_id)
+            for e in self.items
+        ]
         res["tags"] = [e.obj_to_item_dict() for e in self.tags]
         res["household"] = self.household.obj_to_public_dict()
 
@@ -179,7 +184,7 @@ class Recipe(Model, DbModelAuthorizeMixin):
                 "planned",
                 "suggestion_score",
                 "suggestion_rank",
-            ]
+            ],
         )
         return res
 
@@ -388,8 +393,10 @@ class RecipeItems(Model):
         db.select(Item.name).where(Item.id == item_id).scalar_subquery()
     )
 
-    def obj_to_item_dict(self) -> dict[str, Any]:
-        res = self.item.obj_to_dict()
+    def obj_to_item_dict(
+        self, *, viewing_household_id: int | None = None
+    ) -> dict[str, Any]:
+        res = self.item.obj_to_dict(viewing_household_id=viewing_household_id)
         res["description"] = getattr(self, "description")
         res["optional"] = getattr(self, "optional")
         res["created_at"] = getattr(self, "created_at")

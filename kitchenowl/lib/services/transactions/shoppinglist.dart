@@ -329,8 +329,9 @@ class TransactionShoppingListUpdateItem extends Transaction<bool> {
 
       return true;
     } else if (description.isNotEmpty) {
-      latestShoppingList.items
-          .add(ShoppinglistItem(name: item.name, description: description));
+      latestShoppingList.items.add(
+        ShoppinglistItem.fromItem(item: item, description: description),
+      );
       latestShoppingList.recentItems
           .removeWhere((item) => item.name == this.item.name);
       MemStorage.getInstance().writeShoppingLists(household, shoppingLists);

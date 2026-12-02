@@ -60,7 +60,9 @@ def scrapeLocal(recipe_id: int, household: Household):
     items = {}
     for ingredient in recipe.items:
         items[ingredient.item.name + " " + ingredient.description] = (
-            ingredient.obj_to_item_dict()
+            ingredient.obj_to_item_dict(
+                viewing_household_id=household.id
+            )
         )
 
     return {

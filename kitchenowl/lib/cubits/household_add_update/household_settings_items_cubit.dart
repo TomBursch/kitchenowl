@@ -64,10 +64,15 @@ class HouseholdSettingsItemsCubit extends Cubit<HouseholdSettingsItemsState> {
     }
   }
 
-  Future<void> setIcon(Item item, String? icon) async {
-    if (item.id != null) {
-      if (await ApiService.getInstance()
-          .updateItem(item.copyWith(icon: Nullable(icon)))) refresh();
+  Future<void> setIcon(Item item, ItemIconChoice choice) async {
+    if (item.id == null) return;
+    final updated = item.copyWith(
+      icon: Nullable(choice.icon),
+      customIcon: Nullable(choice.customIcon),
+    );
+    if (await ApiService.getInstance()
+        .updateItem(updated, updateCustomIcon: true)) {
+      await refresh();
     }
   }
 }

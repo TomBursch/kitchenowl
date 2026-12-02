@@ -1,5 +1,6 @@
 from .auth import *
 from .item import *
+from .item_icons_controller import item_icons
 from .user import *
 from .recipe import *
 from .shoppinglist import *

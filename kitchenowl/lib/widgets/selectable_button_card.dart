@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 class SelectableButtonCard extends StatefulWidget {
   final String title;
-  final IconData? icon;
+  final Widget? icon;
   final String? description;
   final bool selected;
   final void Function()? onPressed;
@@ -79,12 +79,14 @@ class _SelectableButtonCardState extends State<SelectableButtonCard> {
                     Padding(
                       padding: const EdgeInsets.fromLTRB(8, 4, 8, 12),
                       child: LayoutBuilder(
-                        builder: (context, constraint) => Icon(
-                          widget.icon,
-                          size: constraint.maxWidth / 2.4,
-                          color: widget.selected
-                              ? Theme.of(context).colorScheme.onPrimary
-                              : null,
+                        builder: (context, constraint) => IconTheme.merge(
+                          data: IconThemeData(
+                            size: constraint.maxWidth / 2.4,
+                            color: widget.selected
+                                ? Theme.of(context).colorScheme.onPrimary
+                                : null,
+                          ),
+                          child: widget.icon!,
                         ),
                       ),
                     ),

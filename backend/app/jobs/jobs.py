@@ -10,6 +10,7 @@ from app.models import (
     Recipe,
     ChallengePasswordReset,
     OIDCRequest,
+    OAuthAuthorizationCode,
 )
 from app.service.delete_unused import deleteEmptyHouseholds, deleteUnusedFiles
 from .item_ordering import findItemOrdering
@@ -107,3 +108,4 @@ def halfHourly():
     Token.delete_expired_refresh()
     ChallengePasswordReset.delete_expired()
     OIDCRequest.delete_expired()
+    OAuthAuthorizationCode.delete_expired()

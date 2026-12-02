@@ -476,6 +476,7 @@ final router = GoRouter(
         }
 
         return McpOAuthAuthorizePage(
+          key: ValueKey(state.uri.toString()),
           queryParams: state.uri.queryParameters,
         );
       },

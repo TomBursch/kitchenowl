@@ -9,10 +9,7 @@ import 'package:material_ui/material_ui.dart';
 Widget _wrapWithApp(Widget child) {
   return MaterialApp(
     locale: const Locale('en'),
-    localizationsDelegates: const [
-      AppLocalizations.delegate,
-      ...GlobalMaterialLocalizations.delegates,
-    ],
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: const [Locale('en')],
     home: child,
   );
@@ -189,6 +186,8 @@ void main() {
   testWidgets(
     'submitDecision returning null shows error snackbar and re-enables buttons',
     (tester) async {
+      var submitCalls = 0;
+
       await tester.pumpWidget(
         _wrapWithApp(
           McpOAuthAuthorizePage(
@@ -197,8 +196,10 @@ void main() {
             submitDecision: ({
               required Map<String, String> queryParams,
               required bool approve,
-            }) async =>
-                null,
+            }) async {
+              submitCalls++;
+              return null;
+            },
           ),
         ),
       );
@@ -207,9 +208,19 @@ void main() {
       await tester.tap(find.text('Authorize'));
       await tester.pumpAndSettle();
 
+      expect(submitCalls, 1);
       expect(find.byType(SnackBar), findsOneWidget);
       expect(find.text('Authorize'), findsOneWidget);
       expect(find.text('Deny'), findsOneWidget);
+
+      final denyButton =
+          tester.widget<OutlinedButton>(find.byType(OutlinedButton));
+      expect(denyButton.onPressed, isNotNull);
+
+      await tester.tap(find.text('Authorize'));
+      await tester.pumpAndSettle();
+
+      expect(submitCalls, 2);
     },
   );
 }

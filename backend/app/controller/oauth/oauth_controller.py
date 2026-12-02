@@ -118,11 +118,22 @@ def _valid_redirect_uri(uri: str) -> bool:
     parsed = urlparse(uri)
     if parsed.fragment or parsed.username or parsed.password or not parsed.scheme or not parsed.hostname:
         return False
-    if parsed.scheme == "http" and parsed.hostname not in ("localhost", "127.0.0.1"):
-        return False
     if parsed.scheme not in ("https", "http"):
         return False
-    return any(uri.startswith(prefix) for prefix in _redirect_prefixes())
+    hostname = parsed.hostname.lower()
+    if parsed.scheme == "http" and hostname not in ("localhost", "127.0.0.1"):
+        return False
+    # Prefix checks must not accept localhost.evil.example or 127.0.0.1.evil.example.
+    return any(_redirect_prefix_matches(uri, prefix) for prefix in _redirect_prefixes())
+
+
+def _redirect_prefix_matches(uri: str, prefix: str) -> bool:
+    if not uri.startswith(prefix):
+        return False
+    if prefix.endswith("/"):
+        return True
+    remainder = uri[len(prefix):]
+    return remainder == "" or remainder.startswith("/") or remainder.startswith("?")
 
 
 def _params() -> dict[str, str]:
@@ -161,9 +172,12 @@ def _session_user_id() -> int | None:
 
 
 def _cookie_secure() -> bool:
-    # FRONT_URL is the public origin. The web container may forward its own
-    # HTTP scheme when TLS is terminated further upstream.
-    return public_base_url().lower().startswith("https://")
+    # Prefer the configured public origin. The web container can forward its
+    # own HTTP scheme when TLS is terminated further upstream.
+    if public_base_url().lower().startswith("https://"):
+        return True
+    forwarded = request.headers.get("X-Forwarded-Proto", "").split(",")[0].strip().lower()
+    return request.is_secure or forwarded == "https"
 
 
 def _set_oauth_cookie(response: Response, name: str, value: str) -> None:
@@ -465,9 +479,14 @@ def _pkce_s256(verifier: str) -> str:
     return base64.urlsafe_b64encode(digest).rstrip(b"=").decode("ascii")
 
 
-def _authenticate_client(client: OAuthClient, params: dict[str, str]) -> Response | None:
+def _authenticate_client(
+    client: OAuthClient,
+    params: dict[str, str],
+    require_client_id: bool = True,
+) -> Response | None:
     if client.token_endpoint_auth_method == "none":
-        if params.get("client_id") != client.client_id:
+        presented = params.get("client_id")
+        if presented != client.client_id and (require_client_id or presented):
             return _oauth_error("invalid_client", "client_id does not match", 401)
         return None
 
@@ -626,7 +645,7 @@ def revoke_token():
     client = OAuthClient.find_by_client_id(oauth_client_id)
     if client is None:
         return _oauth_json({})
-    auth_error = _authenticate_client(client, params)
+    auth_error = _authenticate_client(client, params, require_client_id=False)
     if auth_error is not None:
         return auth_error
     jti = decoded.get("jti")

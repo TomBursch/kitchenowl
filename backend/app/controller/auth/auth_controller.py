@@ -30,9 +30,8 @@ auth = Blueprint("auth", __name__)
 # Callback function to check if a JWT exists in the database blocklist
 @jwt.token_in_blocklist_loader
 def check_if_token_revoked(jwt_header, jwt_payload: dict) -> bool:
-    if jwt_payload.get("oauth_client_id") and (
-        not has_request_context() or not request.path.startswith("/mcp")
-    ):
+    path = request.path if has_request_context() else ""
+    if jwt_payload.get("oauth_client_id") and path != "/mcp" and not path.startswith("/mcp/"):
         return True
     jti = jwt_payload["jti"]
     token = Token.find_by_jti(jti)

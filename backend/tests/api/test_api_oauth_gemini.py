@@ -38,6 +38,19 @@ def test_oauth_discovery_documents(client):
     assert "code" in body["response_types_supported"]
 
 
+def test_dynamic_registration_rejects_lookalike_localhost(client):
+    for redirect_uri in (
+        "http://localhost.evil.example/callback",
+        "http://127.0.0.1.evil.example/callback",
+    ):
+        response = client.post(
+            "/oauth/register",
+            json={"client_name": "Lookalike", "redirect_uris": [redirect_uri]},
+        )
+        assert response.status_code == 400
+        assert response.get_json()["error"] == "invalid_redirect_uri"
+
+
 def test_dynamic_registration_rejects_unlisted_redirect(client):
     response = client.post(
         "/oauth/register",

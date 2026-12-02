@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import base64
+import hashlib
+import hmac
 import os
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -10,11 +13,15 @@ from urllib.parse import parse_qsl, urlencode, urlparse, urlsplit, urlunsplit
 from flask import Blueprint, Response, abort, jsonify, request
 from flask_jwt_extended import (
     current_user,
+    decode_token,  # pyright: ignore[reportUnknownVariableType]
     jwt_required,  # pyright: ignore[reportUnknownVariableType]
 )
+from flask_jwt_extended.exceptions import JWTExtendedException
+from jwt import PyJWTError
 
 from app import config
-from app.models import OAuthAuthorizationCode, OAuthClient, User
+from app.errors import UnauthorizedRequest
+from app.models import OAuthAuthorizationCode, OAuthClient, Token, User
 from app.models.oauth import is_valid_redirect_uri
 
 mcp_oauth_well_known = Blueprint("mcp_oauth_well_known", __name__)
@@ -391,3 +398,237 @@ def post_authorize() -> tuple[Response, int]:
         ),
         200,
     )
+
+
+def verify_pkce_s256(code_verifier: str, code_challenge: str) -> bool:
+    if not (43 <= len(code_verifier) <= 128):
+        return False
+    try:
+        verifier_bytes = code_verifier.encode("ascii")
+    except UnicodeEncodeError:
+        return False
+    computed = (
+        base64.urlsafe_b64encode(hashlib.sha256(verifier_bytes).digest())
+        .rstrip(b"=")
+        .decode("ascii")
+    )
+    return hmac.compare_digest(computed, code_challenge)
+
+
+def _extract_form_or_json() -> Mapping[str, object]:
+    if request.form:
+        return request.form
+    raw_body: object = request.get_json(silent=True)
+    if isinstance(raw_body, dict):
+        return cast(dict[str, object], raw_body)
+    return {}
+
+
+def _token_response(
+    payload: dict[str, object], status: int = 200
+) -> tuple[Response, int]:
+    response = jsonify(payload)
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["Pragma"] = "no-cache"
+    return response, status
+
+
+def _token_error(
+    error: str, description: str, status: int = 400
+) -> tuple[Response, int]:
+    return _token_response(
+        {"error": error, "error_description": description}, status=status
+    )
+
+
+def _handle_authorization_code_grant(
+    params: Mapping[str, object],
+) -> tuple[Response, int]:
+    code = params.get("code")
+    client_id = params.get("client_id")
+    redirect_uri = params.get("redirect_uri")
+    code_verifier = params.get("code_verifier")
+    if (
+        not isinstance(code, str)
+        or not code
+        or not isinstance(client_id, str)
+        or not client_id
+        or not isinstance(redirect_uri, str)
+        or not redirect_uri
+        or not isinstance(code_verifier, str)
+        or not code_verifier
+    ):
+        return _token_error(
+            "invalid_request",
+            "code, client_id, redirect_uri, and code_verifier are required.",
+        )
+
+    resource = params.get("resource")
+    if resource is not None and not isinstance(resource, str):
+        return _token_error("invalid_target", "resource must be a string.")
+
+    code_model = OAuthAuthorizationCode.find_by_raw_code(code)
+    if code_model is None:
+        return _token_error("invalid_grant", "Invalid authorization code.")
+
+    if code_model.used_at is not None:
+        if code_model.issued_refresh_token_id is not None:
+            issued_refresh = Token.find_by_id(code_model.issued_refresh_token_id)
+            if issued_refresh is not None:
+                issued_refresh.delete_token_familiy()
+        return _token_error(
+            "invalid_grant", "Authorization code has already been used."
+        )
+
+    expires_at = code_model.expires_at
+    if expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=UTC)
+    if expires_at <= datetime.now(UTC):
+        return _token_error("invalid_grant", "Authorization code has expired.")
+
+    if code_model.client_id != client_id or code_model.redirect_uri != redirect_uri:
+        return _token_error(
+            "invalid_grant", "client_id or redirect_uri does not match."
+        )
+
+    if not is_valid_resource(resource):
+        return _token_error(
+            "invalid_target", "resource does not match this MCP server."
+        )
+    if (
+        code_model.resource
+        and resource
+        and resource.rstrip("/") != code_model.resource.rstrip("/")
+    ):
+        return _token_error(
+            "invalid_target", "resource does not match authorization code."
+        )
+
+    if not verify_pkce_s256(code_verifier, code_model.code_challenge):
+        return _token_error("invalid_grant", "Invalid code_verifier.")
+
+    user = User.find_by_id(code_model.user_id)
+    client = OAuthClient.find_by_client_id(code_model.client_id)
+    if user is None or client is None:
+        return _token_error("invalid_grant", "Invalid authorization grant.")
+
+    code_model.used_at = datetime.now(UTC)
+    refresh_token, refresh_model = Token.create_refresh_token(
+        user, device=f"MCP: {client.client_name}"
+    )
+    access_token, _ = Token.create_access_token(user, refresh_model)
+    code_model.issued_refresh_token_id = refresh_model.id
+    code_model.save()
+
+    return _token_response(
+        {
+            "access_token": access_token,
+            "token_type": "Bearer",
+            "expires_in": int(config.JWT_ACCESS_TOKEN_EXPIRES.total_seconds()),
+            "refresh_token": refresh_token,
+            "scope": code_model.scope,
+        },
+        status=200,
+    )
+
+
+def _handle_refresh_token_grant(
+    params: Mapping[str, object],
+) -> tuple[Response, int]:
+    raw_refresh = params.get("refresh_token")
+    if not isinstance(raw_refresh, str) or not raw_refresh:
+        return _token_error("invalid_grant", "refresh_token is required.")
+
+    resource = params.get("resource")
+    if resource is not None and not isinstance(resource, str):
+        return _token_error("invalid_target", "resource must be a string.")
+    if not is_valid_resource(resource):
+        return _token_error(
+            "invalid_target", "resource does not match this MCP server."
+        )
+
+    try:
+        decoded = cast(dict[str, object], decode_token(raw_refresh))
+    except (PyJWTError, JWTExtendedException, ValueError, TypeError):
+        return _token_error("invalid_grant", "Invalid or expired refresh token.")
+
+    if decoded.get("type") != "refresh":
+        return _token_error("invalid_grant", "Token is not a refresh token.")
+
+    jti = decoded.get("jti")
+    sub = decoded.get("sub")
+    if not isinstance(jti, str) or not isinstance(sub, (int, str)):
+        return _token_error("invalid_grant", "Invalid refresh token claims.")
+    try:
+        user_id = int(sub)
+    except ValueError:
+        return _token_error("invalid_grant", "Invalid refresh token subject.")
+
+    refresh_model = Token.find_by_jti(jti)
+    user = User.find_by_id(user_id)
+    if refresh_model is None or user is None or refresh_model.user_id != user.id:
+        return _token_error("invalid_grant", "Refresh token not found or revoked.")
+
+    try:
+        new_refresh_token, new_refresh_model = Token.create_refresh_token(
+            user, oldRefreshToken=refresh_model
+        )
+        access_token, _ = Token.create_access_token(user, new_refresh_model)
+    except UnauthorizedRequest:
+        return _token_error("invalid_grant", "Refresh token is no longer valid.")
+
+    return _token_response(
+        {
+            "access_token": access_token,
+            "token_type": "Bearer",
+            "expires_in": int(config.JWT_ACCESS_TOKEN_EXPIRES.total_seconds()),
+            "refresh_token": new_refresh_token,
+            "scope": "mcp",
+        },
+        status=200,
+    )
+
+
+@mcp_oauth.route("/token", methods=["POST"])
+def token_endpoint() -> tuple[Response, int]:
+    params = _extract_form_or_json()
+    grant_type = params.get("grant_type")
+    if grant_type == "authorization_code":
+        return _handle_authorization_code_grant(params)
+    if grant_type == "refresh_token":
+        return _handle_refresh_token_grant(params)
+    return _token_error("unsupported_grant_type", "Unsupported grant_type.")
+
+
+@mcp_oauth.route("/revoke", methods=["POST"])
+def revoke_token() -> tuple[str, int]:
+    params = _extract_form_or_json()
+    raw_token = params.get("token")
+    if isinstance(raw_token, str) and raw_token:
+        decoded: dict[str, object] | None
+        try:
+            decoded = cast(
+                dict[str, object], decode_token(raw_token, allow_expired=True)
+            )
+        except (PyJWTError, JWTExtendedException, ValueError, TypeError):
+            decoded = None
+        if decoded is not None:
+            jti = decoded.get("jti")
+            if isinstance(jti, str):
+                token_model = Token.find_by_jti(jti)
+                if token_model is not None:
+                    if token_model.type == "access":
+                        refresh_parent = cast(Token | None, token_model.refresh_token)
+                        if refresh_parent is not None:
+                            refresh_parent.delete_token_familiy()
+                        else:
+                            token_model.delete()
+                    elif token_model.type in (
+                        "refresh",
+                        "invalidated_refresh",
+                        "revoked_refresh",
+                    ):
+                        token_model.delete_token_familiy()
+                    else:
+                        token_model.delete()
+    return "", 200

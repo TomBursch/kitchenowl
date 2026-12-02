@@ -379,3 +379,274 @@ def test_register_and_authorize_blocked_when_mcp_disabled(client, monkeypatch):
     assert client.get("/api/mcp/oauth/authorize").status_code == 404
 
 
+def test_full_oauth_pkce_flow_refresh_and_revoke(
+    user_client_with_household, monkeypatch
+):
+    import base64
+    import hashlib
+    from urllib.parse import parse_qs, urlsplit
+
+    from app import config
+
+    monkeypatch.setattr(config, "FRONT_URL", "https://kitchenowl.example.org")
+
+    code_verifier = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
+    code_challenge = (
+        base64.urlsafe_b64encode(
+            hashlib.sha256(code_verifier.encode("ascii")).digest()
+        )
+        .rstrip(b"=")
+        .decode("ascii")
+    )
+    redirect_uri = "http://127.0.0.1:54321/callback"
+
+    # 1. Dynamic Client Registration
+    reg = user_client_with_household.post(
+        "/mcp/oauth/register",
+        json={
+            "client_name": "Claude Desktop",
+            "redirect_uris": [redirect_uri],
+        },
+    )
+    assert reg.status_code == 201
+    client_id = reg.get_json()["client_id"]
+
+    # 2. Authorize & Approve
+    approve_res = user_client_with_household.post(
+        "/api/mcp/oauth/authorize",
+        json={
+            "response_type": "code",
+            "client_id": client_id,
+            "redirect_uri": redirect_uri,
+            "code_challenge": code_challenge,
+            "code_challenge_method": "S256",
+            "state": "state-abc",
+            "scope": "mcp",
+            "resource": "https://kitchenowl.example.org/mcp",
+            "approve": True,
+        },
+    )
+    assert approve_res.status_code == 200
+    redirect_target = approve_res.get_json()["redirect_uri"]
+    code = parse_qs(urlsplit(redirect_target).query)["code"][0]
+
+    # 3. Wrong PKCE verifier fails
+    bad_pkce = user_client_with_household.post(
+        "/mcp/oauth/token",
+        data={
+            "grant_type": "authorization_code",
+            "code": code,
+            "client_id": client_id,
+            "redirect_uri": redirect_uri,
+            "code_verifier": "wrong-verifier-that-is-at-least-43-characters-long",
+            "resource": "https://kitchenowl.example.org/mcp",
+        },
+    )
+    assert bad_pkce.status_code == 400
+    assert bad_pkce.get_json()["error"] == "invalid_grant"
+    assert bad_pkce.headers.get("Cache-Control") == "no-store"
+    assert bad_pkce.headers.get("Pragma") == "no-cache"
+
+    # 4. Valid PKCE exchange returns Bearer tokens
+    token_res = user_client_with_household.post(
+        "/mcp/oauth/token",
+        data={
+            "grant_type": "authorization_code",
+            "code": code,
+            "client_id": client_id,
+            "redirect_uri": redirect_uri,
+            "code_verifier": code_verifier,
+            "resource": "https://kitchenowl.example.org/mcp",
+        },
+    )
+    assert token_res.status_code == 200
+    assert token_res.headers.get("Cache-Control") == "no-store"
+    assert token_res.headers.get("Pragma") == "no-cache"
+    token_body = token_res.get_json()
+    assert token_body["token_type"] == "Bearer"
+    assert token_body["expires_in"] == 900
+    assert token_body["scope"] == "mcp"
+    access_token = token_body["access_token"]
+    refresh_token = token_body["refresh_token"]
+    assert access_token
+    assert refresh_token
+
+    # 5. OAuth access token calls /mcp list_households
+    rpc_payload = {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/call",
+        "params": {"name": "list_households", "arguments": {}},
+    }
+    mcp_res = user_client_with_household.post(
+        "/mcp",
+        json=rpc_payload,
+        headers={"Authorization": f"Bearer {access_token}"},
+    )
+    assert mcp_res.status_code == 200
+    mcp_body = mcp_res.get_json()
+    assert "result" in mcp_body
+    assert mcp_body["result"].get("isError") is not True
+
+    # 6. Refresh token rotation succeeds and returns new tokens
+    refresh_res = user_client_with_household.post(
+        "/mcp/oauth/token",
+        data={
+            "grant_type": "refresh_token",
+            "refresh_token": refresh_token,
+            "resource": "https://kitchenowl.example.org/mcp",
+        },
+    )
+    assert refresh_res.status_code == 200
+    assert refresh_res.headers.get("Cache-Control") == "no-store"
+    assert refresh_res.headers.get("Pragma") == "no-cache"
+    refresh_body = refresh_res.get_json()
+    assert refresh_body["token_type"] == "Bearer"
+    assert refresh_body["expires_in"] == 900
+    assert refresh_body["scope"] == "mcp"
+    rotated_access = refresh_body["access_token"]
+    rotated_refresh = refresh_body["refresh_token"]
+    assert rotated_access != access_token
+    assert rotated_refresh != refresh_token
+
+    # Rotated access token works on /mcp
+    mcp_res_2 = user_client_with_household.post(
+        "/mcp",
+        json=rpc_payload,
+        headers={"Authorization": f"Bearer {rotated_access}"},
+    )
+    assert mcp_res_2.status_code == 200
+
+    # 7. Replaying authorization code returns 400 invalid_grant AND revokes the token family
+    replay_res = user_client_with_household.post(
+        "/mcp/oauth/token",
+        data={
+            "grant_type": "authorization_code",
+            "code": code,
+            "client_id": client_id,
+            "redirect_uri": redirect_uri,
+            "code_verifier": code_verifier,
+            "resource": "https://kitchenowl.example.org/mcp",
+        },
+    )
+    assert replay_res.status_code == 400
+    assert replay_res.get_json()["error"] == "invalid_grant"
+    assert replay_res.headers.get("Cache-Control") == "no-store"
+
+    # Rotated access token is now revoked and returns 401
+    mcp_res_revoked = user_client_with_household.post(
+        "/mcp",
+        json=rpc_payload,
+        headers={"Authorization": f"Bearer {rotated_access}"},
+    )
+    assert mcp_res_revoked.status_code == 401
+
+
+def test_refresh_token_errors_return_oauth_invalid_grant(user_client):
+    from flask_jwt_extended import create_refresh_token
+
+    from app.models import Token
+
+    user = User.find_by_username("testuser")
+    assert user is not None
+
+    # Access token passed as refresh_token -> 400 invalid_grant
+    _, refresh_model = Token.create_refresh_token(user, device="MCP: Test")
+    access_token, _ = Token.create_access_token(user, refresh_model)
+    res_access = user_client.post(
+        "/mcp/oauth/token",
+        data={"grant_type": "refresh_token", "refresh_token": access_token},
+    )
+    assert res_access.status_code == 400
+    assert res_access.get_json()["error"] == "invalid_grant"
+    assert res_access.headers.get("Cache-Control") == "no-store"
+
+    # Unknown / garbage refresh_token -> 400 invalid_grant
+    res_unknown = user_client.post(
+        "/mcp/oauth/token",
+        data={"grant_type": "refresh_token", "refresh_token": "not-a-valid-jwt"},
+    )
+    assert res_unknown.status_code == 400
+    assert res_unknown.get_json()["error"] == "invalid_grant"
+
+    # Expired refresh_token -> 400 invalid_grant
+    expired_refresh = create_refresh_token(
+        identity=user, expires_delta=timedelta(seconds=-1)
+    )
+    res_expired = user_client.post(
+        "/mcp/oauth/token",
+        data={"grant_type": "refresh_token", "refresh_token": expired_refresh},
+    )
+    assert res_expired.status_code == 400
+    assert res_expired.get_json()["error"] == "invalid_grant"
+
+    # Unsupported grant_type -> 400 unsupported_grant_type
+    res_unsupported = user_client.post(
+        "/mcp/oauth/token",
+        data={"grant_type": "client_credentials"},
+    )
+    assert res_unsupported.status_code == 400
+    assert res_unsupported.get_json()["error"] == "unsupported_grant_type"
+
+
+def test_revoke_endpoint_invalidates_token_and_is_idempotent(
+    user_client_with_household,
+):
+    from app.models import Token
+
+    user = User.find_by_username("testuser")
+    assert user is not None
+    llt_raw, _ = Token.create_longlived_token(user, "Test MCP LLT")
+
+    rpc_payload = {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/call",
+        "params": {"name": "list_households", "arguments": {}},
+    }
+
+    # LLT works on /mcp
+    res_ok = user_client_with_household.post(
+        "/mcp",
+        json=rpc_payload,
+        headers={"Authorization": f"Bearer {llt_raw}"},
+    )
+    assert res_ok.status_code == 200
+
+    # Revoking LLT returns 200
+    res_revoke = user_client_with_household.post(
+        "/mcp/oauth/revoke",
+        data={"token": llt_raw},
+    )
+    assert res_revoke.status_code == 200
+
+    # Subsequent /mcp call returns 401
+    res_after = user_client_with_household.post(
+        "/mcp",
+        json=rpc_payload,
+        headers={"Authorization": f"Bearer {llt_raw}"},
+    )
+    assert res_after.status_code == 401
+
+    # Revoking unknown string returns 200 (RFC 7009 idempotency)
+    res_unknown = user_client_with_household.post(
+        "/mcp/oauth/revoke",
+        data={"token": "completely-unknown-token"},
+    )
+    assert res_unknown.status_code == 200
+
+
+def test_token_and_revoke_blocked_when_mcp_disabled(client, monkeypatch):
+    monkeypatch.setenv("KITCHENOWL_MCP_ENABLED", "false")
+    assert (
+        client.post(
+            "/mcp/oauth/token", data={"grant_type": "authorization_code"}
+        ).status_code
+        == 404
+    )
+    assert (
+        client.post("/mcp/oauth/revoke", data={"token": "abc"}).status_code == 404
+    )
+
+
+

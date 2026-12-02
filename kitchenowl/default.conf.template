@@ -31,6 +31,20 @@ server {
         include uwsgi_params;
         proxy_buffering off;
         uwsgi_buffering off;
+        uwsgi_param HTTP_X_FORWARDED_PROTO $scheme;
+        uwsgi_param HTTP_X_FORWARDED_HOST $http_host;
+        uwsgi_pass ${BACK_URL};
+    }
+    location ^~ /.well-known/ {
+        include uwsgi_params;
+        uwsgi_param HTTP_X_FORWARDED_PROTO $scheme;
+        uwsgi_param HTTP_X_FORWARDED_HOST $http_host;
+        uwsgi_pass ${BACK_URL};
+    }
+    location ^~ /oauth/ {
+        include uwsgi_params;
+        uwsgi_param HTTP_X_FORWARDED_PROTO $scheme;
+        uwsgi_param HTTP_X_FORWARDED_HOST $http_host;
         uwsgi_pass ${BACK_URL};
     }
     location /socket.io/ {

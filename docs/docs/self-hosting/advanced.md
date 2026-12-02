@@ -36,7 +36,10 @@ KitchenOwl is configured through environment variables on the backend container 
 :   Skip importing and updating default items in every household on startup.
 
 `KITCHENOWL_MCP_ENABLED` — default: `false`
-:   Enable the Model Context Protocol (MCP) server at `/mcp`. See [MCP Server](../reference/MCP.md).
+:   Enable the Model Context Protocol (MCP) server at `/mcp`. See [MCP Server](../reference/MCP.md). When this is enabled, KitchenOwl also exposes an OAuth 2.1 authorization server so the Google Gemini app can connect.
+
+`KITCHENOWL_OAUTH_REDIRECT_ALLOWLIST` — default: Gemini and localhost redirects
+:   Comma-separated extra redirect URI prefixes allowed when an MCP client registers. Google Gemini redirect URLs are already allowed. Set `FRONT_URL` to the public `https` origin before connecting Gemini.
 
 ## Registration & Authentication
 

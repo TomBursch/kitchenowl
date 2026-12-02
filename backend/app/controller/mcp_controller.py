@@ -13,6 +13,7 @@ from flask_jwt_extended import current_user, jwt_required
 
 from app import db
 from app.config import BACKEND_VERSION
+from app.util.public_url import public_base_url
 from app.errors import NotFoundRequest
 from app.models import (
     Expense,
@@ -475,6 +476,93 @@ def _tool_remove_item_from_list(args: dict[str, Any]) -> Any:
     return {"removed": True, "list_id": list_id, "item": removed_item}
 
 
+def _string_list(value: Any, field: str) -> list[str]:
+    if value is None:
+        return []
+    if not isinstance(value, list) or not all(isinstance(entry, str) for entry in value):
+        raise ValueError(f"{field} must be an array of strings")
+    names = [entry.strip() for entry in value if entry.strip()]
+    if len(names) > 50:
+        raise ValueError(f"{field} cannot contain more than 50 items")
+    return names
+
+
+def _resolve_shoppinglist(args: dict[str, Any]) -> Shoppinglist:
+    list_id = args.get("list_id")
+    if list_id is not None:
+        shoppinglist = Shoppinglist.find_by_id(int(list_id))
+        if not shoppinglist:
+            raise NotFoundRequest()
+        shoppinglist.checkAuthorized()
+        return shoppinglist
+
+    household_id = args.get("household_id")
+    if household_id is None:
+        members = HouseholdMember.find_by_user(current_user.id)
+        if len(members) != 1:
+            raise ValueError(
+                "household_id is required when the user does not belong to exactly one household"
+            )
+        household_id = members[0].household_id
+    else:
+        household_id = int(household_id)
+        _require_household_access(household_id)
+
+    lists = Shoppinglist.all_from_household(household_id)
+    list_name = str(args.get("list_name", "")).strip()
+    if list_name:
+        match = next((entry for entry in lists if entry.name.lower() == list_name.lower()), None)
+        if match is None:
+            raise NotFoundRequest()
+        match.checkAuthorized()
+        return match
+    if not lists:
+        raise NotFoundRequest()
+    shoppinglist = Shoppinglist.getDefault(household_id)
+    shoppinglist.checkAuthorized()
+    return shoppinglist
+
+
+def _shoppinglist_snapshot(shoppinglist: Shoppinglist) -> dict[str, Any]:
+    items = (
+        ShoppinglistItems.query.filter(ShoppinglistItems.shoppinglist_id == shoppinglist.id)
+        .join(ShoppinglistItems.item)
+        .all()
+    )
+    return {
+        "list_id": shoppinglist.id,
+        "list_name": shoppinglist.name,
+        "household_id": shoppinglist.household_id,
+        "items": [entry.obj_to_item_dict() for entry in items],
+    }
+
+
+def _tool_read_shopping_list(args: dict[str, Any]) -> Any:
+    return _shoppinglist_snapshot(_resolve_shoppinglist(args))
+
+
+def _tool_update_shopping_list(args: dict[str, Any]) -> Any:
+    to_add = _string_list(args.get("add"), "add")
+    to_remove = _string_list(args.get("remove"), "remove")
+    if not to_add and not to_remove:
+        raise ValueError("add or remove must contain at least one item name")
+    shoppinglist = _resolve_shoppinglist(args)
+    added = [
+        _tool_add_item_by_name(
+            {"list_id": shoppinglist.id, "name": name, "description": ""}
+        )
+        for name in to_add
+    ]
+    removed = [
+        _tool_remove_item_from_list({"list_id": shoppinglist.id, "name": name})
+        for name in to_remove
+    ]
+    snapshot = _shoppinglist_snapshot(shoppinglist)
+    snapshot["added"] = added
+    snapshot["removed"] = removed
+    return snapshot
+
+
 def _tool_add_recipe_item(args: dict[str, Any]) -> Any:
     recipe_id = int(args["recipe_id"])
     recipe = Recipe.find_by_id(recipe_id)
@@ -744,6 +832,30 @@ TOOLS: dict[str, tuple[dict[str, Any], Callable[[dict[str, Any]], Any]]] = {
             "required": ["list_id", "name"],
         },
         _tool_add_item_by_name,
+    ),
+    "read_shopping_list": (
+        {
+            "type": "object",
+            "properties": {
+                "household_id": {"type": "integer"},
+                "list_id": {"type": "integer"},
+                "list_name": {"type": "string"},
+            },
+        },
+        _tool_read_shopping_list,
+    ),
+    "update_shopping_list": (
+        {
+            "type": "object",
+            "properties": {
+                "household_id": {"type": "integer"},
+                "list_id": {"type": "integer"},
+                "list_name": {"type": "string"},
+                "add": {"type": "array", "items": {"type": "string"}},
+                "remove": {"type": "array", "items": {"type": "string"}},
+            },
+        },
+        _tool_update_shopping_list,
     ),
     "list_recipes": (
         {
@@ -1025,7 +1137,73 @@ TOOLS: dict[str, tuple[dict[str, Any], Callable[[dict[str, Any]], Any]]] = {
     ),
 }
 
+_READ_ONLY_TOOLS = {
+    "list_households",
+    "list_shoppinglists",
+    "list_shoppinglist_items",
+    "read_shopping_list",
+    "list_recipes",
+    "search_recipes",
+    "get_recipe",
+    "list_items",
+    "list_tags",
+    "list_expenses",
+    "list_planner",
+    "scrape_recipe",
+}
+_DESTRUCTIVE_TOOLS = {
+    "delete_recipe",
+    "delete_shoppinglist",
+    "delete_expense",
+    "remove_item_from_list",
+    "remove_recipe_item",
+    "remove_recipe_tag",
+    "remove_planner_entry",
+}
+# Overwrites or mixed add/remove. Kept separate so idempotentHint stays unchanged.
+_OVERWRITE_TOOLS = {
+    "update_shopping_list",
+    "update_recipe",
+    "add_recipe_item",
+}
+
+
+def _tool_annotations(name: str) -> dict[str, bool]:
+    read_only = name in _READ_ONLY_TOOLS
+    return {
+        "readOnlyHint": read_only,
+        "destructiveHint": name in _DESTRUCTIVE_TOOLS or name in _OVERWRITE_TOOLS,
+        "idempotentHint": read_only or name in _DESTRUCTIVE_TOOLS or name == "add_item_by_name",
+        "openWorldHint": name == "scrape_recipe",
+    }
+
+
 TOOL_DESCRIPTIONS = {
+    "list_households": (
+        "List households the signed-in user belongs to. Call this first when "
+        "more than one household is possible."
+    ),
+    "list_shoppinglists": "List the shopping lists in a household.",
+    "list_shoppinglist_items": "List the items still needed on one shopping list.",
+    "add_item_by_name": (
+        "Add one item to a shopping list by name. Matching is case-insensitive "
+        "and does not create a duplicate if the item is already on the list."
+    ),
+    "remove_item_from_list": (
+        "Remove one item from a shopping list by id or by its exact item name."
+    ),
+    "read_shopping_list": (
+        "Read a shopping list for a spoken request such as 'what do we need?'. "
+        "household_id, list_id and list_name are optional when the user has one "
+        "household and you should use its default list."
+    ),
+    "update_shopping_list": (
+        "Add and remove shopping-list items in one call. Prefer this when the "
+        "user speaks several groceries at once, for example 'add milk and eggs "
+        "and remove bread'. Names are case-insensitive. Omit household_id and "
+        "list_id to use the only household and its default list. Returns the "
+        "list after the change, including any names that were not found."
+    ),
     "list_recipes": (
         "List household recipes as paginated id and name references. Use "
         "additional_fields for selected bulk data, or get_recipe for one full recipe."
@@ -1043,7 +1221,12 @@ LATEST_PROTOCOL_VERSION = SUPPORTED_PROTOCOL_VERSIONS[0]
 SERVER_INSTRUCTIONS = (
     "KitchenOwl manages households, each of which owns shopping lists, items, "
     "recipes, tags, meal plans and expenses. Nearly every tool is scoped to a "
-    "household, so call list_households first and reuse the id you get back."
+    "household, so call list_households first when the user may belong to more "
+    "than one. When the user talks about groceries, use read_shopping_list to "
+    "answer what is needed and update_shopping_list to add or remove items from "
+    "one spoken request. Match names case-insensitively to items already on the "
+    "list. If there is only one household, use its default shopping list without "
+    "asking. Confirm in plain language what was added, removed, or was already there."
 )
 
 SSE_KEEPALIVE_SECONDS = 15
@@ -1098,6 +1281,7 @@ def _dispatch(body: Any) -> Any:
                             name, f"KitchenOwl tool: {name}"
                         ),
                         "inputSchema": schema,
+                        "annotations": _tool_annotations(name),
                     }
                     for name, (schema, _) in TOOLS.items()
                 ]
@@ -1129,6 +1313,16 @@ def _rpc_error(id_value: Any, code: int, message: str) -> dict[str, Any]:
 
 # Streamable HTTP. Stateless: no session id is issued, so this transport keeps
 # working across multiple uWSGI workers.
+
+
+@mcp.after_request
+def _advertise_oauth(response: Response):
+    if response.status_code == 401:
+        metadata = f"{public_base_url()}/.well-known/oauth-protected-resource/mcp"
+        response.headers["WWW-Authenticate"] = (
+            'Bearer error="invalid_token", ' f'resource_metadata="{metadata}"'
+        )
+    return response
 
 
 @mcp.route("", methods=["POST"])

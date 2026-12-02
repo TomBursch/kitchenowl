@@ -33,7 +33,11 @@ def hash_oauth_code(raw_code: str) -> str:
 def is_valid_redirect_uri(uri: str) -> bool:
     if not uri:
         return False
-    parsed = urlparse(uri)
+    try:
+        parsed = urlparse(uri)
+        hostname = parsed.hostname
+    except ValueError:
+        return False
     if not parsed.scheme or parsed.fragment:
         return False
     scheme = parsed.scheme.lower()
@@ -42,7 +46,7 @@ def is_valid_redirect_uri(uri: str) -> bool:
     if scheme == "https":
         return bool(parsed.netloc)
     if scheme == "http":
-        return parsed.hostname in _LOOPBACK_HOSTS
+        return hostname in _LOOPBACK_HOSTS
     return bool(_CUSTOM_SCHEME_RE.match(scheme))
 
 

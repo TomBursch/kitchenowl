@@ -28,6 +28,7 @@ from app.models.oauth import (
         ("vbscript:msgbox(1)", False),
         ("file:///etc/passwd", False),
         ("https://claude.ai/cb#fragment", False),
+        ("http://[::1/cb", False),
         ("/relative/path", False),
         ("", False),
     ],
@@ -204,4 +205,177 @@ def test_warn_if_mcp_oauth_not_https(monkeypatch, caplog):
     with caplog.at_level(logging.WARNING):
         warn_if_mcp_oauth_not_https()
     assert not caplog.records
+
+
+def test_dynamic_client_registration_success_and_validation(client):
+    res = client.post(
+        "/mcp/oauth/register",
+        json={
+            "client_name": "Claude Desktop",
+            "redirect_uris": [
+                "http://127.0.0.1:54321/callback",
+                "https://claude.ai/api/mcp/auth_callback",
+            ],
+            "grant_types": ["authorization_code", "refresh_token"],
+            "response_types": ["code"],
+            "token_endpoint_auth_method": "none",
+        },
+    )
+    assert res.status_code == 201
+    body = res.get_json()
+    assert body["client_id"]
+    assert body["client_name"] == "Claude Desktop"
+    assert body["redirect_uris"] == [
+        "http://127.0.0.1:54321/callback",
+        "https://claude.ai/api/mcp/auth_callback",
+    ]
+    assert body["grant_types"] == ["authorization_code", "refresh_token"]
+    assert body["response_types"] == ["code"]
+    assert body["token_endpoint_auth_method"] == "none"
+    assert body["scope"] == "mcp"
+    assert isinstance(body["client_id_issued_at"], int)
+
+    # Blank client_name defaults to "MCP Client"
+    res_default = client.post(
+        "/mcp/oauth/register",
+        json={
+            "client_name": "   ",
+            "redirect_uris": ["http://localhost:8080/cb"],
+        },
+    )
+    assert res_default.status_code == 201
+    assert res_default.get_json()["client_name"] == "MCP Client"
+
+    # Invalid redirect_uris: non-loopback HTTP, malformed IPv6, empty list
+    for bad_payload in (
+        {"redirect_uris": ["http://evil.example.com/cb"]},
+        {"redirect_uris": ["http://[::1/cb"]},
+        {"redirect_uris": []},
+        {
+            "redirect_uris": ["http://127.0.0.1:54321/callback"],
+            "token_endpoint_auth_method": "client_secret_basic",
+        },
+    ):
+        bad_res = client.post("/mcp/oauth/register", json=bad_payload)
+        assert bad_res.status_code == 400
+        bad_body = bad_res.get_json()
+        assert bad_body["error"] == "invalid_client_metadata"
+
+
+def test_authorize_api_validates_and_approves_or_denies(user_client, monkeypatch):
+    from urllib.parse import parse_qs, urlsplit
+
+    from app import config
+
+    monkeypatch.setattr(config, "FRONT_URL", "https://kitchenowl.example.org")
+
+    redirect_uri = "http://127.0.0.1:54321/callback?existing=1"
+    reg = user_client.post(
+        "/mcp/oauth/register",
+        json={
+            "client_name": "Claude Desktop",
+            "redirect_uris": [redirect_uri],
+        },
+    )
+    assert reg.status_code == 201
+    client_id = reg.get_json()["client_id"]
+    code_challenge = "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"
+    valid_params = {
+        "response_type": "code",
+        "client_id": client_id,
+        "redirect_uri": redirect_uri,
+        "code_challenge": code_challenge,
+        "code_challenge_method": "S256",
+        "state": "xyz-state-123",
+        "scope": "mcp",
+        "resource": "https://kitchenowl.example.org/mcp",
+    }
+
+    # Unauthenticated GET / POST must return 401
+    auth_header = user_client.environ_base.pop("HTTP_AUTHORIZATION")
+    try:
+        assert (
+            user_client.get(
+                "/api/mcp/oauth/authorize", query_string=valid_params
+            ).status_code
+            == 401
+        )
+        assert (
+            user_client.post(
+                "/api/mcp/oauth/authorize", json={**valid_params, "approve": True}
+            ).status_code
+            == 401
+        )
+    finally:
+        user_client.environ_base["HTTP_AUTHORIZATION"] = auth_header
+
+    # Rejects code_challenge_method="plain", mismatched redirect_uri, mismatched resource
+    for overrides in (
+        {"code_challenge_method": "plain"},
+        {"redirect_uri": "http://127.0.0.1:9999/other"},
+        {"resource": "https://other.example.org/mcp"},
+    ):
+        bad_get = user_client.get(
+            "/api/mcp/oauth/authorize", query_string={**valid_params, **overrides}
+        )
+        assert bad_get.status_code == 400
+        assert "error" in bad_get.get_json()
+
+        bad_post = user_client.post(
+            "/api/mcp/oauth/authorize",
+            json={**valid_params, **overrides, "approve": True},
+        )
+        assert bad_post.status_code == 400
+        assert "error" in bad_post.get_json()
+
+    # Valid GET returns 200 with client metadata
+    get_res = user_client.get("/api/mcp/oauth/authorize", query_string=valid_params)
+    assert get_res.status_code == 200
+    get_body = get_res.get_json()
+    assert get_body["client_id"] == client_id
+    assert get_body["client_name"] == "Claude Desktop"
+    assert get_body["redirect_uri"] == redirect_uri
+    assert get_body["scope"] == "mcp"
+    assert get_body["state"] == "xyz-state-123"
+    assert get_body["resource"] == "https://kitchenowl.example.org/mcp"
+
+    # POST with approve=False returns access_denied and preserves existing query params + state
+    deny_res = user_client.post(
+        "/api/mcp/oauth/authorize", json={**valid_params, "approve": False}
+    )
+    assert deny_res.status_code == 200
+    deny_url = deny_res.get_json()["redirect_uri"]
+    deny_parts = urlsplit(deny_url)
+    deny_qs = parse_qs(deny_parts.query)
+    assert deny_qs["existing"] == ["1"]
+    assert deny_qs["error"] == ["access_denied"]
+    assert deny_qs["state"] == ["xyz-state-123"]
+    assert "code" not in deny_qs
+
+    # POST with approve=True issues code and preserves existing query params + state
+    approve_res = user_client.post(
+        "/api/mcp/oauth/authorize", json={**valid_params, "approve": True}
+    )
+    assert approve_res.status_code == 200
+    approve_url = approve_res.get_json()["redirect_uri"]
+    approve_parts = urlsplit(approve_url)
+    approve_qs = parse_qs(approve_parts.query)
+    assert approve_qs["existing"] == ["1"]
+    assert approve_qs["state"] == ["xyz-state-123"]
+    assert "code" in approve_qs
+    raw_code = approve_qs["code"][0]
+    assert OAuthAuthorizationCode.find_by_raw_code(raw_code) is not None
+
+
+def test_register_and_authorize_blocked_when_mcp_disabled(client, monkeypatch):
+    monkeypatch.setenv("KITCHENOWL_MCP_ENABLED", "false")
+    assert (
+        client.post(
+            "/mcp/oauth/register",
+            json={"redirect_uris": ["http://localhost:8080/cb"]},
+        ).status_code
+        == 404
+    )
+    assert client.get("/api/mcp/oauth/authorize").status_code == 404
+
 

@@ -1,4 +1,5 @@
 from collections.abc import Generator
+import codecs
 import re
 from typing import Any
 from flask import current_app
@@ -101,6 +102,92 @@ def scrapeKitchenOwl(
     return {"recipe": recipe, "items": items}
 
 
+# requests follows RFC 2616 and decodes text/* with no charset as ISO-8859-1.
+# Pages that are UTF-8, and only say so in <meta charset>, are then misread,
+# so German umlauts show up as mojibake. An explicit HTTP charset still wins.
+_CONTENT_TYPE_CHARSET_RE = re.compile(r"(?:^|;)\s*charset\s*=", re.IGNORECASE)
+_CHARSET_VALUE_RE = re.compile(
+    r"""charset\s*=\s*["']?\s*([A-Za-z0-9._+-]+)""",
+    re.IGNORECASE,
+)
+_META_TAG_RE = re.compile(rb"<meta\b([^>]*)>", re.IGNORECASE)
+_META_ATTR_RE = re.compile(
+    rb"""([A-Za-z_:][-A-Za-z0-9_:.]*)\s*=\s*(?:(["'])(.*?)\2|([^\s"'=<>`]+))""",
+    re.DOTALL,
+)
+_META_CHARSET_SCAN_BYTES = 16384
+
+
+def _knownEncoding(label: str | None) -> str | None:
+    if not label:
+        return None
+    try:
+        return codecs.lookup(label.strip()).name
+    except LookupError:
+        return None
+
+
+def _contentTypeHasCharset(content_type: str) -> bool:
+    return _CONTENT_TYPE_CHARSET_RE.search(content_type) is not None
+
+
+def _encodingFromHtmlMeta(content: bytes) -> str | None:
+    """Charset declared by a <meta> tag in the head of an HTML document."""
+    head = content[:_META_CHARSET_SCAN_BYTES]
+    for match in _META_TAG_RE.finditer(head):
+        attrs: dict[str, str] = {}
+        for attr in _META_ATTR_RE.finditer(match.group(1)):
+            name = attr.group(1).decode("ascii", errors="ignore").lower()
+            if name in attrs:
+                continue
+            raw_value = attr.group(3) if attr.group(2) else attr.group(4)
+            if raw_value is None:
+                continue
+            attrs[name] = raw_value.decode("ascii", errors="ignore")
+
+        label = attrs.get("charset")
+        if label is None and attrs.get("http-equiv", "").lower() == "content-type":
+            charset = _CHARSET_VALUE_RE.search(attrs.get("content", ""))
+            label = charset.group(1) if charset else None
+        encoding = _knownEncoding(label)
+        if encoding:
+            return encoding
+    return None
+
+
+def _encodingWhenHeaderOmitsCharset(content: bytes) -> str | None:
+    if content.startswith(b"\xef\xbb\xbf"):
+        return "utf-8-sig"
+    encoding = _encodingFromHtmlMeta(content)
+    if encoding:
+        return encoding
+    # Valid UTF-8 is unambiguous. Otherwise keep the encoding requests already
+    # chose: a byte-level guess mislabels short Latin-1 pages, and ISO-8859-1
+    # is the right default for text/* that really is Latin-1.
+    try:
+        content.decode("utf-8")
+    except UnicodeDecodeError:
+        return None
+    return "utf-8"
+
+
+def _htmlFromResponse(res: requests.Response) -> str:
+    """Decode fetched HTML, including pages whose HTTP header omits a charset."""
+    content = getattr(res, "content", None)
+    headers = getattr(res, "headers", None)
+    if not isinstance(content, (bytes, bytearray)) or headers is None:
+        return res.text
+
+    content_type = headers.get("Content-Type") or ""
+    if isinstance(content_type, str) and _contentTypeHasCharset(content_type):
+        return res.text
+
+    encoding = _encodingWhenHeaderOmitsCharset(bytes(content))
+    if encoding:
+        res.encoding = encoding
+    return res.text
+
+
 def scrapeStream(
     url: str, household: Household
 ) -> Generator[dict[str, Any], None, dict[str, Any] | None]:
@@ -136,13 +223,14 @@ def scrapeStream(
         )
         return None
 
-    if kitchenowlMatch and "<title>KitchenOwl</title>" in res.text:
+    html = _htmlFromResponse(res)
+    if kitchenowlMatch and "<title>KitchenOwl</title>" in html:
         return scrapeKitchenOwl(
             url, kitchenowlMatch.group(1) + "/api", int(kitchenowlMatch.group(3))
         )
 
     yield {"status": "scraping_recipe"}
-    return (yield from scrapePublicStream(url, res.text, household))
+    return (yield from scrapePublicStream(url, html, household))
 
 
 def scrape(url: str, household: Household) -> dict[str, Any] | None:

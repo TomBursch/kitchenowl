@@ -248,3 +248,144 @@ def test_scrape_kitchenowl_other_error_status_returns_none(monkeypatch):
         )
         is None
     )
+
+
+_UMLAUTS = "Meerrettichsoße mit süßer Schärfe"
+
+
+def _http_response(body: bytes, content_type: str | None) -> requests.Response:
+    """Build a response the way requests does, including its charset default."""
+    response = requests.Response()
+    response.status_code = 200
+    response._content = body
+    if content_type is not None:
+        response.headers["Content-Type"] = content_type
+    response.encoding = requests.utils.get_encoding_from_headers(response.headers)
+    return response
+
+
+def _html_passed_to_scraper(monkeypatch, body: bytes, content_type: str | None) -> str:
+    url = "http://example.test/meerrettichsosse"
+    captured: dict[str, str] = {}
+
+    def fake_public(page_url, html, household):
+        captured["html"] = html
+        yield {"status": "scraping_recipe"}
+        return {"ok": True}
+
+    monkeypatch.setattr(
+        recipe_scraping,
+        "request_manager",
+        _FakeManager(responses={url: _http_response(body, content_type)}),
+    )
+    monkeypatch.setattr(recipe_scraping, "scrapePublicStream", fake_public)
+
+    assert recipe_scraping.scrape(url, household=None) == {"ok": True}
+    return captured["html"]
+
+
+@pytest.mark.parametrize(
+    "head",
+    [
+        '<meta charset="utf-8">',
+        "<meta charset='UTF-8'>",
+        "<meta charset=utf-8>",
+        '<meta http-equiv="Content-Type" content="text/html; charset=utf-8">',
+        "",
+    ],
+)
+def test_scrape_decodes_utf8_umlauts_when_header_omits_charset(monkeypatch, head):
+    """
+    Content-Type: text/html without a charset makes requests use ISO-8859-1.
+    UTF-8 recipe pages, with or without a meta charset, must keep ü, ä and ß.
+    """
+    body = (
+        f"<!doctype html><html><head>{head}<title>{_UMLAUTS}</title></head>"
+        f"<body><p>{_UMLAUTS}</p></body></html>"
+    ).encode("utf-8")
+    response = _http_response(body, "text/html")
+    assert response.encoding == "ISO-8859-1"
+    assert "Ã" in response.text
+
+    html = _html_passed_to_scraper(monkeypatch, body, "text/html")
+
+    assert _UMLAUTS in html
+    assert "Ã" not in html
+
+
+def test_scrape_decodes_utf8_page_when_content_type_is_missing(monkeypatch):
+    body = f"<p>{_UMLAUTS}</p>".encode("utf-8")
+    assert _http_response(body, None).encoding is None
+
+    html = _html_passed_to_scraper(monkeypatch, body, None)
+
+    assert _UMLAUTS in html
+    assert "Ã" not in html
+
+
+def test_scrape_decodes_utf8_page_with_bom_and_no_charset(monkeypatch):
+    body = b"\xef\xbb\xbf" + f"<p>{_UMLAUTS}</p>".encode("utf-8")
+    html = _html_passed_to_scraper(monkeypatch, body, "text/html")
+
+    assert html.startswith("<p>")
+    assert _UMLAUTS in html
+    assert "Ã" not in html
+
+
+def test_scrape_keeps_latin1_bytes_when_header_omits_charset(monkeypatch):
+    """
+    Bytes that are not UTF-8 stay on requests' ISO-8859-1 default. A guessed
+    encoding is not a substitute for a declared charset.
+    """
+    body = b"<p>S\xfc\xdf</p>"
+    response = _http_response(body, "text/html")
+    guess = response.apparent_encoding
+    assert response.encoding == "ISO-8859-1"
+    assert guess is not None
+    # The guess for this short page is not Latin-1; following it would corrupt "Süß".
+    assert "Süß" not in body.decode(guess, errors="replace")
+
+    html = _html_passed_to_scraper(monkeypatch, body, "text/html")
+
+    assert "Süß" in html
+
+
+def test_scrape_uses_legacy_meta_charset_when_header_omits_it(monkeypatch):
+    latin = '<meta charset="iso-8859-1"><p>Süß</p>'.encode("iso-8859-1")
+    assert "Süß" in _html_passed_to_scraper(monkeypatch, latin, "text/html")
+
+    windows = '<meta charset="windows-1252"><p>5 €</p>'.encode("windows-1252")
+    assert "5 €" in _html_passed_to_scraper(monkeypatch, windows, "text/html")
+
+
+@pytest.mark.parametrize(
+    ("content_type", "body", "expected"),
+    [
+        (
+            "text/html; charset=utf-8",
+            f"<p>{_UMLAUTS}</p>".encode("utf-8"),
+            _UMLAUTS,
+        ),
+        (
+            'text/html; charset="UTF-8"',
+            f"<p>{_UMLAUTS}</p>".encode("utf-8"),
+            _UMLAUTS,
+        ),
+        (
+            "text/html; charset=ISO-8859-1",
+            '<meta charset="utf-8"><p>Süß</p>'.encode("iso-8859-1"),
+            "Süß",
+        ),
+        (
+            "text/html; charset=ISO-8859-1",
+            f"<p>{_UMLAUTS}</p>".encode("utf-8"),
+            f"<p>{_UMLAUTS}</p>".encode("utf-8").decode("iso-8859-1"),
+        ),
+    ],
+)
+def test_scrape_keeps_explicit_content_type_charset(
+    monkeypatch, content_type, body, expected
+):
+    """A charset on the HTTP header stays in force, including when a meta tag disagrees."""
+    html = _html_passed_to_scraper(monkeypatch, body, content_type)
+    assert expected in html

@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kitchenowl/config.dart';
+import 'package:kitchenowl/enums/vibration_intensity.dart';
 import 'package:kitchenowl/kitchenowl.dart';
 import 'package:kitchenowl/services/location_service.dart';
 import 'package:kitchenowl/services/storage/storage.dart';
@@ -34,6 +35,10 @@ class SettingsCubit extends Cubit<SettingsState> {
         .readBool(key: 'restoreLastShoppingList');
     final shoppingListKeepAwake =
         PreferenceStorage.getInstance().readBool(key: 'shoppingListKeepAwake');
+    final shoppingListVibration = PreferenceStorage.getInstance()
+        .readBool(key: 'shoppingListVibration');
+    final shoppingListVibrationIntensity = PreferenceStorage.getInstance()
+        .readInt(key: 'shoppingListVibrationIntensity');
     final advancedRecipesControl =
         PreferenceStorage.getInstance().readBool(key: 'advancedRecipesControl');
 
@@ -64,6 +69,10 @@ class SettingsCubit extends Cubit<SettingsState> {
       recentItemsCategorize: await recentItemsCategorize ?? false,
       restoreLastShoppingList: await restoreLastShoppingList ?? false,
       shoppingListKeepAwake: await shoppingListKeepAwake ?? false,
+      shoppingListVibration: await shoppingListVibration ?? false,
+      shoppingListVibrationIntensity: vibrationIntensityFromIndex(
+        await shoppingListVibrationIntensity,
+      ),
       advancedRecipesControl: await advancedRecipesControl ?? false,
       location: await locationSettings,
     ));
@@ -148,6 +157,26 @@ class SettingsCubit extends Cubit<SettingsState> {
       value: shoppingListKeepAwake,
     );
     emit(state.copyWith(shoppingListKeepAwake: shoppingListKeepAwake));
+  }
+
+  void setShoppingListVibration(bool shoppingListVibration) {
+    PreferenceStorage.getInstance().writeBool(
+      key: 'shoppingListVibration',
+      value: shoppingListVibration,
+    );
+    emit(state.copyWith(shoppingListVibration: shoppingListVibration));
+  }
+
+  void setShoppingListVibrationIntensity(
+    VibrationIntensity shoppingListVibrationIntensity,
+  ) {
+    PreferenceStorage.getInstance().writeInt(
+      key: 'shoppingListVibrationIntensity',
+      value: shoppingListVibrationIntensity.index,
+    );
+    emit(state.copyWith(
+      shoppingListVibrationIntensity: shoppingListVibrationIntensity,
+    ));
   }
 
   /// Enables location based shopping lists. Returns false if the location
@@ -246,6 +275,8 @@ class SettingsState extends Equatable {
   final bool recentItemsCategorize;
   final bool restoreLastShoppingList;
   final bool shoppingListKeepAwake;
+  final bool shoppingListVibration;
+  final VibrationIntensity shoppingListVibrationIntensity;
   final bool advancedRecipesControl;
   final ShoppingListLocationSettings location;
 
@@ -261,6 +292,8 @@ class SettingsState extends Equatable {
     this.recentItemsCategorize = false,
     this.restoreLastShoppingList = false,
     this.shoppingListKeepAwake = false,
+    this.shoppingListVibration = false,
+    this.shoppingListVibrationIntensity = VibrationIntensity.standard,
     this.advancedRecipesControl = false,
     this.location = const ShoppingListLocationSettings(),
   });
@@ -277,6 +310,8 @@ class SettingsState extends Equatable {
     bool? recentItemsCategorize,
     bool? restoreLastShoppingList,
     bool? shoppingListKeepAwake,
+    bool? shoppingListVibration,
+    VibrationIntensity? shoppingListVibrationIntensity,
     bool? advancedRecipesControl,
     ShoppingListLocationSettings? location,
   }) =>
@@ -296,6 +331,10 @@ class SettingsState extends Equatable {
             restoreLastShoppingList ?? this.restoreLastShoppingList,
         shoppingListKeepAwake:
             shoppingListKeepAwake ?? this.shoppingListKeepAwake,
+        shoppingListVibration:
+            shoppingListVibration ?? this.shoppingListVibration,
+        shoppingListVibrationIntensity: shoppingListVibrationIntensity ??
+            this.shoppingListVibrationIntensity,
         advancedRecipesControl:
             advancedRecipesControl ?? this.advancedRecipesControl,
         location: location ?? this.location,
@@ -314,6 +353,8 @@ class SettingsState extends Equatable {
         recentItemsCategorize,
         restoreLastShoppingList,
         shoppingListKeepAwake,
+        shoppingListVibration,
+        shoppingListVibrationIntensity,
         advancedRecipesControl,
         location,
       ];

@@ -1,17 +1,4 @@
 {
-  "@about": {},
-  "@accountCreate": {},
-  "@accountCreateHint": {},
-  "@accountCreateTitle": {},
-  "@accountDelete": {},
-  "@accountDeleteConfirmation": {},
-  "@accountLinkedWithOtherUser": {},
-  "@accountsLinked": {},
-  "@add": {},
-  "@addCategory": {},
-  "@addDescriptionFromSource": {},
-  "@addItemTitle": {},
-  "@addLanguage": {},
   "@addLanguageConfirm": {
     "placeholders": {
       "lang": {
@@ -39,8 +26,6 @@
   "@addRecipeToPlannerShort": {
     "description": "A shorter title/button text used wherever the space is limited. Excludes the number of yields."
   },
-  "@addShoppingList": {},
-  "@addTag": {},
   "@addedBy": {
     "placeholders": {
       "name": {
@@ -49,25 +34,9 @@
       }
     }
   },
-  "@address": {},
-  "@admin": {},
-  "@analysingWebsite": {},
-  "@appDescription": {},
   "@appTitle": {
     "description": "The title of the app"
   },
-  "@automaticIngredientDetection": {},
-  "@back": {},
-  "@balances": {},
-  "@budget": {},
-  "@budgetSet": {},
-  "@camera": {},
-  "@cancel": {},
-  "@cards": {},
-  "@categories": {},
-  "@categoriesMerge": {},
-  "@category": {},
-  "@categoryDelete": {},
   "@categoryDeleteConfirmation": {
     "placeholders": {
       "category": {
@@ -76,7 +45,6 @@
       }
     }
   },
-  "@categoryEdit": {},
   "@categoryExpenseDeleteConfirmation": {
     "placeholders": {
       "category": {
@@ -85,40 +53,6 @@
       }
     }
   },
-  "@changeIcon": {},
-  "@clear": {},
-  "@colorSelect": {},
-  "@compact": {},
-  "@confirm": {},
-  "@cookingTime": {},
-  "@copied": {},
-  "@daily": {},
-  "@dangerZone": {},
-  "@darkmode": {},
-  "@date": {},
-  "@defaultKey": {},
-  "@defaultWord": {},
-  "@delete": {},
-  "@description": {},
-  "@done": {},
-  "@dynamicAccentColor": {},
-  "@email": {},
-  "@emailInvalid": {},
-  "@emailNotVerified": {},
-  "@emailResendVerification": {},
-  "@emailSuccessfullyVerified": {},
-  "@emailUpdate": {},
-  "@emailUsed": {},
-  "@error": {},
-  "@excludeFromStatistics": {},
-  "@expense": {},
-  "@expenseAdd": {},
-  "@expenseAmount": {},
-  "@expenseCategories": {},
-  "@expenseEdit": {},
-  "@expenseEmpty": {},
-  "@expenseFactor": {},
-  "@expenseOverviewComparedToPreviousMonth": {},
   "@expenseOverviewTotalTitle": {
     "placeholders": {
       "month": {
@@ -127,12 +61,6 @@
       }
     }
   },
-  "@expensePaidBy": {},
-  "@expensePaidFor": {},
-  "@expenseReceivedBy": {},
-  "@expenseReceivedFor": {},
-  "@export": {},
-  "@features": {},
   "@fieldCannotBeEmpty": {
     "placeholders": {
       "field": {
@@ -141,12 +69,6 @@
       }
     }
   },
-  "@forceOfflineMode": {},
-  "@gallery": {},
-  "@general": {},
-  "@go": {},
-  "@grid": {},
-  "@helpTranslate": {},
   "@hi": {
     "placeholders": {
       "name": {
@@ -155,8 +77,6 @@
       }
     }
   },
-  "@household": {},
-  "@householdDelete": {},
   "@householdDeleteConfirmation": {
     "placeholders": {
       "household": {
@@ -165,8 +85,6 @@
       }
     }
   },
-  "@householdEmpty": {},
-  "@householdLeave": {},
   "@householdLeaveConfirmation": {
     "placeholders": {
       "household": {
@@ -175,17 +93,6 @@
       }
     }
   },
-  "@householdNew": {},
-  "@householdSwitch": {},
-  "@households": {},
-  "@icon": {},
-  "@imageSelect": {},
-  "@import": {},
-  "@importStartedHint": {},
-  "@income": {},
-  "@ingredients": {},
-  "@ingredientsOptional": {},
-  "@itemDelete": {},
   "@itemDeleteConfirmation": {
     "placeholders": {
       "item": {
@@ -194,11 +101,6 @@
       }
     }
   },
-  "@itemRemoveInteraction": {},
-  "@itemSize": {},
-  "@items": {},
-  "@itemsAdd": {},
-  "@itemsMerge": {},
   "@itemsMergeConfirmation": {
     "placeholders": {
       "item": {
@@ -211,19 +113,12 @@
       }
     }
   },
-  "@itemsOptional": {},
-  "@itemsRecent": {},
-  "@language": {},
-  "@languageSelect": {},
-  "@larger": {},
-  "@lastUsed": {},
   "@link": {
     "description": "As in link social account (e.g. Google)"
   },
-  "@linkRecipeDescription": {},
-  "@list": {},
-  "@lltCreate": {},
-  "@lltDelete": {},
+  "@linkNoun": {
+    "description": "The noun, as in share using a link (URL)"
+  },
   "@lltDeleteConfirmation": {
     "placeholders": {
       "token": {
@@ -232,13 +127,47 @@
       }
     }
   },
-  "@lltNotShownAgain": {},
-  "@lltWarningContent": {},
-  "@lltWarningTitle": {},
-  "@llts": {},
-  "@login": {},
-  "@loginTo": {},
-  "@logout": {},
+  "@locationNotificationBody": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@locationNotificationBodyEmpty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@locationNotificationTitle": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "@locationSwitchConfirmContent": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@locationSwitched": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "@logoutName": {
     "placeholders": {
       "name": {
@@ -247,27 +176,6 @@
       }
     }
   },
-  "@longPressToReorder": {},
-  "@longerThanExpected": {},
-  "@markAsPaid": {},
-  "@mealPlanner": {},
-  "@member": {},
-  "@memberAdd": {},
-  "@memberRemove": {},
-  "@members": {},
-  "@merge": {},
-  "@minutesAbbrev": {},
-  "@moneyTransfer": {},
-  "@monthly": {},
-  "@more": {},
-  "@name": {},
-  "@next": {},
-  "@noTags": {},
-  "@none": {},
-  "@now": {},
-  "@offlineMessage": {},
-  "@okay": {},
-  "@onboardingLoading": {},
   "@onboardingSettingsTitle": {
     "placeholders": {
       "name": {
@@ -276,12 +184,6 @@
       }
     }
   },
-  "@onboardingTitle": {},
-  "@optional": {},
-  "@or": {},
-  "@ordering": {},
-  "@other": {},
-  "@overview": {},
   "@owesAB": {
     "placeholders": {
       "nameA": {
@@ -294,20 +196,6 @@
       }
     }
   },
-  "@pageNotFound": {},
-  "@password": {},
-  "@passwordFieldTooShort": {},
-  "@passwordForgot": {},
-  "@passwordRepeat": {},
-  "@passwordRepeatNoMatch": {},
-  "@passwordReset": {},
-  "@passwordSave": {},
-  "@personal": {},
-  "@planner": {},
-  "@plannerEmpty": {},
-  "@plannerTitle": {},
-  "@preparationTime": {},
-  "@privacyPolicy": {},
   "@privacyPolicyAgree": {
     "placeholders": {
       "privacyPolicy": {
@@ -316,12 +204,6 @@
       }
     }
   },
-  "@private": {},
-  "@privateRecipeDescription": {},
-  "@profile": {},
-  "@public": {},
-  "@recentItemsCategorize": {},
-  "@recipeAdd": {},
   "@recipeAddToHousehold": {
     "placeholders": {
       "householdName": {
@@ -330,8 +212,6 @@
       }
     }
   },
-  "@recipeAddUrl": {},
-  "@recipeDelete": {},
   "@recipeDeleteConfirmation": {
     "placeholders": {
       "recipe": {
@@ -340,23 +220,87 @@
       }
     }
   },
-  "@recipeEdit": {},
-  "@recipeEmpty": {},
-  "@recipeEmptySearch": {},
-  "@recipeImageSelect": {},
-  "@recipeNew": {},
-  "@recipeSource": {},
-  "@recipes": {},
-  "@recipesOverwrite": {},
-  "@recipesOverwriteDescription": {},
-  "@recipesRecent": {},
-  "@recipesSuggested": {},
-  "@redo": {},
-  "@refresh": {},
-  "@rememberLastShoppingList": {},
-  "@remove": {},
-  "@rename": {},
-  "@reportIssue": {},
+  "@recipeGenerateTokens": {
+    "placeholders": {
+      "count": {
+        "example": "1250",
+        "type": "int"
+      }
+    }
+  },
+  "@recipeGoToInHousehold": {
+    "placeholders": {
+      "householdName": {
+        "example": "Home",
+        "type": "String"
+      }
+    }
+  },
+  "@shoppingListContainsEntries": {
+    "placeholders": {
+      "entriesCount": {
+        "type": "num"
+      }
+    }
+  },
+  "@shoppingListDeleteConfirmation": {
+    "placeholders": {
+      "shoppingList": {
+        "example": "Supermarket",
+        "type": "String"
+      }
+    }
+  },
+  "@shoppingListLocationsCount": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "@signInWith": {
+    "placeholders": {
+      "provider": {
+        "example": "Authentik",
+        "type": "String"
+      }
+    }
+  },
+  "@tagDeleteConfirmation": {
+    "placeholders": {
+      "tag": {
+        "example": "Lunch",
+        "type": "String"
+      }
+    }
+  },
+  "@tutorialRecipeMore": {
+    "placeholders": {
+      "url": {
+        "example": "https://...",
+        "type": "String"
+      }
+    }
+  },
+  "@unlink": {
+    "description": "As in remove link to social account (e.g. Google)"
+  },
+  "@unlinkConfirm": {
+    "placeholders": {
+      "provider": {
+        "example": "OIDC",
+        "type": "String"
+      }
+    }
+  },
+  "@userDeleteConfirmation": {
+    "placeholders": {
+      "user": {
+        "example": "Tom",
+        "type": "String"
+      }
+    }
+  },
   "about": "За нас",
   "accountCreate": "Създайте акаунт",
   "accountCreateHint": "Вашето потребителско име и име са публични, така че изберете нещо, което бихте споделили с останалите потребители.",
@@ -404,6 +348,7 @@
   "confirm": "Потвърди",
   "cookingTime": "Време за готвене",
   "copied": "Копирано",
+  "currency": "Валута",
   "daily": "Дневно",
   "dangerZone": "Опасна Зона",
   "darkmode": "Тъмен режим",
@@ -412,8 +357,12 @@
   "defaultWord": "По подразбиране",
   "delete": "Изтрий",
   "description": "Описание",
+  "detectingIngredients": "Разпознаване на съставки...",
+  "detectingIngredientsAi": "Разпознаване на съставки с помощта на изкуствен интелект...",
+  "discover": "Открийте",
   "done": "Готово",
   "dynamicAccentColor": "Динамичен цвят на акцента",
+  "edit": "Редактиране",
   "email": "Имейл",
   "emailInvalid": "Невалиден имейл",
   "emailNotVerified": "Неверифициран",
@@ -431,13 +380,15 @@
   "expenseEmpty": "Няма разходи, започни като създадеш такъв!",
   "expenseFactor": "Коефициент",
   "expenseOverviewComparedToPreviousMonth": "Сравнено с предходни месеци",
-  "expenseOverviewTotalTitle": "Общо разходи за {month}:",
+  "expenseOverviewExpenses": "Разходи",
+  "expenseOverviewTotalTitle": "Общо за {month}:",
   "expensePaidBy": "Платено от",
   "expensePaidFor": "Платено за",
   "expenseReceivedBy": "Получено от",
   "expenseReceivedFor": "Получено за",
   "export": "Експорт",
   "features": "Характеристики",
+  "fetchingWebsite": "Зареждане на уебсайта...",
   "fieldCannotBeEmpty": "{field} не може да бъде празно.",
   "forceOfflineMode": "Принудителен офлайн режим",
   "gallery": "Галерия",
@@ -446,6 +397,7 @@
   "grid": "Решетка",
   "helpTranslate": "Помогни за превода",
   "hi": "Здравей, {name}!",
+  "hidePastPlans": "Скриване на предишни планове",
   "household": "Домакинство",
   "householdDelete": "Изтрий домакинство",
   "householdDeleteConfirmation": "Сигурен ли си, че искаш да изтриеш {household}? Това ще изтрие всички артикули, рецепти и разходи, свързани с това домакинство.",
@@ -476,7 +428,9 @@
   "languageSelect": "Избери език",
   "larger": "По-големи",
   "lastUsed": "Последно използвано",
+  "latitude": "Ширина",
   "link": "Връзка",
+  "linkNoun": "Връзка",
   "linkRecipeDescription": "Всеки с този линк може да види рецептата.",
   "list": "Списък",
   "lltCreate": "Създай дълготраен ключ",
@@ -486,12 +440,42 @@
   "lltWarningContent": "Сигурен ли си, че искаш да създадеш дълготраен ключ? Това може да бъде потенциален риск. Ключът няма краен срок и дава пълен достъп до твоя акаунт.",
   "lltWarningTitle": "Знаеш ли какво правиш?",
   "llts": "Дълготрайни ключове",
+  "locationArrivalNotificationsForList": "Известия за пристигания за този списък",
+  "locationAutoSwitch": "Автоматично превключване на списъка за пазаруване",
+  "locationAutoSwitchShort": "Автоматично превключване",
+  "locationBackgroundPermissionHint": "За да получавате известия, докато KitchenOwl е затворено, разрешете достъп до местоположението по всяко време.",
+  "locationBasedShoppingLists": "Списъци за пазаруване, базирани на местоположението",
+  "locationBasedShoppingListsDescription": "Използвайте местоположенията, зададени за вашите списъци за пазаруване, когато пристигнете в магазин",
+  "locationConfirmSwitch": "Попитай, преди да превключване",
+  "locationIgnoreEmptyLists": "Игнорирай празни списъци",
+  "locationListsHint": "Докоснете списък за пазаруване, за да управлявате местоположенията му.",
+  "locationListsHintNoAdmin": "Местоположенията могат да се управляват от администратори на домакинството.",
+  "locationListsMuteHint": "Използвайте превключвателя, за да заглушите известията за пристигане за даден списък на това устройство.",
+  "locationNotificationBody": "{count, plural, =1{Имате 1 елемент в списъка си {name}} other{Имате {count} елемента в списъка си {name}}}",
+  "locationNotificationBodyEmpty": "Списъкът {name} е празен",
+  "locationNotificationChannel": "Напомняния за списъка за пазаруване",
+  "locationNotificationTitle": "Пристигнахте на {location}",
+  "locationNotifications": "Известия",
+  "locationNotifyOnArrival": "Известие за пристигане",
+  "locationNotifyOncePerVisit": "Уведомявай само веднъж на посещение",
+  "locationOff": "Изключено",
+  "locationOn": "Включено",
+  "locationOnlyThisDevice": "Важи само за това устройство",
+  "locationShowOnMap": "Покажи на картата",
+  "locationSwitchConfirmContent": "Намирате се близо до {location}. Искате ли да превключите към списъка за пазаруване {name}?",
+  "locationSwitchConfirmTitle": "Да сменя списъка за пазаруване?",
+  "locationSwitched": "Превключено към {name} въз основа на вашето местоположение",
+  "locationUnavailable": "Местоположението Ви не можа да бъде определено. Моля, проверете разрешението за достъп до местоположението.",
+  "locationUseCurrent": "Използвай текущата локация",
+  "locationUseStoreLocations": "Използвай местоположението на магазина",
   "login": "Вход",
   "loginTo": "Вход към",
+  "loginToAddToShoppingList": "Влезте за да добавите рецептата към листа за пазар",
   "logout": "Изход",
   "logoutName": "Изход {name}",
-  "longPressToReorder": "Задръж дълго за промяна на реда",
-  "longerThanExpected": "Това отнема повече време от очакваното",
+  "longPressToReorder": "Задръж дълго за промяна на подредбата",
+  "longerThanExpected": "Това отнема по-дълго от очакваното",
+  "longitude": "Дължина",
   "markAsPaid": "Маркирай като платено",
   "mealPlanner": "Хранителен план",
   "member": "Член",
@@ -513,6 +497,7 @@
   "onboardingLoading": "Импортиране на език, това може да отнеме време. Моля, бъдете търпеливи :)",
   "onboardingSettingsTitle": "Здравей {name}, нека настроим сървъра!",
   "onboardingTitle": "Нека създадем потребител",
+  "openUrl": "Отвори линка",
   "optional": "По избор",
   "or": "или",
   "ordering": "Подредба",
@@ -520,6 +505,8 @@
   "overview": "Общ преглед",
   "owesAB": "{nameA} дължи {nameB}",
   "pageNotFound": "Не открихме тази страница",
+  "parent": "Родител",
+  "parentRights": "Може да променя настройките на домакинството",
   "password": "Парола",
   "passwordFieldTooShort": "Паролата е твърде кратка",
   "passwordForgot": "Забравена парола?",
@@ -529,30 +516,50 @@
   "passwordSave": "Промени парола",
   "personal": "Лично",
   "planner": "Планер",
-  "plannerEmpty": "Нямате планувани хранения, започнете като изберете една от вашите рецепти!",
+  "plannerEmpty": "Нямате планувани рецепти за приготвяне, започнете като изберете една от вашите рецепти!",
   "plannerTitle": "Вашите планирани хранения",
   "preparationTime": "Време за приготвяне",
   "privacyPolicy": "Политика за поверителност",
-  "privacyPolicyAgree": "Създавайки акаунт, Вие се съгласявате с нашата {privacyPolicy}",
+  "privacyPolicyAgree": "Създавайки акаунт, Вие се съгласявате с нашата {privacyPolicy} и {terms}",
   "private": "Частно",
   "privateRecipeDescription": "Само членове на домакинството могат да видят тази рецепта.",
   "profile": "Профил",
   "public": "Публично",
+  "publicRecipeDescription": "Рецептата е публична и може да бъде показана на други.",
+  "radius": "Радиус",
+  "reason": "Причина",
   "recentItemsCategorize": "Категоризирай скорошните артикули",
   "recipeAdd": "Добави рецепта",
-  "recipeAddToHousehold": "Добави в {householdName}",
+  "recipeAddToHousehold": "Добави към {householdName}",
   "recipeAddUrl": "Добави рецепта от URL",
   "recipeDelete": "Изтрий рецепта",
   "recipeDeleteConfirmation": "Сигурен ли си, че искаш да изтриеш {recipe}?",
   "recipeEdit": "Редактирай рецепта",
   "recipeEmpty": "Няма рецепти, започни като добавиш някоя!",
   "recipeEmptySearch": "Не открихме рецепти :(",
+  "recipeGenerate": "Съзай рецетпа с AI",
+  "recipeGenerateFollowUpAnother": "Предложи друга рецепта",
+  "recipeGenerateFollowUpDetailed": "Обясни стъпките по-подробно",
+  "recipeGenerateFollowUpVegetarian": "Направи я вегетарянска",
+  "recipeGenerateHint": "Опишете ястие или избройте съставките си…",
+  "recipeGenerateQuestion": "Какво ще желаете да сготвите днес?",
+  "recipeGenerateSuggestionFewIngredients": "Предложете средиземноморско основно ястие с не повече от 5 съставки (без да се броят основни продукти като сол, пипер, мазнина и бульон).",
+  "recipeGenerateSuggestionFridge": "Имам само картофи, домати, сирене, йогурт и яйца в хладилника. Какво мога да сготвя?",
+  "recipeGenerateSuggestionMealPrep": "Обяд с високо съдържание на протеин, който мога да приготвя предварително за цялата работна седмица.",
+  "recipeGenerateSuggestionQuick": "Вегетарианска вечеря за двама, която става готова за по-малко от 30 минути.",
+  "recipeGenerateSuggestions": "Предложени подкани",
+  "recipeGenerateTokens": "{count} жетони",
+  "recipeGoToInHousehold": "Вече е добавено, отворете рецептата в {householdName}",
   "recipeImageSelect": "Избери изображение за рецептата",
   "recipeNew": "Нова рецепта",
   "recipeSource": "Източник на рецептата",
   "recipes": "Рецепти",
+  "recipesCurated": "Подбрани рецепти",
+  "recipesDiscover": "Отркийте рецепти",
+  "recipesNewestCommunity": "Най-нови рецепти от общността",
   "recipesOverwrite": "Презапиши рецепти",
   "recipesOverwriteDescription": "Ако е активирано, текущите рецепти със същото име ще бъдат презаписани",
+  "recipesPopular": "Популярни рецепти",
   "recipesRecent": "Скорошни",
   "recipesSuggested": "Препоръчани",
   "redo": "Отмени",
@@ -560,5 +567,99 @@
   "rememberLastShoppingList": "Запомни последно използвания списък за пазаруване",
   "remove": "Премахни",
   "rename": "Преименувай",
-  "reportIssue": "Докладвай проблем"
+  "reportIssue": "Докладвай проблем",
+  "reportRecipe": "Докладвай рецептата",
+  "reportUser": "Докладвай потребител",
+  "reset": "Нулиране",
+  "save": "Запазване",
+  "scrapingUsingAi": "Извличане на рецепта с помощта на изкуствен интелект...",
+  "search": "Търси",
+  "searchHint": "Търсите ли нещо?",
+  "send": "Изпрати",
+  "server": "Сървър",
+  "serverChange": "Смяна на сървър",
+  "sessions": "Сесии",
+  "set": "Група",
+  "settings": "Настройки",
+  "setupTitle": "Здравей! Готов ли си за пазаруване?",
+  "share": "Сподели",
+  "shoppingList": "Списък за пазаруване",
+  "shoppingListContainsEntries": "{entriesCount, plural, =0{Списъкът за пазаруване не съдържа артикули.} =1{Списъкът за пазаруване съдържа 1 артикул.} other{Списъкът за пазаруване съдържа {entriesCount} артикула.}}",
+  "shoppingListDelete": "Изтриване на списъка за пазаруване",
+  "shoppingListDeleteConfirmation": "Сигурни ли сте, че искате да изтриете {shoppingList}?",
+  "shoppingListEdit": "Редактиране на списъка за пазаруване",
+  "shoppingListEmpty": "Списъкът за пазаруване е празен. Добавете артикул, като използвате функцията за търсене по-горе.",
+  "shoppingListKeepAwake": "Дръж екрана включен, докато пазарувате",
+  "shoppingListLocationAdd": "Добавяне на местоположение",
+  "shoppingListLocationEdit": "Редактиране на местоположение",
+  "shoppingListLocationNameHint": "Име (напр. Lidl на главаната улица)",
+  "shoppingListLocations": "Местоположения",
+  "shoppingListLocationsCount": "{count, plural, =0{Няма локации} =1{1 локация} other{{count} локации}}",
+  "shoppingListLocationsEmpty": "Все още няма добавени обекти. Добавете магазините, в които използвате този списък за пазаруване – например всеки от филиалите на вашия супермаркет.",
+  "shoppingListStyle": "Стил „списък за пазаруване“",
+  "shoppingLists": "Списъци за пазаруване",
+  "showPastPlans": "Покажи всички планове",
+  "signInWith": "Влезте чрез {provider}",
+  "signup": "Регистрирайте се",
+  "skip": "Пропусни",
+  "smaller": "По-малко",
+  "sortingAlgorithmic": "Алгоритмичен",
+  "sortingAlphabetical": "Азбучен",
+  "start": "Старт",
+  "supportDevelopment": "Подкрепете развитието",
+  "swipeToDelete": "Плъзнете, за да изтриете",
+  "swipeToDeleteAndLongPressToReorder": "Плъзнете, за да изтриете, и задръжте, за да промените подредбата",
+  "swipeToRemove": "Плъзнете, за да премахнете",
+  "tagDelete": "Изртиване на етикет",
+  "tagDeleteConfirmation": "Сигурни ли сте, че искате да изтриете {tag}? Това ще премахне етикета от всички рецепти, които го съдържат.",
+  "tagEdit": "Редактиране на етикет",
+  "tags": "Етикети",
+  "tagsPopular": "Популярни етикети",
+  "tap": "Докоснете",
+  "terms": "Общи условия",
+  "themeDark": "Тъмен",
+  "themeLight": "Светъл",
+  "themeMode": "Тема",
+  "themeSystem": "Система",
+  "today": "Днес",
+  "tomorrow": "Утре",
+  "total": "Общо",
+  "totalTime": "Общо време",
+  "tutorialItemDescription1": "Когато търсите артикули, можете да добавите количество в началото на заявката си и то ще бъде включено като описание.",
+  "tutorialItemDescription2": "Или, ако количествата не са достатъчни, използвайте запетая, за да разделите името на артикула от описанието.",
+  "tutorialRecipeDescription": "В самите рецепти можете да използвате Markdown. Основните възможности включват заглавия, обозначени със символа „диез“ (#), номерирани списъци за стъпките в инструкциите, както и препратки към съставки чрез използване на символа „ет“ (@), последван от името на съставката.",
+  "tutorialRecipeMore": "За повече информация,. посетете [documentation]({url}).",
+  "uncategorized": "Без категория",
+  "underConstruction": "В процес на изграждане",
+  "undo": "Отмяна",
+  "unlink": "Премахване на връзката",
+  "unlinkConfirm": "Наистина ли искате да премахнете връзката с профила си в {provider}? Вече няма да можете да влизате в системата с него.",
+  "unlinkLastLoginMethod": "Това е единственият начин да влезете в профила си. Първо задайте парола или свържете друг акаунт.",
+  "unreachableMessage": "Хммм… не можах да се свържа със сървъра",
+  "unsavedChangesBody": "Сигурен ли си, че искаш да се върнеш?",
+  "unsavedChangesTitle": "Имате незапазени промени",
+  "unsupportedBackendMessage": "Версията на сървъра не се поддържа; моля, актуализирайте бекенда",
+  "unsupportedFrontendMessage": "Версията на приложението не се поддържа, моля, актуализирайте приложението",
+  "unsupportedScrapeMessage": "Този уебсайт не се поддържа",
+  "usedIn": "Използва се в",
+  "user": "Потребител",
+  "userAdd": "Добави потребител",
+  "userDelete": "Премахни потребител",
+  "userDeleteConfirmation": "Сигурен ли сте, че искате да премахнете {user}?",
+  "userNotSignedIn": "Трябва да сте влезли в профила си, за да свържете акаунт",
+  "userSearchHint": "Въведете име",
+  "username": "Потребителско име",
+  "usernameInvalid": "Потребителското име не може да съдържа '@'",
+  "usernameUnavailable": "Потребителското име е заето",
+  "users": "Потребители",
+  "website": "Уебсайт",
+  "weekly": "Седмично",
+  "welcomeBack": "Добре дошли отново",
+  "writeMarkdownHere": "Тук можете да използвате Markdown!",
+  "wrongUsernameOrPassword": "Грешно потребителско име или парола",
+  "yearly": "Годишно",
+  "yes": "Да",
+  "yesterday": "Вчера",
+  "yields": "Добив",
+  "you": "ти"
 }

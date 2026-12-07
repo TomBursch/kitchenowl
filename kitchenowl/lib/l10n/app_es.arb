@@ -124,6 +124,16 @@
       }
     }
   },
+  "@locationSwitchConfirmContent": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "@logoutName": {
     "placeholders": {
       "name": {
@@ -281,6 +291,7 @@
   "confirm": "Confirmar",
   "cookingTime": "Tiempo de cocción",
   "copied": "Copiado",
+  "currency": "Moneda",
   "daily": "A diario",
   "dangerZone": "Zona peligrosa",
   "darkmode": "Modo oscuro",
@@ -289,6 +300,8 @@
   "defaultWord": "Por defecto",
   "delete": "Borrar",
   "description": "Descripción",
+  "detectingIngredients": "Detectando ingredientes…",
+  "detectingIngredientsAi": "Detectando ingredientes con IA…",
   "discover": "Descubrir",
   "done": "Hecho",
   "dynamicAccentColor": "Acento de color dinámico",
@@ -357,6 +370,7 @@
   "languageSelect": "Seleccionar idioma",
   "larger": "Más grande",
   "lastUsed": "Ultimo usado",
+  "latitude": "Latitud",
   "link": "Enlace",
   "linkNoun": "Enlace",
   "linkRecipeDescription": "Cualquiera con el enlace de esta receta puede verla.",
@@ -368,6 +382,13 @@
   "lltWarningContent": "¿Está seguro de que desea crear un token de larga duración? Esto podría ser un riesgo de seguridad potencial. El token no caduca y da acceso completo a su cuenta.",
   "lltWarningTitle": "¿Sabes lo que estás haciendo?",
   "llts": "Tokens de larga duración",
+  "locationIgnoreEmptyLists": "Ignorar listas vacías",
+  "locationNotifications": "Notificaciones",
+  "locationOnlyThisDevice": "Solo aplica a este dispositivo",
+  "locationShowOnMap": "Mostrar en mapa",
+  "locationSwitchConfirmContent": "Estás cerca de {location}. ¿Quieres cambiar a la lista {name}?",
+  "locationUnavailable": "Tu ubicación no pudo ser determinada. Por favor verifica los permisos de ubicación.",
+  "locationUseCurrent": "Utilizar ubicación actual",
   "login": "Iniciar sesión",
   "loginTo": "Iniciar sesión en",
   "loginToAddToShoppingList": "Inicia sesión para agregar esta receta a tu lista de compras",

@@ -98,3 +98,4 @@ Here is a list of community-maintained install methods:
 - [Cosmos](https://cosmos-cloud.io/proxy#cosmos-ui/market-listing/cosmos-cloud/KitchenOwl) ([Source](https://github.com/azukaar/cosmos-servapps-official/tree/master/servapps/Kitchenowl) AGPL-3.0)
 - TrueNAS SCALE ([Source](https://github.com/truecharts/charts/tree/master/charts/stable/kitchenowl) BSD-3-Clause)
 - NixOS ([Source](https://cyberchaos.dev/kloenk/nix/) AGPL-3.0)
+- [Weeny Cloud](https://weeny.cloud/deploy/kitchenowl) ([Source](https://weeny.cloud/recipe-examples/kitchenowl.tar.gz))

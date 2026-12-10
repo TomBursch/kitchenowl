@@ -207,29 +207,65 @@ class Item(Model, DbModelAuthorizeMixin):
     def search_name(cls, name: str, household_id: int) -> list[Self]:
         item_count = 11
         if "postgresql" in db.engine.name:
-            return (
+            if "*" in name or "?" in name or "%" in name or "_" in name:
+                looking_for = name.replace("*", "%").replace("?", "_")
+                return (
+                    cls.query.filter(
+                        func.unaccent(cls.name).ilike(func.unaccent(looking_for)),
+                        cls.household_id == household_id,
+                    )
+                    .order_by(cls.support.desc())
+                    .limit(item_count)
+                    .all()
+                )
+
+            query = unaccent(name.strip()) or ""
+            found: list[Self] = []
+            for looking_for in ["{0}%".format(query), "%{0}%".format(query)]:
+                res = (
+                    cls.query.filter(
+                        func.unaccent(cls.name).ilike(looking_for),
+                        cls.household_id == household_id,
+                    )
+                    .order_by(cls.support.desc(), cls.name)
+                    .limit(item_count)
+                    .all()
+                )
+                for r in res:
+                    if r not in found:
+                        found.append(r)
+                        if len(found) >= item_count:
+                            return found
+
+            fuzzy = (
                 cls.query.filter(
                     cls.household_id == household_id,
                     func.levenshtein(
                         func.unaccent(
-                            func.lower(func.substring(cls.name, 1, len(name)))
+                            func.lower(func.substring(cls.name, 1, len(query)))
                         ),
-                        func.unaccent(name[:128].lower()),
+                        func.unaccent(query[:128].lower()),
                     )
                     < 4,
                 )
                 .order_by(
                     func.levenshtein(
                         func.unaccent(
-                            func.lower(func.substring(cls.name, 1, len(name)))
+                            func.lower(func.substring(cls.name, 1, len(query)))
                         ),
-                        func.unaccent(name[:128].lower()),
+                        func.unaccent(query[:128].lower()),
                     ),
                     cls.support.desc(),
                 )
                 .limit(item_count)
                 .all()
             )
+            for r in fuzzy:
+                if r not in found:
+                    found.append(r)
+                    if len(found) >= item_count:
+                        break
+            return found
 
         found: list[Self] = []
 

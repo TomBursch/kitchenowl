@@ -1,13 +1,12 @@
-version: "3"
 services:
-# rabbitmq is only supported with a separate front & backend container
+  # RabbitMQ is only supported with separate frontend & backend containers
   front:
     image: tombursch/kitchenowl-web:latest
     restart: unless-stopped
     # environment:
-    #   - BACK_URL=back:5000 # Change this if you rename the containers
+    #   BACK_URL: back:5000 # Change this if you rename the containers
     ports:
-      - "80:80"
+      - "80:8080"
     depends_on:
       - back
   back:
@@ -15,14 +14,14 @@ services:
     restart: unless-stopped
     command: --ini wsgi.ini:celery --gevent 100
     environment:
-      - JWT_SECRET_KEY=PLEASE_CHANGE_ME
-      - MESSAGE_BROKER="amqp://rabbitmq"
+      JWT_SECRET_KEY: PLEASE_CHANGE_ME
+      MESSAGE_BROKER: amqp://rabbitmq
     volumes:
       - kitchenowl_data:/data
   rabbitmq:
     image: rabbitmq:3
     volumes:
-        - ~/.docker-conf/rabbitmq/data/:/var/lib/rabbitmq/
+      - ~/.docker-conf/rabbitmq/data/:/var/lib/rabbitmq/
 
 volumes:
   kitchenowl_data:

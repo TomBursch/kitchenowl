@@ -13,8 +13,8 @@ services:
   back:
     image: tombursch/kitchenowl-backend:latest
     environment:
-      - JWT_SECRET_KEY=PLEASE_CHANGE_ME
-      - KITCHENOWL_MCP_ENABLED=true
+      JWT_SECRET_KEY: PLEASE_CHANGE_ME
+      KITCHENOWL_MCP_ENABLED: "true"
 ```
 
 The server is then reachable at `https://<your-kitchenowl-instance>/mcp`. If you run the standard setup with the `tombursch/kitchenowl-web` frontend container, `/mcp` is already proxied to the backend with buffering disabled, so no reverse-proxy changes are needed. When you host the backend behind your own proxy, make sure streaming responses are not buffered (see [Reverse Proxy](../self-hosting/reverse-proxy.md)).

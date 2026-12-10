@@ -1,4 +1,5 @@
 import 'package:kitchenowl/gen/l10n/app_localizations.dart';
+import 'package:kitchenowl/widgets/kitchenowl_fab.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kitchenowl/cubits/shoppinglist_cubit.dart';
@@ -13,7 +14,7 @@ class ShoppingListConfirmRememoveFab extends StatelessWidget {
         if (state.selectedListItems.isEmpty ||
             state is SearchShoppinglistCubitState) return const SizedBox();
 
-        return FloatingActionButton(
+        return KitchenOwlFab.action(
           heroTag: null,
           tooltip: AppLocalizations.of(context)!.confirm,
           onPressed: context.read<ShoppinglistCubit>().confirmRemove,

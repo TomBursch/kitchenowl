@@ -49,7 +49,7 @@ WORKDIR /usr/local/src/app
 RUN flutter packages get
 
 # Build the app for the web
-RUN flutter build web --release --no-web-resources-cdn
+RUN flutter build web --release --wasm --no-web-resources-cdn --web-content-hash
 
 # ------------
 # RUNNER
@@ -69,10 +69,10 @@ COPY --chown=nginx:nginx default.conf.template /etc/nginx/templates/
 
 USER nginx
 
-HEALTHCHECK --interval=30s --timeout=3s CMD curl -f http://localhost/ || exit 1
+HEALTHCHECK --interval=30s --timeout=3s CMD curl -f http://localhost:8080/ || exit 1
 
 # Set ENV
 ENV BACK_URL='back:5000'
 
 # Expose the web server
-EXPOSE 80
+EXPOSE 8080

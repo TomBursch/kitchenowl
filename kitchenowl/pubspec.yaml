@@ -15,11 +15,11 @@ publish_to: "none" # Remove this line if you wish to publish to pub.dev
 # In iOS, build-name is used as CFBundleShortVersionString while build-number used as CFBundleVersion.
 # Read more about iOS versioning at
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
-version: 0.8.1+126
+version: 0.9.1+128
 
 environment:
   sdk: ">=3.0.0 <4.0.0"
-  flutter: ">=3.47.5"
+  flutter: ">=3.50.1"
 
 dependencies:
   flutter:
@@ -27,8 +27,8 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: ^0.20.2
-  material_ui: any
-  cupertino_ui: any
+  material_ui: ^1.11.0
+  cupertino_ui: ^1.1.6
   cupertino_icons: ^2.0.0
 
   collection: ^1.18.0
@@ -46,9 +46,7 @@ dependencies:
   device_info_plus: ^13.1.0
   http: ^1.1.2
   diffutil_dart: ^5.0.0
-  background_fetch: '^1.1.3'
-
-  responsive_builder: ^0.7.0
+  background_fetch: ^2.0.1
 
   dynamic_color: ^2.1.0
   world_countries: ^4.7.0
@@ -69,14 +67,17 @@ dependencies:
   sliver_tools: ^0.2.12
   go_router: ^18.0.0
   socket_io_client: ^3.0.0
-  fraction: ^5.0.2
+  fraction: ^6.0.0
   flutter_blurhash: ^0.9.1
   transparent_image: ^2.0.1
-  universal_html: ^2.2.4
   sign_in_with_apple: ^8.0.0
   wakelock_plus: ^1.2.10
   fuzzywuzzy: ^1.2.0
   diacritic: ^0.1.6
+  native_geofence: ^1.5.1
+  geolocator: ^14.0.1
+  flutter_local_notifications: ^23.0.0
+  liquid_glass_easy: ^5.2.0
 
 dev_dependencies:
   flutter_test:

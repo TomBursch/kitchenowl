@@ -28,7 +28,7 @@ class HouseholdCard extends StatelessWidget {
           '/household/${household.id}/${household.viewOrdering?.firstOrNull.toString()}',
           extra: household,
         ),
-        onLongPress: () => showModalBottomSheet<void>(
+        onLongPress: () => showKitchenOwlBottomSheet<void>(
           context: context,
           showDragHandle: true,
           builder: (ctx) => SafeArea(

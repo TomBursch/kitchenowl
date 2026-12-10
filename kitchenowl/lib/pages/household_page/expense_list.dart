@@ -13,7 +13,7 @@ import 'package:kitchenowl/widgets/chart_pie_current_month.dart';
 import 'package:kitchenowl/widgets/choice_scroll.dart';
 import 'package:kitchenowl/widgets/expense/timeframe_dropdown_button.dart';
 import 'package:kitchenowl/widgets/expense_item.dart';
-import 'package:responsive_builder/responsive_builder.dart';
+import 'package:kitchenowl/helpers/responsive.dart';
 
 class ExpenseListPage extends StatefulWidget {
   const ExpenseListPage({super.key});
@@ -42,6 +42,7 @@ class _ExpensePageState extends State<ExpenseListPage> {
     final cubit = BlocProvider.of<ExpenseListCubit>(context);
 
     return SafeArea(
+      bottom: false,
       child: Scrollbar(
         controller: scrollController,
         child: RefreshIndicator(
@@ -480,6 +481,12 @@ class _ExpensePageState extends State<ExpenseListPage> {
                                 child: const SizedBox(height: 16),
                               ),
                             ...expenseList,
+                            const SliverSafeArea(
+                              top: false,
+                              sliver: SliverToBoxAdapter(
+                                child: SizedBox.shrink(),
+                              ),
+                            ),
                           ],
                         ),
                       ),

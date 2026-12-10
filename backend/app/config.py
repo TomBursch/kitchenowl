@@ -47,7 +47,7 @@ def get_secret(env_var: str, default: str = None) -> str | None:
 
 
 MIN_FRONTEND_VERSION = 71
-BACKEND_VERSION = 126
+BACKEND_VERSION = 128
 
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_DIR = os.path.dirname(APP_DIR)
@@ -330,11 +330,13 @@ else:
 
 # Load ICU extension and enable WAL for sqlite
 if DB_URL.drivername == "sqlite":
+    from app.util.normalize_item_name import unaccent
 
     def on_sqlite_connect(conn, unused):
         conn.enable_load_extension(True)
         conn.load_extension(cast(str, sqlite_icu.extension_path()))
         conn.enable_load_extension(False)
+        conn.create_function("unaccent", 1, unaccent)
 
         cursor = conn.cursor()
         cursor.execute("PRAGMA journal_mode=WAL")

@@ -86,7 +86,7 @@ class HouseholdSettingsTagsPage extends StatelessWidget {
                           context,
                           state.tags,
                           i,
-                          await showModalBottomSheet(
+                          await showKitchenOwlBottomSheet(
                             context: context,
                             showDragHandle: true,
                             builder: (context) => SafeArea(

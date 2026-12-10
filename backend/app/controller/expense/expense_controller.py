@@ -1,4 +1,3 @@
-import calendar
 from datetime import datetime, timezone, timedelta
 from dateutil.relativedelta import relativedelta
 from sqlalchemy.sql.expression import desc
@@ -273,14 +272,18 @@ def getExpenseOverview(args, household_id):
     if frame < 1:
         groupByStr += " HH24" if "postgresql" in db.engine.name else " %H"
 
-    by_subframe_query = Expense.query.filter(
-        Expense.household_id == household_id,
-        Expense.exclude_from_statistics == False,
-    ).group_by(
-        func.to_char(Expense.date, groupByStr).label("day")
+    # One expression, so SELECT and GROUP BY share a bind parameter: Postgres
+    # treats to_char(date, $1) and to_char(date, $2) as different columns.
+    subframe_day = (
+        func.to_char(Expense.date, groupByStr)
         if "postgresql" in db.engine.name
         else func.strftime(groupByStr, Expense.date)
     )
+
+    by_subframe_query = Expense.query.filter(
+        Expense.household_id == household_id,
+        Expense.exclude_from_statistics == False,
+    ).group_by(subframe_day)
 
     if "view" in args and args["view"] == 1:
         filterQuery = (
@@ -323,9 +326,8 @@ def getExpenseOverview(args, household_id):
             start = datetime.now(timezone.utc).date() - timedelta(days=stepAgo)
             end = start + timedelta(hours=24)
         elif frame == 1:  # weekly
-            start = datetime.now(timezone.utc).date() - relativedelta(
-                days=7, weekday=calendar.MONDAY, weeks=stepAgo
-            )
+            today = datetime.now(timezone.utc).date()
+            start = today - timedelta(days=today.weekday(), weeks=stepAgo)
             end = start + timedelta(days=7)
         elif frame == 2:  # monthly
             start = thisMonthStart - relativedelta(months=stepAgo)
@@ -352,9 +354,7 @@ def getExpenseOverview(args, household_id):
             "by_subframe": {
                 e.day: (float(e.balance) or 0)
                 for e in by_subframe_query.with_entities(
-                    func.to_char(Expense.date, groupByStr).label("day")
-                    if "postgresql" in db.engine.name
-                    else func.strftime(groupByStr, Expense.date).label("day"),
+                    subframe_day.label("day"),
                     func.sum(Expense.amount * factor).label("balance"),
                 )
                 .filter(*getFilterForStepAgo(stepAgo))

@@ -1,0 +1,5 @@
+- New location based shopping lists
+- Fix scraping errors
+- Improve item search
+- New and updated translations
+- Other bug fixes and improvements

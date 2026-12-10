@@ -148,7 +148,29 @@ def test_recipe_generate(
     assert response.status_code == 400
 
 
-# --- New endpoint tests ---
+def test_import_overwrites_an_existing_recipe(
+    user_client_with_household, household_id, recipe_with_items, recipe_name
+):
+    """Importing an export with recipe_overwrite replaces the recipe's ingredients"""
+    export = user_client_with_household.get(
+        f"/api/household/{household_id}/export"
+    ).get_json()
+    recipe = next(r for r in export["recipes"] if r["name"] == recipe_name)
+    recipe["items"] = [{"name": "flour", "description": "500 g", "optional": False}]
+    export["recipe_overwrite"] = True
+
+    response = user_client_with_household.post(
+        f"/api/household/{household_id}/import", json=export
+    )
+    assert response.status_code == 200
+
+    items = user_client_with_household.get(f"/api/recipe/{recipe_with_items}").get_json()[
+        "items"
+    ]
+    assert [(i["name"], i["description"]) for i in items] == [("flour", "500 g")]
+
+
+# --- Slim / pagination / sync endpoint tests ---
 
 
 def test_slim_list_omits_items_and_description(

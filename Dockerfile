@@ -49,12 +49,12 @@ WORKDIR /usr/local/src/app
 RUN flutter packages get
 
 # Build the app for the web
-RUN flutter build web --release --no-web-resources-cdn
+RUN flutter build web --release --wasm --no-web-resources-cdn --web-content-hash
 
 # ------------
 # BACKEND BUILDER
 # ------------
-FROM python:3.14-slim AS backend_builder
+FROM python:3.15-slim AS backend_builder
 
 RUN apt-get update \
     && apt-get install --yes --no-install-recommends \
@@ -76,7 +76,7 @@ RUN python -c "import nltk; nltk.download('averaged_perceptron_tagger_eng', down
 # ------------
 # RUNNER
 # ------------
-FROM python:3.14-slim AS runner
+FROM python:3.15-slim AS runner
 
 LABEL org.opencontainers.image.source="https://github.com/TomBursch/kitchenowl"
 
@@ -110,6 +110,7 @@ HEALTHCHECK --interval=60s --timeout=3s CMD uwsgi_curl localhost:5000 /api/healt
 ENV STORAGE_PATH='/data'
 ENV JWT_SECRET_KEY='PLEASE_CHANGE_ME'
 ENV DEBUG='False'
+ENV GEVENT_TRACK_GREENLET_TREE='0'
 
 RUN chmod u+x ./entrypoint.sh
 

@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
+import 'package:kitchenowl/helpers/localized_language.dart';
 import 'package:kitchenowl/models/expense_overview.dart';
 import 'package:kitchenowl/helpers/responsive.dart';
 
@@ -10,6 +10,7 @@ class ChartLineCurrentMonth extends StatefulWidget {
   final bool incomplete;
   final double? average;
   final String? currency;
+  final String? locale;
 
   const ChartLineCurrentMonth({
     super.key,
@@ -17,6 +18,7 @@ class ChartLineCurrentMonth extends StatefulWidget {
     this.incomplete = false,
     this.average,
     this.currency,
+    this.locale,
   });
 
   @override
@@ -94,9 +96,11 @@ class _ChartLineCurrentMonthState extends State<ChartLineCurrentMonth> {
             getTooltipItems: (touchedSpots) =>
                 touchedSpots.map((LineBarSpot touchedSpot) {
               return LineTooltipItem(
-                NumberFormat.simpleCurrency(
-                        locale: widget.currency, decimalDigits: 0)
-                    .format(touchedSpot.y),
+                LocalizedLanguage.currencyFormat(
+                  currency: widget.currency,
+                  locale: widget.locale,
+                  decimalDigits: 0,
+                ).format(touchedSpot.y),
                 const TextStyle(),
               );
             }).toList(),
@@ -190,9 +194,11 @@ class _ChartLineCurrentMonthState extends State<ChartLineCurrentMonth> {
       meta: meta,
       child: Text(
         showText
-            ? NumberFormat.simpleCurrency(
-                    locale: widget.currency, decimalDigits: 0)
-                .format(value)
+            ? LocalizedLanguage.currencyFormat(
+                currency: widget.currency,
+                locale: widget.locale,
+                decimalDigits: 0,
+              ).format(value)
             : "",
         style: const TextStyle(fontSize: 10),
         textAlign: TextAlign.center,

@@ -2,9 +2,9 @@ import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:kitchenowl/cubits/auth_cubit.dart';
 import 'package:kitchenowl/cubits/household_list_cubit.dart';
+import 'package:kitchenowl/helpers/localized_language.dart';
 import 'package:kitchenowl/kitchenowl.dart';
 import 'package:kitchenowl/models/household.dart';
 import 'package:kitchenowl/widgets/avatar_list.dart';
@@ -86,7 +86,7 @@ class HouseholdCard extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
                       child: Text(
-                        "${AppLocalizations.of(context)!.balances}: ${NumberFormat.simpleCurrency(locale: household.currency ?? household.language).format(member.balance)}",
+                        "${AppLocalizations.of(context)!.balances}: ${LocalizedLanguage.currencyFormat(currency: household.currency, locale: household.language).format(member.balance)}",
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ),

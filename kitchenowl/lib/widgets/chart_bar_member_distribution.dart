@@ -1,6 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
+import 'package:kitchenowl/helpers/localized_language.dart';
 import 'package:kitchenowl/models/household.dart';
 
 class ChartBarMemberDistribution extends StatelessWidget {
@@ -35,7 +35,7 @@ class ChartBarMemberDistribution extends StatelessWidget {
                               padding:
                                   const EdgeInsets.symmetric(horizontal: 10),
                               child: Text(
-                                " ${member.name}: ${NumberFormat.simpleCurrency(locale: household.currency ?? household.language).format(member.balance)}",
+                                " ${member.name}: ${LocalizedLanguage.currencyFormat(currency: household.currency, locale: household.language).format(member.balance)}",
                               ),
                             ),
                           ),
@@ -109,10 +109,11 @@ class ChartBarMemberDistribution extends StatelessWidget {
         quarterTurns: -1,
         child: Text(
           showText
-              ? NumberFormat.simpleCurrency(
-                      locale: household.currency ?? household.language,
-                      decimalDigits: 0)
-                  .format(value)
+              ? LocalizedLanguage.currencyFormat(
+                  currency: household.currency,
+                  locale: household.language,
+                  decimalDigits: 0,
+                ).format(value)
               : "",
           style: const TextStyle(fontSize: 10),
           textAlign: TextAlign.center,

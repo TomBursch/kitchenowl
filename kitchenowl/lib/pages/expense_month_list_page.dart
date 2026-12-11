@@ -78,8 +78,8 @@ class _ExpenseMonthListPageState extends State<ExpenseMonthListPage> {
                         onUpdated: cubit.refresh,
                         displayPersonalAmount:
                             widget.sorting == ExpenselistSorting.personal,
-                        currency: state.household.currency ??
-                            state.household.language,
+                        currency: state.household.currency,
+                        locale: state.household.language,
                       ),
                     ),
                     removeItemBuilder: (context, expense, animation) =>
@@ -92,8 +92,8 @@ class _ExpenseMonthListPageState extends State<ExpenseMonthListPage> {
                         onUpdated: cubit.refresh,
                         displayPersonalAmount:
                             widget.sorting == ExpenselistSorting.personal,
-                        currency: state.household.currency ??
-                            state.household.language,
+                        currency: state.household.currency,
+                        locale: state.household.language,
                       ),
                     ),
                     items: state.expenses,

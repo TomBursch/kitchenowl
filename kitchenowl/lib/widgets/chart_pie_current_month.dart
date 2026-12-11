@@ -1,6 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
+import 'package:kitchenowl/helpers/localized_language.dart';
 import 'package:kitchenowl/kitchenowl.dart';
 import 'package:kitchenowl/models/expense_category.dart';
 import 'package:kitchenowl/models/expense_overview.dart';
@@ -9,6 +9,7 @@ class ChartPieCurrentMonth extends StatefulWidget {
   final ExpenseOverview data;
   final double availableHeight;
   final String? currency;
+  final String? locale;
   final Map<int, ExpenseCategory> categoriesById;
 
   ChartPieCurrentMonth({
@@ -16,6 +17,7 @@ class ChartPieCurrentMonth extends StatefulWidget {
     required this.data,
     required List<ExpenseCategory> categories,
     this.currency,
+    this.locale,
     this.availableHeight = 270,
   }) : categoriesById =
             Map.fromEntries(categories.map((e) => MapEntry(e.id!, e)));
@@ -103,8 +105,11 @@ class _ChartPieCurrentMonthState extends State<ChartPieCurrentMonth> {
                             '${widget.categoriesById[e.key]?.name.characters.first ?? '🪙'}: ',
                           ),
                         Text(
-                            NumberFormat.simpleCurrency(locale: widget.currency)
-                                .format(e.value)),
+                          LocalizedLanguage.currencyFormat(
+                            currency: widget.currency,
+                            locale: widget.locale,
+                          ).format(e.value),
+                        ),
                       ],
                     ),
                   ),

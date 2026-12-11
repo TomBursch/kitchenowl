@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 import 'package:kitchenowl/cubits/expense_add_update_cubit.dart';
+import 'package:kitchenowl/helpers/localized_language.dart';
 import 'package:kitchenowl/kitchenowl.dart';
 import 'package:kitchenowl/models/expense.dart';
 import 'package:kitchenowl/models/user.dart';
@@ -10,6 +10,7 @@ import 'package:collection/collection.dart';
 
 class PaidForWidget extends StatefulWidget {
   final User user;
+  final String? currency;
   final String? locale;
   final AddUpdateExpenseCubit cubit;
 
@@ -17,6 +18,7 @@ class PaidForWidget extends StatefulWidget {
     super.key,
     required this.user,
     required this.cubit,
+    this.currency,
     this.locale,
   });
 
@@ -70,8 +72,10 @@ class _PaidForWidgetState extends State<PaidForWidget> {
               }
             }
           },
-          subtitle:
-              Text(NumberFormat.simpleCurrency(locale: widget.locale).format(
+          subtitle: Text(LocalizedLanguage.currencyFormat(
+            currency: widget.currency,
+            locale: widget.locale,
+          ).format(
             (state.amount *
                 (paidForModel?.factor ?? 0) /
                 state.paidFor.fold(0, (p, v) => p + v.factor)),

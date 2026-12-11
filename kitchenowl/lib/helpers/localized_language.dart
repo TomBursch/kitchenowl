@@ -1,10 +1,15 @@
-import 'package:collection/collection.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
-import 'package:intl/number_symbols_data.dart';
 import 'package:world_countries/world_countries.dart';
 
 sealed class LocalizedLanguage {
+  static final _isoCurrencyCode = RegExp(r'^[A-Z]{3}$');
+
+  static FiatCurrency? _parseCurrencyCode(String? code) {
+    if (code == null || !_isoCurrencyCode.hasMatch(code)) return null;
+    return FiatCurrency.maybeFromAnyCode(code);
+  }
+
   static String? nameOf(
     BuildContext context,
     String? code, [
@@ -39,11 +44,12 @@ sealed class LocalizedLanguage {
     return langName;
   }
 
-  static FiatCurrency? currencyOf(String? locale) {
-    if (locale == null || locale.isEmpty) return null;
-    return FiatCurrency.maybeFromAnyCode(
-      NumberFormat.simpleCurrency(locale: locale).currencyName,
-    );
+  static FiatCurrency? currencyOf(String? currencyOrLocale) {
+    if (currencyOrLocale == null || currencyOrLocale.isEmpty) return null;
+    return _parseCurrencyCode(currencyOrLocale) ??
+        FiatCurrency.maybeFromAnyCode(
+          NumberFormat.simpleCurrency(locale: currencyOrLocale).currencyName,
+        );
   }
 
   static String? currencyNameOf(
@@ -55,26 +61,29 @@ sealed class LocalizedLanguage {
   }
 
   static Iterable<FiatCurrency> supportedCurrencies([BuildContext? context]) {
-    final supportedCodes =
-        numberFormatSymbols.values.map((s) => s.DEF_CURRENCY_CODE).toSet();
-    return (context?.maybeLocale?.currencyTranslations.keys ??
-            FiatCurrency.list)
-        .where((c) => supportedCodes.contains(c.code));
+    return context?.maybeLocale?.currencyTranslations.keys ?? FiatCurrency.list;
   }
 
-  static String? localeForCurrency(FiatCurrency currency) {
-    for (final country
-        in [currency].byCountryMap()[currency] ?? const <WorldCountry>[]) {
-      for (final lang in country.languages) {
-        final candidate = country.toLocale(language: lang).toString();
-        if (numberFormatSymbols[candidate]?.DEF_CURRENCY_CODE ==
-            currency.code) {
-          return candidate;
-        }
-      }
+  static NumberFormat currencyFormat({
+    String? currency,
+    String? locale,
+    int? decimalDigits,
+  }) {
+    final effectiveLocale =
+        (locale != null && locale.isNotEmpty) ? locale : null;
+    final fiat = _parseCurrencyCode(currency);
+    if (fiat != null) {
+      return NumberFormat.simpleCurrency(
+        locale: effectiveLocale,
+        name: fiat.code,
+        decimalDigits: decimalDigits,
+      );
     }
-    return numberFormatSymbols.entries
-        .firstWhereOrNull((e) => e.value.DEF_CURRENCY_CODE == currency.code)
-        ?.key;
+    final legacyLocale =
+        (currency != null && currency.isNotEmpty) ? currency : effectiveLocale;
+    return NumberFormat.simpleCurrency(
+      locale: legacyLocale,
+      decimalDigits: decimalDigits,
+    );
   }
 }

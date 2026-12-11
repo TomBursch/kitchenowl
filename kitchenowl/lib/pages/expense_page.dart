@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:kitchenowl/app.dart';
 import 'package:kitchenowl/cubits/expense_cubit.dart';
 import 'package:kitchenowl/enums/update_enum.dart';
+import 'package:kitchenowl/helpers/localized_language.dart';
 import 'package:kitchenowl/models/expense.dart';
 import 'package:kitchenowl/models/household.dart';
 import 'package:kitchenowl/pages/expense_add_update_page.dart';
@@ -102,10 +103,10 @@ class _ExpensePageState extends State<ExpensePage> {
                           textAlign: TextAlign.center,
                         ),
                         Text(
-                          NumberFormat.simpleCurrency(
-                                  locale: state.household.currency ??
-                                      state.household.language)
-                              .format(state.expense.amount.abs()),
+                          LocalizedLanguage.currencyFormat(
+                            currency: state.household.currency,
+                            locale: state.household.language,
+                          ).format(state.expense.amount.abs()),
                           style: Theme.of(context).textTheme.displayMedium,
                           textAlign: TextAlign.center,
                         ),
@@ -180,16 +181,18 @@ class _ExpensePageState extends State<ExpensePage> {
                           title: Text(
                             member?.name ?? AppLocalizations.of(context)!.other,
                           ),
-                          subtitle: Text(NumberFormat.simpleCurrency(
-                                  locale: state.household.currency ??
-                                      state.household.language)
-                              .format(
-                            (state.expense.amount *
-                                    state.expense.paidFor[i].factor /
-                                    state.expense.paidFor
-                                        .fold(0, (p, v) => p + v.factor))
-                                .abs(),
-                          )),
+                          subtitle: Text(
+                            LocalizedLanguage.currencyFormat(
+                              currency: state.household.currency,
+                              locale: state.household.language,
+                            ).format(
+                              (state.expense.amount *
+                                      state.expense.paidFor[i].factor /
+                                      state.expense.paidFor
+                                          .fold(0, (p, v) => p + v.factor))
+                                  .abs(),
+                            ),
+                          ),
                           trailing: Text(
                             state.expense.paidFor[i].factor.toString(),
                           ),

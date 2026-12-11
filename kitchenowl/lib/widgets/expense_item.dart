@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:kitchenowl/cubits/auth_cubit.dart';
 import 'package:kitchenowl/cubits/household_cubit.dart';
 import 'package:kitchenowl/enums/update_enum.dart';
+import 'package:kitchenowl/helpers/localized_language.dart';
 import 'package:kitchenowl/kitchenowl.dart';
 import 'package:kitchenowl/models/expense.dart';
 import 'package:kitchenowl/models/household.dart';
@@ -23,6 +24,7 @@ class ExpenseItemWidget extends StatelessWidget {
   final void Function()? onUpdated;
   final bool displayPersonalAmount;
   final String? currency;
+  final String? locale;
 
   const ExpenseItemWidget({
     super.key,
@@ -31,6 +33,7 @@ class ExpenseItemWidget extends StatelessWidget {
     this.onUpdated,
     this.displayPersonalAmount = false,
     this.currency,
+    this.locale,
   });
 
   @override
@@ -48,8 +51,10 @@ class ExpenseItemWidget extends StatelessWidget {
       }
     }
 
-    String formattedAmount =
-        NumberFormat.simpleCurrency(locale: currency).format(amount);
+    String formattedAmount = LocalizedLanguage.currencyFormat(
+      currency: currency ?? household?.currency,
+      locale: locale ?? household?.language,
+    ).format(amount);
 
     if (expense.excludeFromStatistics) {
       formattedAmount = "($formattedAmount)";

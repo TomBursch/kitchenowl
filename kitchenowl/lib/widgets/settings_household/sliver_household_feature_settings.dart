@@ -174,9 +174,8 @@ class SliverHouseholdFeatureSettings<
                     shape: null,
                   );
                   if (currency == null || !context.mounted) return;
-                  final locale = LocalizedLanguage.localeForCurrency(currency);
-                  if (locale == null) return;
-                  await BlocProvider.of<Cubit>(context).setCurrency(locale);
+                  await BlocProvider.of<Cubit>(context)
+                      .setCurrency(currency.code);
                 },
               ),
             );

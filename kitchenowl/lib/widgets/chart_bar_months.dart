@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
+import 'package:kitchenowl/helpers/localized_language.dart';
 import 'package:kitchenowl/kitchenowl.dart';
 import 'package:kitchenowl/models/expense_category.dart';
 import 'package:kitchenowl/models/expense_overview.dart';
@@ -14,6 +15,7 @@ class ChartBarMonths extends StatefulWidget {
   final int numberOfMonthsToShow;
   final int monthOffset;
   final String? currency;
+  final String? locale;
 
   ChartBarMonths({
     super.key,
@@ -24,6 +26,7 @@ class ChartBarMonths extends StatefulWidget {
     this.numberOfMonthsToShow = 5,
     this.monthOffset = 0,
     this.currency,
+    this.locale,
   }) : categoriesById =
             Map.fromEntries(categories.map((e) => MapEntry(e.id!, e)));
 
@@ -156,9 +159,11 @@ class _ChartBarMonthsState extends State<ChartBarMonths> {
       meta: meta,
       child: Text(
         showText
-            ? NumberFormat.simpleCurrency(
-                    locale: widget.currency, decimalDigits: 0)
-                .format(value)
+            ? LocalizedLanguage.currencyFormat(
+                currency: widget.currency,
+                locale: widget.locale,
+                decimalDigits: 0,
+              ).format(value)
             : "",
         style: const TextStyle(fontSize: 10),
         textAlign: TextAlign.center,

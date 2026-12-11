@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:kitchenowl/cubits/expense_overview_cubit.dart';
 import 'package:kitchenowl/enums/expenselist_sorting.dart';
 import 'package:kitchenowl/enums/update_enum.dart';
+import 'package:kitchenowl/helpers/localized_language.dart';
 import 'package:kitchenowl/kitchenowl.dart';
 import 'package:kitchenowl/models/expense.dart';
 import 'package:kitchenowl/models/household.dart';
@@ -144,8 +145,8 @@ class _ExpenseOverviewPageState extends State<ExpenseOverviewPage> {
                           onMonthSelect: cubit.setSelectedMonth,
                           selectedMonth: state.selectedMonthIndex,
                           monthOffset: state.currentMonthOffset,
-                          currency: state.household.currency ??
-                              state.household.language,
+                          currency: state.household.currency,
+                          locale: state.household.language,
                           numberOfMonthsToShow: getValueForScreenType<int>(
                             context: context,
                             mobile: 5,
@@ -180,10 +181,10 @@ class _ExpenseOverviewPageState extends State<ExpenseOverviewPage> {
                                 ),
                                 SizedBox(width: 8),
                                 Text(
-                                  NumberFormat.simpleCurrency(
-                                          locale: state.household.currency ??
-                                              state.household.language)
-                                      .format(totalForSelectedMonth.abs()),
+                                  LocalizedLanguage.currencyFormat(
+                                    currency: state.household.currency,
+                                    locale: state.household.language,
+                                  ).format(totalForSelectedMonth.abs()),
                                   style: Theme.of(context)
                                       .textTheme
                                       .titleLarge
@@ -200,7 +201,7 @@ class _ExpenseOverviewPageState extends State<ExpenseOverviewPage> {
                                     .isFinite) ...[
                                   SizedBox(width: 8),
                                   Text(
-                                    "⌀ ${NumberFormat.simpleCurrency(locale: state.household.currency ?? state.household.language).format(state.getAverageForLastMonths(6))}",
+                                    "⌀ ${LocalizedLanguage.currencyFormat(currency: state.household.currency, locale: state.household.language).format(state.getAverageForLastMonths(6))}",
                                     style: Theme.of(context)
                                         .textTheme
                                         .bodyMedium
@@ -229,11 +230,11 @@ class _ExpenseOverviewPageState extends State<ExpenseOverviewPage> {
                                         Theme.of(context).textTheme.bodyMedium,
                                   ),
                                   trailing: Text(
-                                    NumberFormat.simpleCurrency(
-                                            locale: state.household.currency ??
-                                                state.household.language)
-                                        .format(
-                                            totalIncomeForSelectedMonth.abs()),
+                                    LocalizedLanguage.currencyFormat(
+                                      currency: state.household.currency,
+                                      locale: state.household.language,
+                                    ).format(
+                                        totalIncomeForSelectedMonth.abs()),
                                     style: Theme.of(context)
                                         .textTheme
                                         .bodyMedium
@@ -255,10 +256,10 @@ class _ExpenseOverviewPageState extends State<ExpenseOverviewPage> {
                                         Theme.of(context).textTheme.bodyMedium,
                                   ),
                                   trailing: Text(
-                                    NumberFormat.simpleCurrency(
-                                            locale: state.household.currency ??
-                                                state.household.language)
-                                        .format(totalExpensesForSelectedMonth),
+                                    LocalizedLanguage.currencyFormat(
+                                      currency: state.household.currency,
+                                      locale: state.household.language,
+                                    ).format(totalExpensesForSelectedMonth),
                                     style: Theme.of(context)
                                         .textTheme
                                         .bodyMedium
@@ -285,8 +286,8 @@ class _ExpenseOverviewPageState extends State<ExpenseOverviewPage> {
                                   .monthOverview[state.selectedMonthIndex]!,
                               incomplete: state.selectedMonthIndex == 0,
                               average: state.getAverageForLastMonths(6),
-                              currency: state.household.currency ??
-                                  state.household.language,
+                              currency: state.household.currency,
+                              locale: state.household.language,
                             ),
                           ),
                         ),
@@ -330,10 +331,10 @@ class _ExpenseOverviewPageState extends State<ExpenseOverviewPage> {
                             title: Text(category?.name ??
                                 AppLocalizations.of(context)!.other),
                             trailing: Text(
-                              NumberFormat.simpleCurrency(
-                                      locale: state.household.currency ??
-                                          state.household.language)
-                                  .format(amount),
+                              LocalizedLanguage.currencyFormat(
+                                currency: state.household.currency,
+                                locale: state.household.language,
+                              ).format(amount),
                             ),
                             subtitle: (amountPercentage > 0)
                                 ? Text(NumberFormat.percentPattern()
@@ -416,10 +417,12 @@ class _ExpenseOverviewPageState extends State<ExpenseOverviewPage> {
                                     AppLocalizations.of(context)!.markAsPaid),
                               ),
                               const SizedBox(width: 4),
-                              Text(NumberFormat.simpleCurrency(
-                                      locale: state.household.currency ??
-                                          state.household.language)
-                                  .format(state.owes[i].$3)),
+                              Text(
+                                LocalizedLanguage.currencyFormat(
+                                  currency: state.household.currency,
+                                  locale: state.household.language,
+                                ).format(state.owes[i].$3),
+                              ),
                             ],
                           ),
                         ),

@@ -2,11 +2,11 @@ import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:kitchenowl/app.dart';
 import 'package:kitchenowl/cubits/expense_list_cubit.dart';
 import 'package:kitchenowl/cubits/household_cubit.dart';
 import 'package:kitchenowl/enums/expenselist_sorting.dart';
+import 'package:kitchenowl/helpers/localized_language.dart';
 import 'package:kitchenowl/kitchenowl.dart';
 import 'package:kitchenowl/widgets/chart_bar_member_distribution.dart';
 import 'package:kitchenowl/widgets/chart_pie_current_month.dart';
@@ -218,8 +218,8 @@ class _ExpensePageState extends State<ExpenseListPage> {
                               onUpdated: cubit.refresh,
                               displayPersonalAmount:
                                   state.sorting == ExpenselistSorting.personal,
-                              currency: householdState.household.currency ??
-                                  householdState.household.language,
+                              currency: householdState.household.currency,
+                              locale: householdState.household.language,
                             ),
                           ),
                           removeItemBuilder: (context, expense, animation) =>
@@ -231,8 +231,8 @@ class _ExpensePageState extends State<ExpenseListPage> {
                               onUpdated: cubit.refresh,
                               displayPersonalAmount:
                                   state.sorting == ExpenselistSorting.personal,
-                              currency: householdState.household.currency ??
-                                  householdState.household.language,
+                              currency: householdState.household.currency,
+                              locale: householdState.household.language,
                             ),
                           ),
                           items: state.expenses,
@@ -318,8 +318,9 @@ class _ExpensePageState extends State<ExpenseListPage> {
                                         data: state
                                             .expenseOverview[state.sorting]!,
                                         categories: state.categories,
-                                        currency: householdState
-                                                .household.currency ??
+                                        currency:
+                                            householdState.household.currency,
+                                        locale:
                                             householdState.household.language,
                                       ),
                                     ),
@@ -338,12 +339,12 @@ class _ExpensePageState extends State<ExpenseListPage> {
                                         ),
                                         const Divider(),
                                         Text(
-                                          NumberFormat.simpleCurrency(
-                                                  locale: householdState
-                                                          .household.currency ??
-                                                      householdState
-                                                          .household.language)
-                                              .format(
+                                          LocalizedLanguage.currencyFormat(
+                                            currency: householdState
+                                                .household.currency,
+                                            locale: householdState
+                                                .household.language,
+                                          ).format(
                                             state
                                                 .expenseOverview[state.sorting]!
                                                 .byCategory
@@ -408,8 +409,8 @@ class _ExpensePageState extends State<ExpenseListPage> {
                                           ExpenselistSorting.personal]!,
                                       categories: state.categories,
                                       currency:
-                                          householdState.household.currency ??
-                                              householdState.household.language,
+                                          householdState.household.currency,
+                                      locale: householdState.household.language,
                                     ),
                                   ),
                                 Expanded(
@@ -427,12 +428,12 @@ class _ExpensePageState extends State<ExpenseListPage> {
                                       ),
                                       const Divider(),
                                       Text(
-                                        NumberFormat.simpleCurrency(
-                                                locale: householdState
-                                                        .household.currency ??
-                                                    householdState
-                                                        .household.language)
-                                            .format(
+                                        LocalizedLanguage.currencyFormat(
+                                          currency:
+                                              householdState.household.currency,
+                                          locale:
+                                              householdState.household.language,
+                                        ).format(
                                           state
                                               .expenseOverview[
                                                   ExpenselistSorting.personal]!

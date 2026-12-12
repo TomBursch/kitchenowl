@@ -89,24 +89,27 @@ back:
 
 [Authelia](https://www.authelia.com/) is an open-source authentication and authorization server providing multi-factor authentication and single sign-on (SSO) for your applications via a web portal. It acts as a companion for common reverse proxies.
 
-Place this in your Authelia [configuration.yaml](https://www.authelia.com/configuration/prologue/introduction/) to allow KitchenOwl to use Authelia as an OIDC provider:
+Place this under `identity_providers.oidc.clients` in your Authelia [configuration.yaml](https://www.authelia.com/configuration/prologue/introduction/) to allow KitchenOwl to use Authelia as an OIDC provider:
 
 ```yml
-- id: kitchenowl
-  description: KitchenOwl
-  secret: # Same as OIDC_CLIENT_SECRET
-  public: false
-  authorization_policy: two_factor # Can also be one_factor if you need less security
-  pre_configured_consent_duration: 1M # One month - change this to something you desire
-  audience: []
-  scopes:
-    - openid
-    - email
-    - profile
-  redirect_uris:
-    - https://your.domain.here/signin/redirect # Should match ${FRONT_URL}/signin/redirect
-    - kitchenowl:/signin/redirect
-  response_modes:
-  userinfo_signing_algorithm: none
-  token_endpoint_auth_method: client_secret_post
+identity_providers:
+  oidc:
+    clients:
+      - client_id: kitchenowl
+        client_name: KitchenOwl
+        # Authelia stores a digest of the client secret, not the secret itself.
+        # Generate one with `authelia crypto hash generate pbkdf2 --password '<secret>'`
+        # and set the corresponding plaintext secret as OIDC_CLIENT_SECRET in KitchenOwl.
+        client_secret: <digest>
+        public: false
+        authorization_policy: two_factor # Can also be one_factor if you need less security
+        pre_configured_consent_duration: 1M # One month - change this to something you desire
+        scopes:
+          - openid
+          - email
+          - profile
+        redirect_uris:
+          - https://your.domain.here/signin/redirect # Should match ${FRONT_URL}/signin/redirect
+          - kitchenowl:/signin/redirect
+        token_endpoint_auth_method: client_secret_post
 ```

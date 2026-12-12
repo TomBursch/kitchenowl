@@ -11,6 +11,7 @@ import 'package:kitchenowl/cubits/auth_cubit.dart';
 import 'package:kitchenowl/cubits/server_info_cubit.dart';
 import 'package:kitchenowl/cubits/settings_cubit.dart';
 import 'package:kitchenowl/enums/update_enum.dart';
+import 'package:kitchenowl/enums/vibration_intensity.dart';
 import 'package:kitchenowl/helpers/url_launcher.dart';
 import 'package:kitchenowl/kitchenowl.dart';
 import 'package:kitchenowl/models/household.dart';
@@ -314,6 +315,66 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                   ),
                 ),
+                if (!kIsWeb)
+                  ListTile(
+                    title: Text(
+                      AppLocalizations.of(context)!.shoppingListVibration,
+                    ),
+                    leading: const Icon(Icons.vibration_rounded),
+                    onTap: () => BlocProvider.of<SettingsCubit>(context)
+                        .setShoppingListVibration(
+                      !BlocProvider.of<SettingsCubit>(context)
+                          .state
+                          .shoppingListVibration,
+                    ),
+                    trailing: KitchenOwlSwitch(
+                      value: state.shoppingListVibration,
+                      onChanged: (value) =>
+                          BlocProvider.of<SettingsCubit>(context)
+                              .setShoppingListVibration(value),
+                    ),
+                  ),
+                // The strength control gets its own row rather than sitting in
+                // the toggle's subtitle: the trailing switch squeezes that
+                // subtitle so the segments wrap. It only appears while the tick
+                // is on, since a strength means nothing without one.
+                if (!kIsWeb && state.shoppingListVibration)
+                  ListTile(
+                    title: Text(
+                      AppLocalizations.of(context)!.vibrationStrength,
+                    ),
+                    leading: const Icon(Icons.tune_rounded),
+                    titleAlignment: ListTileTitleAlignment.top,
+                    subtitle: Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: SegmentedButton<VibrationIntensity>(
+                        selected: {state.shoppingListVibrationIntensity},
+                        showSelectedIcon: false,
+                        segments: [
+                          ButtonSegment(
+                            value: VibrationIntensity.subtle,
+                            label: Text(
+                              AppLocalizations.of(
+                                context
+                              )!.vibrationStrengthSubtle,
+                            ),
+                          ),
+                          ButtonSegment(
+                            value: VibrationIntensity.standard,
+                            label: Text(
+                              AppLocalizations.of(
+                                context
+                              )!.vibrationStrengthStandard,
+                            ),
+                          ),
+                        ],
+                        onSelectionChanged: (Set<VibrationIntensity> value) {
+                          BlocProvider.of<SettingsCubit>(context)
+                              .setShoppingListVibrationIntensity(value.first);
+                        },
+                      ),
+                    ),
+                  ),
                 if (LocationService.isLocationSupported)
                   ListTile(
                     title: Text(

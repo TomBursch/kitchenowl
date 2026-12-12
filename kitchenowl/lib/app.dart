@@ -12,6 +12,7 @@ import 'package:kitchenowl/config.dart';
 import 'package:kitchenowl/cubits/auth_cubit.dart';
 import 'package:kitchenowl/cubits/server_info_cubit.dart';
 import 'package:kitchenowl/cubits/settings_cubit.dart';
+import 'package:kitchenowl/enums/vibration_intensity.dart';
 import 'package:kitchenowl/kitchenowl.dart';
 import 'package:kitchenowl/router.dart';
 import 'package:kitchenowl/services/api/api_service.dart';
@@ -46,6 +47,26 @@ class App extends StatefulWidget {
           .substring(0, ApiService.getInstance().baseUrl.length - 4);
 
   static SettingsState get settings => _instance!._settingsCubit.state;
+
+  /// Short confirmation haptic for taps in the shopping list.
+  ///
+  /// Both levels are the platform's own touch feedback effects, so the pulse is
+  /// shaped by the device's vibrator hardware and scaled by the system haptics
+  /// setting. Flutter's impact levels are not usable here: on Android
+  /// `mediumImpact()` plays the same effect as `lightImpact()` and
+  /// `heavyImpact()` plays a lighter one, so they cannot express a strength.
+  /// See [VibrationIntensity] for the mapping.
+  static void vibrateShoppingListTap() {
+    if (!settings.shoppingListVibration) {
+      return;
+    }
+    switch (settings.shoppingListVibrationIntensity) {
+      case VibrationIntensity.subtle:
+        HapticFeedback.selectionClick();
+      case VibrationIntensity.standard:
+        HapticFeedback.lightImpact();
+    }
+  }
 
   static ServerInfoState get serverInfo => _instance!._serverInfoCubit.state;
 

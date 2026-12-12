@@ -267,6 +267,7 @@ class _ShoppinglistPageState extends State<ShoppinglistPage>
                                   isLoading:
                                       state is LoadingShoppinglistCubitState,
                                   onPressed: Nullable((Item item) {
+                                    App.vibrateShoppingListTap();
                                     if (item is ShoppinglistItem) {
                                       if (App
                                           .settings.shoppingListTapToRemove) {
@@ -330,6 +331,7 @@ class _ShoppinglistPageState extends State<ShoppinglistPage>
                                       sorting: state.sorting,
                                       shoppingList: state.selectedShoppinglist,
                                       onPressed: Nullable((Item item) {
+                                        App.vibrateShoppingListTap();
                                         if (item is ShoppinglistItem) {
                                           if (App.settings
                                               .shoppingListTapToRemove) {
@@ -341,7 +343,12 @@ class _ShoppinglistPageState extends State<ShoppinglistPage>
                                           cubit.add(item);
                                         }
                                       }),
-                                      onRecentPressed: Nullable(cubit.add),
+                                      onRecentPressed: Nullable(
+                                        (ItemWithDescription item) {
+                                          App.vibrateShoppingListTap();
+                                          cubit.add(item);
+                                        },
+                                      ),
                                       onRefresh: cubit.refresh,
                                     ),
                                     const SliverSafeArea(

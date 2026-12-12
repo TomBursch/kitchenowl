@@ -121,6 +121,7 @@ KitchenOwl is moving fast, to stay updated consider starring and watching the re
 - [KitchenOwl Website](https://github.com/TomBursch/kitchenowl-website) Repository
 - [KitchenOwl Python Client](https://github.com/TomBursch/kitchenowl-python) Repository
 - [KitchenOwl Home Assistant Integration](https://github.com/TomBursch/kitchenowl-ha) Repository
+- [KitchenOwl ioBroker Integration](https://github.com/n1tr0-5urf3r/ioBroker.kitchenowl) Repository
 - [DockerHub](https://hub.docker.com/r/tombursch/kitchenowl)
 - [Recipe scrapers](https://github.com/hhursev/recipe-scrapers) used for scraping recipes from the web
 - [Weblate](https://weblate.org/) is helping with continuous localization as part of their ongoing support for open-source software projects.

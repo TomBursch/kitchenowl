@@ -32,10 +32,10 @@ class App extends StatefulWidget {
   final AuthCubit _authCubit = AuthCubit();
   final ServerInfoCubit _serverInfoCubit = ServerInfoCubit();
 
-  static bool get isOffline => _instance!._authCubit.state.isOffline;
+  static bool get isOffline => _instance?._authCubit.state.isOffline ?? false;
 
   static bool get isForcedOffline =>
-      _instance!._authCubit.state.forcedOfflineMode;
+      _instance?._authCubit.state.forcedOfflineMode ?? false;
 
   static bool get isDefaultServer => currentServer == Config.defaultServer;
 

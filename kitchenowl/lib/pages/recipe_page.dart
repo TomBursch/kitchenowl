@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:kitchenowl/app.dart';
 import 'package:kitchenowl/cubits/auth_cubit.dart';
 import 'package:kitchenowl/cubits/recipe_cubit.dart';
+import 'package:kitchenowl/cubits/settings_cubit.dart';
 import 'package:kitchenowl/enums/update_enum.dart';
 import 'package:kitchenowl/helpers/share.dart';
 import 'package:kitchenowl/models/household.dart';
@@ -23,6 +24,15 @@ import 'package:kitchenowl/widgets/sliver_with_pinned_footer.dart';
 import 'package:kitchenowl/helpers/responsive.dart';
 import 'package:sliver_tools/sliver_tools.dart';
 import 'package:tuple/tuple.dart';
+
+/// Recipe ingredients are laid out like the shopping list: the list/grid style
+/// and its settings apply to both.
+ShoppingListStyle recipeIngredientsStyle(SettingsState settings) =>
+    ShoppingListStyle(
+      listStyle: settings.listStyle,
+      isList: settings.shoppingListListView,
+      gridSize: settings.gridSize,
+    );
 
 class RecipePage extends StatefulWidget {
   final Household? household;
@@ -85,6 +95,9 @@ class _RecipePageState extends State<RecipePage> {
             }
           },
           builder: (context, state) {
+            final itemStyle = recipeIngredientsStyle(
+              context.watch<SettingsCubit>().state,
+            );
             final left = <Widget>[
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
@@ -230,6 +243,7 @@ class _RecipePageState extends State<RecipePage> {
                   ),
                 if (state.recipe.items.where((e) => !e.optional).isNotEmpty)
                   SliverItemGridList(
+                    shoppingListStyle: itemStyle,
                     items: state.dynamicRecipe.items
                         .where((e) => !e.optional)
                         .toList(),
@@ -250,6 +264,7 @@ class _RecipePageState extends State<RecipePage> {
                   ),
                 if (state.recipe.items.where((e) => e.optional).isNotEmpty)
                   SliverItemGridList(
+                    shoppingListStyle: itemStyle,
                     items: state.dynamicRecipe.items
                         .where((e) => e.optional)
                         .toList(),

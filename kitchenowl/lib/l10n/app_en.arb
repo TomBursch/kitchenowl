@@ -205,6 +205,18 @@
   "@itemSize": {},
   "@items": {},
   "@itemsAdd": {},
+  "@itemsAddFromText": {},
+  "@itemsAddFromTextFind": {},
+  "@itemsAddFromTextHint": {},
+  "@itemsAddFromTextNone": {},
+  "@itemsAddNumber": {
+    "placeholders": {
+      "number": {
+        "example": "2",
+        "type": "int"
+      }
+    }
+  },
   "@itemsMerge": {},
   "@itemsMergeConfirmation": {
     "placeholders": {
@@ -738,6 +750,11 @@
   "itemSize": "Item size",
   "items": "Items",
   "itemsAdd": "Add items",
+  "itemsAddFromText": "Add items from text",
+  "itemsAddFromTextFind": "Find items",
+  "itemsAddFromTextHint": "Type or dictate what you need, e.g. milk, two packs of eggs and everything for lasagna",
+  "itemsAddFromTextNone": "No items found",
+  "itemsAddNumber": "{number, plural, =1{Add 1 item} other{Add {number} items}}",
   "itemsMerge": "Merge items",
   "itemsMergeConfirmation": "Are you sure you want to merge {item} and {other}? This cannot be undone.",
   "itemsOptional": "Optional items",

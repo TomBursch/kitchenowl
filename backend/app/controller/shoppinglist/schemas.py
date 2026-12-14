@@ -1,4 +1,4 @@
-from marshmallow import fields, Schema, EXCLUDE, validate
+from marshmallow import fields, Schema, EXCLUDE, validate, ValidationError
 
 
 class GetShoppingLists(Schema):
@@ -11,13 +11,16 @@ class AddItemByName(Schema):
     description = fields.String()
 
 
+def _not_blank(value: str) -> None:
+    # marshmallow 4 ignores a validator's return value, so raise instead
+    if not value.strip():
+        raise ValidationError("Must not be blank.")
+
+
 class ParseItems(Schema):
     text = fields.String(
         required=True,
-        validate=[
-            validate.Length(min=1, max=2000),
-            lambda a: not a.isspace(),
-        ],
+        validate=[validate.Length(min=1, max=2000), _not_blank],
     )
 
 

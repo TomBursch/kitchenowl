@@ -183,7 +183,13 @@ def test_parse_items_invalid_text(
 ):
     from app.controller.shoppinglist import shoppinglist_controller
 
+    calls = []
     monkeypatch.setattr(shoppinglist_controller, "LLM_ITEM_PARSING", True)
+    monkeypatch.setattr(
+        shoppinglist_controller,
+        "parseItemsFromText",
+        lambda *args: calls.append(args) or [],
+    )
     url = f"/api/shoppinglist/{shoppinglist_id}/parse-items"
     assert user_client_with_household.post(url, json={"text": "   "}).status_code == 400
     assert user_client_with_household.post(url, json={}).status_code == 400
@@ -191,6 +197,8 @@ def test_parse_items_invalid_text(
         user_client_with_household.post(url, json={"text": "a" * 2001}).status_code
         == 400
     )
+    # rejected by validation, never sent to the LLM
+    assert calls == []
 
 
 def test_parse_items_llm_error(

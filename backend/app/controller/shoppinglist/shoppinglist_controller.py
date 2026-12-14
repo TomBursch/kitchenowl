@@ -1,4 +1,4 @@
-from flask import jsonify, Blueprint
+from flask import current_app, jsonify, Blueprint
 from flask_jwt_extended import current_user, jwt_required
 from app import db
 from app.models import (
@@ -22,8 +22,10 @@ from .schemas import (
     UpdateList,
     GetRecentItems,
     RemoveItems,
+    ParseItems,
 )
 from app.errors import NotFoundRequest, InvalidUsage
+from app.service.item_parsing import LLM_ITEM_PARSING, parseItemsFromText
 from datetime import datetime, timedelta, timezone
 import app.util.description_merger as description_merger
 from app import socketio
@@ -337,6 +339,25 @@ def addShoppinglistItemByName(args, id):
         )
 
     return jsonify(item.obj_to_dict())
+
+
+@shoppinglist.route("/<int:id>/parse-items", methods=["POST"])
+@jwt_required()
+@validate_args(ParseItems)
+def parseShoppinglistItems(args, id):
+    """Suggest items from free text with the configured LLM, without adding them."""
+    if not LLM_ITEM_PARSING:
+        raise NotFoundRequest()
+    shoppinglist = Shoppinglist.find_by_id(id)
+    if not shoppinglist:
+        raise NotFoundRequest()
+    shoppinglist.checkAuthorized()
+
+    try:
+        return jsonify(parseItemsFromText(args["text"], shoppinglist.household))
+    except Exception:
+        current_app.logger.exception("Item parsing failed")
+        return "Item parsing failed", 400
 
 
 @shoppinglist.route("/<int:id>/item", methods=["DELETE"])

@@ -11,6 +11,16 @@ class AddItemByName(Schema):
     description = fields.String()
 
 
+class ParseItems(Schema):
+    text = fields.String(
+        required=True,
+        validate=[
+            validate.Length(min=1, max=2000),
+            lambda a: not a.isspace(),
+        ],
+    )
+
+
 class AddRecipeItems(Schema):
     class RecipeItem(Schema):
         class Meta:

@@ -30,9 +30,15 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
+    final state = context.read<ServerInfoCubit>().state;
+    final server = state is ConnectedServerInfoState ? state : null;
+    final providers = server?.oidcProvider ?? const <OIDCProivder>[];
+    final showCredentials =
+        server != null && !server.disableUsernamePasswordLogin;
+
     if (widget.launch != null) {
       var provider = OIDCProivder.parse(widget.launch as String);
-      if (provider != null && _providerEnabled(provider)) {
+      if (provider != null && providers.contains(provider)) {
         provider.login(context);
         return const SplashPage();
       }
@@ -116,7 +122,7 @@ class _LoginPageState extends State<LoginPage> {
                               Text(
                                 '${AppLocalizations.of(context)!.loginTo} ${Uri.parse(ApiService.getInstance().baseUrl).authority}',
                               ),
-                            if (_displayUsernamePassword()) ...[
+                            if (showCredentials) ...[
                               const SizedBox(height: 10),
                               TextField(
                                 controller: usernameController,
@@ -175,7 +181,7 @@ class _LoginPageState extends State<LoginPage> {
                                 ),
                               ),
                             ],
-                            if (_displayRegister())
+                            if (server?.openRegistration ?? false)
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
@@ -195,7 +201,7 @@ class _LoginPageState extends State<LoginPage> {
                                   ),
                                 ],
                               ),
-                            if (_displayRegister())
+                            if (server?.openRegistration ?? false)
                               Padding(
                                 padding:
                                     const EdgeInsets.only(top: 10, bottom: 8),
@@ -205,10 +211,8 @@ class _LoginPageState extends State<LoginPage> {
                                       AppLocalizations.of(context)!.signup),
                                 ),
                               ),
-                            if (_displayUsernamePassword()) const Spacer(),
-                            if (App.serverInfo is ConnectedServerInfoState &&
-                                (App.serverInfo as ConnectedServerInfoState)
-                                    .emailMandatory)
+                            if (showCredentials) const Spacer(),
+                            if (server?.emailMandatory ?? false)
                               TextButton.icon(
                                 icon: const Icon(Icons.lock_reset_rounded),
                                 label: Text(AppLocalizations.of(context)!
@@ -216,15 +220,15 @@ class _LoginPageState extends State<LoginPage> {
                                 onPressed: () =>
                                     context.push("/forgot-password"),
                               ),
-                            if (_displayOIDC()) ...[
-                              if (_displayUsernamePassword())
+                            if (providers.isNotEmpty) ...[
+                              if (showCredentials)
                                 const Padding(
                                   padding: EdgeInsets.only(top: 4),
                                   child: Divider(),
                                 )
                               else
                                 SizedBox(height: 10),
-                              if (_providerEnabled(OIDCProivder.custom))
+                              if (providers.contains(OIDCProivder.custom))
                                 Padding(
                                   padding:
                                       const EdgeInsets.only(top: 10, bottom: 2),
@@ -237,7 +241,7 @@ class _LoginPageState extends State<LoginPage> {
                                             .toLocalizedString())),
                                   ),
                                 ),
-                              if (_providerEnabled(OIDCProivder.google))
+                              if (providers.contains(OIDCProivder.google))
                                 Padding(
                                   padding:
                                       const EdgeInsets.only(top: 10, bottom: 2),
@@ -252,7 +256,7 @@ class _LoginPageState extends State<LoginPage> {
                                 ),
                               if (!kIsWeb &&
                                   (Platform.isIOS || Platform.isMacOS) &&
-                                  _providerEnabled(OIDCProivder.apple))
+                                  providers.contains(OIDCProivder.apple))
                                 Padding(
                                   padding:
                                       const EdgeInsets.only(top: 10, bottom: 2),
@@ -269,7 +273,7 @@ class _LoginPageState extends State<LoginPage> {
                             SizedBox(
                                 height:
                                     MediaQuery.paddingOf(context).bottom + 16),
-                            if (!_displayUsernamePassword()) const Spacer(),
+                            if (!showCredentials) const Spacer(),
                           ],
                         ),
                       ),
@@ -283,22 +287,4 @@ class _LoginPageState extends State<LoginPage> {
       ),
     );
   }
-
-  bool _displayRegister() =>
-      App.serverInfo is ConnectedServerInfoState &&
-      (App.serverInfo as ConnectedServerInfoState).openRegistration;
-
-  bool _displayOIDC() =>
-      App.serverInfo is ConnectedServerInfoState &&
-      (App.serverInfo as ConnectedServerInfoState).oidcProvider.isNotEmpty;
-
-  bool _providerEnabled(OIDCProivder provider) =>
-      (App.serverInfo as ConnectedServerInfoState)
-          .oidcProvider
-          .contains(provider);
-
-  bool _displayUsernamePassword() =>
-      App.serverInfo is ConnectedServerInfoState &&
-      !(App.serverInfo as ConnectedServerInfoState)
-          .disableUsernamePasswordLogin;
 }

@@ -1,0 +1,64 @@
+name: Build test APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, tag or SHA of this fork to build
+        default: main
+        required: true
+        type: string
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: '21'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter packages get
+        working-directory: kitchenowl
+
+      # Install next to the official app: new application id and label (namespace stays, the sources use it)
+      - name: Patch application id and label
+        working-directory: kitchenowl/android/app
+        run: |
+          set -e
+          sed -i 's/applicationId = "com\.tombursch\.kitchenowl"/applicationId = "com.tombursch.kitchenowl.dev"/' build.gradle.kts
+          grep -q 'applicationId = "com.tombursch.kitchenowl.dev"' build.gradle.kts
+          grep -q 'namespace = "com.tombursch.kitchenowl"' build.gradle.kts
+          sed -i 's/android:label="KitchenOwl"/android:label="KitchenOwl Dev"/' src/main/AndroidManifest.xml
+          grep -q 'android:label="KitchenOwl Dev"' src/main/AndroidManifest.xml
+          echo "other places that mention the id (informational):"
+          grep -rn "com.tombursch.kitchenowl" .. --include=*.json --include=*.xml --include=*.kts || true
+
+      - name: Create throwaway keystore
+        working-directory: kitchenowl/android
+        run: |
+          keytool -genkeypair -v -keystore app/throwaway.jks -storetype JKS \
+            -keyalg RSA -keysize 2048 -validity 10000 -alias throwaway \
+            -storepass throwaway -keypass throwaway -dname "CN=throwaway"
+          printf '%s\n' storeFile=throwaway.jks keyAlias=throwaway \
+            storePassword=throwaway keyPassword=throwaway > key.properties
+
+      - run: flutter build apk --release --split-per-abi
+        working-directory: kitchenowl
+
+      - name: Summary
+        run: |
+          echo "built $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          ls kitchenowl/build/app/outputs/flutter-apk/*.apk >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: kitchenowl-dev-apk
+          path: kitchenowl/build/app/outputs/flutter-apk/*.apk
+          retention-days: 14

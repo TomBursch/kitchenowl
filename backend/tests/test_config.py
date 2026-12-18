@@ -113,3 +113,42 @@ def testSocketioPollingWithoutOrigin(client, monkeypatch):
         base_url=LAN_ORIGIN,
     )
     assert response.status_code == 200
+
+
+def test_oidc_client_registration_survives_failed_discovery(monkeypatch):
+    monkeypatch.setattr(config, "oidc_clients", {})
+    monkeypatch.setattr(config, "oidc_issuers", {})
+    calls = []
+
+    def failingProviderConfig(self, issuer):
+        calls.append(issuer)
+        raise OSError("Could not find a suitable TLS CA certificate bundle")
+
+    monkeypatch.setattr(config.Client, "provider_config", failingProviderConfig)
+
+    config.register_oidc_client(
+        "custom", "https://idp.example.com", "client-id", "client-secret"
+    )
+
+    assert "custom" in config.oidc_clients
+    assert calls == ["https://idp.example.com"]
+    # Discovery is retried on use and the provider stays unusable while it fails
+    assert config.get_oidc_client("custom") is None
+    assert calls == ["https://idp.example.com", "https://idp.example.com"]
+
+    def workingProviderConfig(self, issuer):
+        calls.append(issuer)
+        self.provider_info = {"issuer": issuer}
+
+    monkeypatch.setattr(config.Client, "provider_config", workingProviderConfig)
+
+    client = config.get_oidc_client("custom")
+    assert client is config.oidc_clients["custom"]
+    assert client.client_id == "client-id"
+    # Once loaded, the configuration is not fetched again
+    assert config.get_oidc_client("custom") is client
+    assert len(calls) == 3
+
+
+def test_get_oidc_client_unknown_provider():
+    assert config.get_oidc_client("does-not-exist") is None

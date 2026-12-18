@@ -22,6 +22,7 @@ from app.config import (
     DISABLE_USERNAME_PASSWORD_LOGIN,
     OIDC_RFC_COMPLIANT_REDIRECT,
     oidc_clients,
+    get_oidc_client,
 )
 
 auth = Blueprint("auth", __name__)
@@ -476,7 +477,7 @@ if FRONT_URL and len(oidc_clients) > 0:
         provider = args["provider"] if "provider" in args else "custom"
         if provider not in oidc_clients:
             raise NotFoundRequest()
-        client = oidc_clients[provider]
+        client = get_oidc_client(provider)
         if not client:
             raise UnauthorizedRequest(
                 message="Unauthorized: IP {} get login url for unknown OIDC provider".format(
@@ -563,7 +564,7 @@ if FRONT_URL and len(oidc_clients) > 0:
                 )
             )
         provider = oidc_request.provider
-        client = oidc_clients[provider]
+        client = get_oidc_client(provider)
         if not client:
             oidc_request.delete()
             raise UnauthorizedRequest(

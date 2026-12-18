@@ -9,6 +9,7 @@ from app.config import (
     DISABLE_USERNAME_PASSWORD_LOGIN,
 )
 from app.config import SUPPORTED_LANGUAGES, oidc_clients
+from app.service.item_parsing import LLM_ITEM_PARSING
 from app.service.recipe_generation import LLM_RECIPE_GENERATION
 
 health = Blueprint("health", __name__)
@@ -34,6 +35,8 @@ def get_health():
         info["disable_username_password_login"] = True
     if LLM_RECIPE_GENERATION:
         info["llm_recipe_generation"] = True
+    if LLM_ITEM_PARSING:
+        info["llm_item_parsing"] = True
     return jsonify(info)
 
 

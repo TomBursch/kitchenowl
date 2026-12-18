@@ -149,6 +149,9 @@ See [AI & Ingredient Parsing](./ingredient_parsing.md) for OpenAI, Ollama, and O
 `LLM_RECIPE_GENERATION` — default: `true` *(when `LLM_MODEL` is set)*
 :   Enable the AI recipe generator ("AI" button when adding recipes). Requires `LLM_MODEL`.
 
+`LLM_ITEM_PARSING` — default: `true` *(when `LLM_MODEL` is set)*
+:   Enable adding several shopping list items at once from free text, typed or dictated. Requires `LLM_MODEL`.
+
 `NLP_IF_EN`
 :   When set to any non-empty value, use the fast local NLP parser instead of the LLM for English recipes.
 

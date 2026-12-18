@@ -4,10 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kitchenowl/app.dart';
 import 'package:kitchenowl/cubits/settings_cubit.dart';
+import 'package:kitchenowl/cubits/server_info_cubit.dart';
 import 'package:kitchenowl/cubits/shoppinglist_cubit.dart';
 import 'package:kitchenowl/enums/shoppinglist_sorting.dart';
 import 'package:kitchenowl/models/item.dart';
 import 'package:kitchenowl/kitchenowl.dart';
+import 'package:kitchenowl/pages/shoppinglist_parse_page.dart';
 import 'package:kitchenowl/services/location_service.dart';
 import 'package:kitchenowl/widgets/choice_scroll.dart';
 import 'package:kitchenowl/widgets/shopping_list/shopping_list_choice_chip.dart';
@@ -123,6 +125,22 @@ class _ShoppinglistPageState extends State<ShoppinglistPage>
     }
   }
 
+  bool get _llmItemParsing {
+    final serverInfo = App.serverInfo;
+    return serverInfo is ConnectedServerInfoState && serverInfo.llmItemParsing;
+  }
+
+  Future<void> _openParsePage(ShoppinglistCubit cubit) async {
+    final shoppinglist = cubit.state.selectedShoppinglist;
+    if (shoppinglist == null) return;
+    final items = await Navigator.of(context).push<List<ItemWithDescription>>(
+      MaterialPageRoute(
+        builder: (context) => ShoppinglistParsePage(shoppinglist: shoppinglist),
+      ),
+    );
+    if (items != null && items.isNotEmpty) await cubit.addAll(items);
+  }
+
   @override
   Widget build(BuildContext context) {
     final cubit = BlocProvider.of<ShoppinglistCubit>(context);
@@ -148,6 +166,17 @@ class _ShoppinglistPageState extends State<ShoppinglistPage>
                 child: SearchTextField(
                   controller: searchController,
                   onSearch: (s) => cubit.search(s),
+                  suffix: _llmItemParsing && !App.isOffline
+                      ? IconButton(
+                          onPressed: () => _openParsePage(cubit),
+                          tooltip:
+                              AppLocalizations.of(context)!.itemsAddFromText,
+                          icon: const Icon(
+                            Icons.auto_awesome_rounded,
+                            color: Colors.grey,
+                          ),
+                        )
+                      : null,
                   onSubmitted: () {
                     final state = cubit.state;
                     if (state is SearchShoppinglistCubitState) {

@@ -98,6 +98,23 @@ extension ShoppinglistApi on ApiService {
     return res.statusCode == 200;
   }
 
+  /// Suggests items from free text with the server's LLM, without adding them
+  Future<List<ItemWithDescription>?> parseItems(
+    ShoppingList shoppinglist,
+    String text,
+  ) async {
+    final res = await post(
+      '${route(shoppinglist: shoppinglist)}/parse-items',
+      jsonEncode({'text': text}),
+      timeout: const Duration(minutes: 2),
+    );
+    if (res.statusCode != 200) return null;
+
+    final body = List.from(jsonDecode(res.body));
+
+    return body.map((e) => ItemWithDescription.fromJson(e)).toList();
+  }
+
   Future<bool> addRecipeItems(
     ShoppingList shoppinglist,
     List<RecipeItem> items,

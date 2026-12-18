@@ -157,6 +157,29 @@ class ShoppinglistCubit extends Cubit<ShoppinglistCubitState> {
     await refresh();
   }
 
+  /// Adds several items to the selected list and refreshes once
+  Future<void> addAll(List<Item> items) async {
+    final _state = state;
+    final shoppinglist = _state.selectedShoppinglist;
+    if (shoppinglist == null || items.isEmpty) return;
+    for (final item in items) {
+      addLocally(ShoppinglistItem.fromItem(item: item));
+    }
+    final current = state;
+    if (current is SearchShoppinglistCubitState) {
+      emit(current.toStateWithoutSearch());
+    }
+    for (final item in items) {
+      await TransactionHandler.getInstance()
+          .runTransaction(TransactionShoppingListAddItem(
+        household: household,
+        shoppinglist: shoppinglist,
+        item: item,
+      ));
+    }
+    await refresh();
+  }
+
   void addLocally(ShoppinglistItem item, [int? shoppinglistId]) {
     final _state = state;
     shoppinglistId ??= _state.selectedShoppinglist?.id;

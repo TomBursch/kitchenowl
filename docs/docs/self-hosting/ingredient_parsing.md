@@ -7,7 +7,7 @@ The default method uses a local [natural language processing (NLP) model](https:
 
 Alternatively, you can configure a Large Language Model (LLM) via [LiteLLM](https://docs.litellm.ai/docs/providers). Using an LLM requires more resources or an API key, but provides better results—especially for languages other than English—and can automatically translate ingredient names into your household language.
 
-The same LLM configuration also enables the **AI recipe generator** ("AI" button when adding recipes), which can be turned off with `LLM_RECIPE_GENERATION: "false"`. If you want to keep using the fast local NLP parser for English recipes while using the LLM for other languages, set `NLP_IF_EN: "true"`.
+The same LLM configuration also enables the **AI recipe generator** ("AI" button when adding recipes), which can be turned off with `LLM_RECIPE_GENERATION: "false"`, and **adding items from free text** on the shopping list (e.g. "milk, two packs of eggs and everything for lasagna"), which can be turned off with `LLM_ITEM_PARSING: "false"`. If you want to keep using the fast local NLP parser for English recipes while using the LLM for other languages, set `NLP_IF_EN: "true"`.
 
 ## OpenAI
 

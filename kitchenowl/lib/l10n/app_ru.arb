@@ -124,6 +124,47 @@
       }
     }
   },
+  "@locationNotificationBody": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@locationNotificationBodyEmpty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@locationNotificationTitle": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "@locationSwitchConfirmContent": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@locationSwitched": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "@logoutName": {
     "placeholders": {
       "name": {
@@ -176,6 +217,14 @@
       }
     }
   },
+  "@recipeGenerateTokens": {
+    "placeholders": {
+      "count": {
+        "example": "1250",
+        "type": "int"
+      }
+    }
+  },
   "@recipeGoToInHousehold": {
     "placeholders": {
       "householdName": {
@@ -196,6 +245,13 @@
       "shoppingList": {
         "example": "Supermarket",
         "type": "String"
+      }
+    }
+  },
+  "@shoppingListLocationsCount": {
+    "placeholders": {
+      "count": {
+        "type": "num"
       }
     }
   },
@@ -225,6 +281,14 @@
   },
   "@unlink": {
     "description": "As in remove link to social account (e.g. Google)"
+  },
+  "@unlinkConfirm": {
+    "placeholders": {
+      "provider": {
+        "example": "OIDC",
+        "type": "String"
+      }
+    }
   },
   "@userDeleteConfirmation": {
     "placeholders": {
@@ -281,6 +345,7 @@
   "confirm": "Подтвердить",
   "cookingTime": "Время приготовления",
   "copied": "Скопировано",
+  "currency": "Валюта",
   "daily": "Ежедневно",
   "dangerZone": "Опасная зона",
   "darkmode": "Тёмный режим",
@@ -289,9 +354,12 @@
   "defaultWord": "По умолчанию",
   "delete": "Удалить",
   "description": "Описание",
+  "detectingIngredients": "Определение ингредиентов...",
+  "detectingIngredientsAi": "Определение ингредиентов с помощью ИИ...",
   "discover": "Найти новое",
   "done": "Готово",
   "dynamicAccentColor": "Динамичный акцентный цвет",
+  "edit": "Редактировать",
   "email": "Электронная почта",
   "emailInvalid": "Неверный адрес электронной почты",
   "emailNotVerified": "Не подтверждена",
@@ -317,6 +385,7 @@
   "expenseReceivedFor": "За что получено",
   "export": "Экспорт",
   "features": "Возможности",
+  "fetchingWebsite": "Загрузка сайта...",
   "fieldCannotBeEmpty": "{field} не может быть пустым.",
   "forceOfflineMode": "Использовать офлайн режим",
   "gallery": "Галерея",
@@ -325,6 +394,7 @@
   "grid": "Сетка",
   "helpTranslate": "Помочь с переводом",
   "hi": "Здравствуйте, {name}!",
+  "hidePastPlans": "Скрыть прошедшие планы",
   "household": "Хозяйство",
   "householdDelete": "Удалить хозяйство",
   "householdDeleteConfirmation": "Вы уверены, что хотите удалить {household}? Это приведет к удалению всех продуктов, рецептов и расходов.",
@@ -355,6 +425,7 @@
   "languageSelect": "Выбрать язык",
   "larger": "Больше",
   "lastUsed": "Последний раз использовано",
+  "latitude": "Широта",
   "link": "Ссылка",
   "linkNoun": "Ссылка",
   "linkRecipeDescription": "Рецепт доступен всем, у кого есть ссылка на него.",
@@ -366,6 +437,34 @@
   "lltWarningContent": "Вы уверены, что хотите создать долгосрочный токен? Это может создать проблемы с безопасностью. Такой токен не имеет срока давности и даёт полный доступ к вашему профилю.",
   "lltWarningTitle": "Вы уверены в своих действиях?",
   "llts": "Долгосрочные токены",
+  "locationArrivalNotificationsForList": "Уведомления о прибытии для этого списка",
+  "locationAutoSwitch": "Автоматически переключать список покупок",
+  "locationAutoSwitchShort": "Автопереключение",
+  "locationBackgroundPermissionHint": "Чтобы получать уведомления при закрытом KitchenOwl, разрешите постоянный доступ к геопозиции.",
+  "locationBasedShoppingLists": "Списки покупок по геопозиции",
+  "locationBasedShoppingListsDescription": "Используйте местоположения, назначенные вашим спискам покупок, когда приходите в магазин",
+  "locationConfirmSwitch": "Спрашивать перед переключением",
+  "locationIgnoreEmptyLists": "Игнорировать пустые списки",
+  "locationListsHint": "Нажмите на список покупок, чтобы управлять его местоположениями.",
+  "locationListsHintNoAdmin": "Местоположениями могут управлять администраторы хозяйства.",
+  "locationListsMuteHint": "Используйте переключатель, чтобы отключить уведомления о прибытии для списка на этом устройстве.",
+  "locationNotificationBody": "{count, plural, one{В вашем списке {name} {count} предмет} few{В вашем списке {name} {count} предмета} many{В вашем списке {name} {count} предметов} other{В вашем списке {name} {count} предмета}}",
+  "locationNotificationBodyEmpty": "Ваш список {name} пуст",
+  "locationNotificationChannel": "Напоминания о списках покупок",
+  "locationNotificationTitle": "Вы прибыли: {location}",
+  "locationNotifications": "Уведомления",
+  "locationNotifyOnArrival": "Уведомлять о прибытии",
+  "locationNotifyOncePerVisit": "Уведомлять только один раз за посещение",
+  "locationOff": "Выкл.",
+  "locationOn": "Вкл.",
+  "locationOnlyThisDevice": "Действует только на этом устройстве",
+  "locationShowOnMap": "Показать на карте",
+  "locationSwitchConfirmContent": "Вы рядом с местом {location}. Переключиться на список покупок {name}?",
+  "locationSwitchConfirmTitle": "Переключить список покупок?",
+  "locationSwitched": "Переключено на {name} по вашему местоположению",
+  "locationUnavailable": "Не удалось определить ваше местоположение. Проверьте разрешение на доступ к геопозиции.",
+  "locationUseCurrent": "Использовать текущее местоположение",
+  "locationUseStoreLocations": "Использовать местоположения магазинов",
   "login": "Войти",
   "loginTo": "Войти в",
   "loginToAddToShoppingList": "Войдите в аккаунт, чтобы добавить этот рецепт в список покупок",
@@ -373,6 +472,7 @@
   "logoutName": "Разлогинить {name}",
   "longPressToReorder": "Удерживайте для изменения порядка",
   "longerThanExpected": "Это занимает больше времени, чем ожидалось",
+  "longitude": "Долгота",
   "markAsPaid": "Отметить оплаченным",
   "mealPlanner": "Планировщик меню",
   "member": "Участник",
@@ -394,6 +494,7 @@
   "onboardingLoading": "Загружаю язык интерфейса, это может занять время. Пожалуйста, подождите :)",
   "onboardingSettingsTitle": "Здравствуйте, {name}, давайте настроим сервер!",
   "onboardingTitle": "Давайте создадим пользователя",
+  "openUrl": "Открыть ссылку",
   "optional": "Дополнительно",
   "or": "или",
   "ordering": "Порядок",
@@ -422,6 +523,7 @@
   "profile": "Профиль",
   "public": "Общедоступный",
   "publicRecipeDescription": "Рецепт опубликован в открытом доступе и может быть предложен другим пользователям.",
+  "radius": "Радиус",
   "reason": "Причина",
   "recentItemsCategorize": "Сортировать недавние предметы по категориям",
   "recipeAdd": "Добавить рецепт",
@@ -432,6 +534,18 @@
   "recipeEdit": "Редактировать рецепт",
   "recipeEmpty": "Рецептов нет. Добавьте новый!",
   "recipeEmptySearch": "Рецепты не найдены :(",
+  "recipeGenerate": "Создать рецепт с помощью ИИ",
+  "recipeGenerateFollowUpAnother": "Предложить другой рецепт",
+  "recipeGenerateFollowUpDetailed": "Объяснить шаги подробнее",
+  "recipeGenerateFollowUpVegetarian": "Сделать вегетарианским",
+  "recipeGenerateHint": "Опишите блюдо или перечислите ингредиенты…",
+  "recipeGenerateQuestion": "Что вы хотите приготовить сегодня?",
+  "recipeGenerateSuggestionFewIngredients": "Предложи основное блюдо средиземноморской кухни не более чем из 5 ингредиентов (не считая базовых продуктов: соли, перца, масла, бульона).",
+  "recipeGenerateSuggestionFridge": "В моем холодильнике только картофель, помидоры, сыр, йогурт и яйца. Что можно приготовить?",
+  "recipeGenerateSuggestionMealPrep": "Обед с высоким содержанием белка, который я могу заготовить на всю рабочую неделю.",
+  "recipeGenerateSuggestionQuick": "Вегетарианский ужин на будний вечер на двоих, который готовится меньше 30 минут.",
+  "recipeGenerateSuggestions": "Варианты запросов",
+  "recipeGenerateTokens": "Токенов: {count}",
   "recipeGoToInHousehold": "Уже добавлено, перейдите в рецепт в {householdName}",
   "recipeImageSelect": "Выбрать изображение для рецепта",
   "recipeNew": "Новый рецепт",
@@ -455,6 +569,7 @@
   "reportUser": "Пожаловаться на пользователя",
   "reset": "Сбросить",
   "save": "Сохранить",
+  "scrapingUsingAi": "Извлечение рецепта с помощью ИИ...",
   "search": "Поиск",
   "searchHint": "Что-то ищете?",
   "send": "Отправить",
@@ -472,6 +587,12 @@
   "shoppingListEdit": "Редактировать список покупок",
   "shoppingListEmpty": "Список покупок пуст. Добавьте предмет, используя поиск вверху экрана.",
   "shoppingListKeepAwake": "Не выключать экран при покупках",
+  "shoppingListLocationAdd": "Добавить местоположение",
+  "shoppingListLocationEdit": "Редактировать местоположение",
+  "shoppingListLocationNameHint": "Название (например, Магнит на Главной улице)",
+  "shoppingListLocations": "Местоположения",
+  "shoppingListLocationsCount": "{count, plural, =0{Нет местоположений} one{{count} местоположение} few{{count} местоположения} many{{count} местоположений} other{{count} местоположения}}",
+  "shoppingListLocationsEmpty": "Местоположений пока нет. Добавьте магазины, где вы используете этот список покупок, например, все филиалы вашего супермаркета.",
   "shoppingListStyle": "Стиль списка покупок",
   "shoppingLists": "Списки покупок",
   "showPastPlans": "Показать все планы",
@@ -509,6 +630,8 @@
   "underConstruction": "В разработке",
   "undo": "Отменить",
   "unlink": "Отвязать",
+  "unlinkConfirm": "Вы действительно хотите отвязать аккаунт {provider}? Вы больше не сможете входить с его помощью.",
+  "unlinkLastLoginMethod": "Это ваш единственный способ входа. Сначала задайте пароль или привяжите другой аккаунт.",
   "unreachableMessage": "Хмммм... Не могу связаться с сервером",
   "unsavedChangesBody": "Вы уверены, что хотите вернуться назад?",
   "unsavedChangesTitle": "У вас есть несохранённые изменения",

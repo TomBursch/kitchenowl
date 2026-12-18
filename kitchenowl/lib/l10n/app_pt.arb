@@ -127,6 +127,47 @@
       }
     }
   },
+  "@locationNotificationBody": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@locationNotificationBodyEmpty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@locationNotificationTitle": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "@locationSwitchConfirmContent": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@locationSwitched": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "@logoutName": {
     "placeholders": {
       "name": {
@@ -179,6 +220,14 @@
       }
     }
   },
+  "@recipeGenerateTokens": {
+    "placeholders": {
+      "count": {
+        "example": "1250",
+        "type": "int"
+      }
+    }
+  },
   "@recipeGoToInHousehold": {
     "placeholders": {
       "householdName": {
@@ -199,6 +248,13 @@
       "shoppingList": {
         "example": "Supermarket",
         "type": "String"
+      }
+    }
+  },
+  "@shoppingListLocationsCount": {
+    "placeholders": {
+      "count": {
+        "type": "num"
       }
     }
   },
@@ -228,6 +284,14 @@
   },
   "@unlink": {
     "description": "As in remove link to social account (e.g. Google)"
+  },
+  "@unlinkConfirm": {
+    "placeholders": {
+      "provider": {
+        "example": "OIDC",
+        "type": "String"
+      }
+    }
   },
   "@userDeleteConfirmation": {
     "placeholders": {
@@ -269,6 +333,7 @@
   "budgetSet": "Definir orçamento",
   "camera": "Câmara",
   "cancel": "Cancelar",
+  "cards": "Cartões",
   "categories": "Categorias",
   "categoriesMerge": "Juntar categorias",
   "category": "Categoria",
@@ -279,9 +344,11 @@
   "changeIcon": "Alterar ícone",
   "clear": "Limpar",
   "colorSelect": "Selecione uma cor",
+  "compact": "Compacto",
   "confirm": "Confirme",
   "cookingTime": "Tempo de confeção",
   "copied": "Copiado",
+  "currency": "Moeda",
   "daily": "Diariamente",
   "dangerZone": "Zona de Perigo",
   "darkmode": "Modo escuro",
@@ -290,9 +357,12 @@
   "defaultWord": "Padrão",
   "delete": "Apagar",
   "description": "Descrição",
+  "detectingIngredients": "A detetar ingredientes...",
+  "detectingIngredientsAi": "A detetar ingredientes com IA...",
   "discover": "Descobrir",
   "done": "Feito",
   "dynamicAccentColor": "Cor de destaque dinâmica",
+  "edit": "Editar",
   "email": "Email",
   "emailInvalid": "Email inválido",
   "emailNotVerified": "Não verificado",
@@ -318,6 +388,7 @@
   "expenseReceivedFor": "Recebido por",
   "export": "Exportar",
   "features": "Recursos",
+  "fetchingWebsite": "A obter dados do site...",
   "fieldCannotBeEmpty": "{field} não pode estar vazio.",
   "forceOfflineMode": "Forçar modo off-line",
   "gallery": "Galeria",
@@ -357,6 +428,7 @@
   "languageSelect": "Selecione um idioma",
   "larger": "Maior",
   "lastUsed": "Última utilização",
+  "latitude": "Latitude",
   "link": "Ligação",
   "linkNoun": "Ligação",
   "linkRecipeDescription": "Qualquer pessoa com um link para esta receita pode vê-la.",
@@ -368,13 +440,42 @@
   "lltWarningContent": "Tem a certeza de que deseja criar um token de longa duração? Isto pode ser um risco de segurança. O token não expira e dá acesso total à sua conta.",
   "lltWarningTitle": "Sabe o que está a fazer?",
   "llts": "Tokens de longa duração",
-  "login": "Login",
-  "loginTo": "Fazer login em",
-  "loginToAddToShoppingList": "Faça login para adicionar esta receita ao seu carrinho de compras",
+  "locationArrivalNotificationsForList": "Notificações de chegada para esta lista",
+  "locationAutoSwitch": "Mudar automaticamente de lista de compras",
+  "locationAutoSwitchShort": "Mudança automática",
+  "locationBackgroundPermissionHint": "Para receber notificações mesmo quando o KitchenOwl estiver fechado, permite o acesso permanente à localização.",
+  "locationBasedShoppingLists": "Listas de compras baseadas na localização",
+  "locationBasedShoppingListsDescription": "Utiliza as localizações associadas às listas de compras quando chegares a uma loja",
+  "locationConfirmSwitch": "Perguntar antes de mudar",
+  "locationIgnoreEmptyLists": "Ignora listas vazias",
+  "locationListsHint": "Toque numa lista de compras para gerir as respetivas localizações.",
+  "locationListsHintNoAdmin": "As localizações podem ser geridas pelos administradores da casa.",
+  "locationListsMuteHint": "Utilize o interruptor para desativar as notificações de chegada de uma lista neste dispositivo.",
+  "locationNotificationBody": "{count, plural, =1{Tens 1 artigo na tua lista {name}} other{Tens {count} artigos na tua lista {name}}}",
+  "locationNotificationBodyEmpty": "A tua lista {name} está vazia",
+  "locationNotificationChannel": "Lembretes da lista de compras",
+  "locationNotificationTitle": "Chegaste a {location}",
+  "locationNotifications": "Notificações",
+  "locationNotifyOnArrival": "Notificar à chegada",
+  "locationNotifyOncePerVisit": "Notificar apenas uma vez por visita",
+  "locationOff": "Desativado",
+  "locationOn": "Ativado",
+  "locationOnlyThisDevice": "Aplica-se apenas a este dispositivo",
+  "locationShowOnMap": "Mostrar no mapa",
+  "locationSwitchConfirmContent": "Estás perto de {location}. Queres mudar para a lista de compras {name}?",
+  "locationSwitchConfirmTitle": "Mudar para lista de compras?",
+  "locationSwitched": "Mudado para {name} baseado na tua localização",
+  "locationUnavailable": "Não foi possível determinar a tua localização. Verifica as permissões de acesso à localização.",
+  "locationUseCurrent": "Utilizar localização atual",
+  "locationUseStoreLocations": "Utilizar localizações das lojas",
+  "login": "Iniciar sessão",
+  "loginTo": "Iniciar sessão em",
+  "loginToAddToShoppingList": "Iniciar sessão para adicionar esta receita ao seu carrinho de compras",
   "logout": "Sair",
   "logoutName": "Sair {name}",
   "longPressToReorder": "Toque longo para reordenar",
   "longerThanExpected": "Está a levar mais tempo do que o esperado",
+  "longitude": "Longitude",
   "markAsPaid": "Marcar como pago",
   "mealPlanner": "Planeador de refeições",
   "member": "Membro",
@@ -396,6 +497,7 @@
   "onboardingLoading": "A importação do idioma pode demorar um pouco. Por favor, seja paciente :)",
   "onboardingSettingsTitle": "Olá {name}, vamos configurar o servidor!",
   "onboardingTitle": "Vamos criar um utilizador",
+  "openUrl": "Abrir URL",
   "optional": "Opcional",
   "or": "ou",
   "ordering": "Ordem",
@@ -424,6 +526,7 @@
   "profile": "Perfil",
   "public": "Público",
   "publicRecipeDescription": "Esta receita é pública e pode ser sugerida para outros.",
+  "radius": "Raio",
   "reason": "Razão",
   "recentItemsCategorize": "Categorizar elementos recentes",
   "recipeAdd": "Adicionar receita",
@@ -434,7 +537,19 @@
   "recipeEdit": "Editar receita",
   "recipeEmpty": "Sem receitas, comece adicionando uma!",
   "recipeEmptySearch": "Não foram encontradas receitas :(",
-  "recipeGoToInHousehold": "Já está adicionado, vaia à receita em {householdName}",
+  "recipeGenerate": "Gerar receita com IA",
+  "recipeGenerateFollowUpAnother": "Sugerir outra receita",
+  "recipeGenerateFollowUpDetailed": "Explicar os passos com mais detalhe",
+  "recipeGenerateFollowUpVegetarian": "Tornar vegetariana",
+  "recipeGenerateHint": "Descreve um prato ou indica os ingredientes…",
+  "recipeGenerateQuestion": "O que gostarias de cozinhar hoje?",
+  "recipeGenerateSuggestionFewIngredients": "Sugere um prato principal mediterrânico com um máximo de 5 ingredientes (sem contar com ingredientes básicos como sal, pimenta, azeite e caldo).",
+  "recipeGenerateSuggestionFridge": "Só tenho batatas, tomates, queijo, iogurte e ovos no frigorífico. O que posso cozinhar?",
+  "recipeGenerateSuggestionMealPrep": "Um almoço rico em proteínas que possa preparar com antecedência para toda a semana de trabalho.",
+  "recipeGenerateSuggestionQuick": "Um jantar vegetariano para 2 pessoas, ideal para um dia de semana e pronto em menos de 30 minutos.",
+  "recipeGenerateSuggestions": "Instruções sugeridas",
+  "recipeGenerateTokens": "{count} tokens",
+  "recipeGoToInHousehold": "Já está adicionado, vai à receita em {householdName}",
   "recipeImageSelect": "Selecione uma imagem da receita",
   "recipeNew": "Nova receita",
   "recipeSource": "Origem da receita",
@@ -457,6 +572,7 @@
   "reportUser": "Denunciar utilizador",
   "reset": "Redefinir",
   "save": "Guardar",
+  "scrapingUsingAi": "A extrair receita com IA...",
   "search": "Pesquisar",
   "searchHint": "Está à procura de algo?",
   "send": "Enviar",
@@ -474,6 +590,12 @@
   "shoppingListEdit": "Editar lista de compras",
   "shoppingListEmpty": "A lista de compras está vazia. Adiciona um item usando a barra de pesquisa no topo.",
   "shoppingListKeepAwake": "Manter o ecrã ligado enquanto faz compras",
+  "shoppingListLocationAdd": "Adicionar localização",
+  "shoppingListLocationEdit": "Editar localização",
+  "shoppingListLocationNameHint": "Nome (por exemplo, Lidl Rua Principal)",
+  "shoppingListLocations": "Localizações",
+  "shoppingListLocationsCount": "{count, plural, =0{Sem localizações} =1{1 localização} other{{count} localizações}}",
+  "shoppingListLocationsEmpty": "Ainda não existem localizações. Adiciona as lojas onde utilizas esta lista de compras, por exemplo, todas as lojas da tua cadeia de supermercados.",
   "shoppingListStyle": "Estilo da lista de compras",
   "shoppingLists": "Listas de compras",
   "showPastPlans": "Mostrar todos os planos",
@@ -511,6 +633,8 @@
   "underConstruction": "Em construção",
   "undo": "Desfazer",
   "unlink": "Desvincular",
+  "unlinkConfirm": "Quer mesmo desvincular a conta {provider} ? Deixará de poder iniciar sessão através dessa conta.",
+  "unlinkLastLoginMethod": "Esta é a tua única forma de iniciar sessão. Define uma palavra-passe ou associa outra conta primeiro.",
   "unreachableMessage": "Hmmmm... não foi possível aceder ao servidor",
   "unsavedChangesBody": "Tem a certeza de que deseja voltar?",
   "unsavedChangesTitle": "Tem alterações não guardadas",

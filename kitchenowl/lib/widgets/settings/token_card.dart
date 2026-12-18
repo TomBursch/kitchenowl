@@ -31,7 +31,7 @@ class TokenCard extends StatelessWidget {
               )
             : null,
         onTap: enableOnTap
-            ? () => showModalBottomSheet(
+            ? () => showKitchenOwlBottomSheet(
                   context: context,
                   showDragHandle: true,
                   builder: (context) => TokenBottomSheet(

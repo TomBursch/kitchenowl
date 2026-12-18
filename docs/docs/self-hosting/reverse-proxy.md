@@ -1,12 +1,12 @@
-# Reverse proxy configurations
+# Reverse Proxy Configurations
 
-These are community provided and might need to be adapted to your specific setup.
+These configurations are community-provided and might need to be adapted to your specific setup.
 
-### HAProxy
+## HAProxy
 
-Assumes HAProxy is part of your KitchenOwl docker compose stack, and you use the multiservice setup method.
+Assumes HAProxy is part of your KitchenOwl Docker Compose stack, and you use the multiservice setup method.
 
-```
+```haproxy
 global
   log stdout local0
 
@@ -44,21 +44,18 @@ frontend efeu-http
   default_backend kitchenowl
 
 backend kitchenowl
-  server kitchenowl front:80 resolvers docker
-
+  server kitchenowl front:8080 resolvers docker
 ```
 
-### Traefik v2
+## Traefik v2
 
 This example configuration assumes that you are:
 
-- Running Traefik on the `web` docker network
-- Use the entrypoint `websecure` for HTTPS and have configured it for a wildcard SSL certificate
-- Have a security@docker middleware (see below)
+- Running Traefik on the `web` Docker network
+- Using the entrypoint `websecure` for HTTPS with a wildcard SSL certificate
+- Using a `security@docker` middleware (see below)
 
 ```yml
-version: "3"
-
 services:
   front:
     image: tombursch/kitchenowl-web:latest
@@ -76,13 +73,13 @@ services:
       - "traefik.http.routers.kitchenowl.middlewares=security@docker" # Use to apply security middlewares
 
   back:
-    image: tombursch/kitchenowl:latest
+    image: tombursch/kitchenowl-backend:latest
     networks:
       - default
     restart: unless-stopped
     environment:
-      - FRONT_URL=https://your.domain.here
-      - JWT_SECRET_KEY=PLEASE_CHANGE_ME
+      FRONT_URL: https://your.domain.here
+      JWT_SECRET_KEY: PLEASE_CHANGE_ME
     volumes:
       - kitchenowl_data:/data
 
@@ -94,7 +91,7 @@ volumes:
   kitchenowl_data:
 ```
 
-Traefik can add extra security headers to add a level of protection to your KitchenOwl instance. You can specify a middleware in your Traefik docker-compose.yml using labels.
+Traefik can add extra security headers to add a level of protection to your KitchenOwl instance. You can specify a middleware in your Traefik `docker-compose.yml` using labels:
 
 ```yml
 labels:
@@ -110,13 +107,13 @@ labels:
   - "traefik.http.middlewares.security.headers.referrerpolicy=same-origin"
 ```
 
-### Traefik ingress
+## Traefik Ingress (Kubernetes)
 
-This example configuration assumes that you are:
+This example configuration assumes that:
 
-- running kitchenowl in a kubernetes environment where traefik is your ingress controller
-- you have set up traefik CRDs according to [https://doc.traefik.io/traefik/reference/install-configuration/providers/kubernetes/kubernetes-crd/](https://doc.traefik.io/traefik/reference/install-configuration/providers/kubernetes/kubernetes-crd/) (in particular you intend to use the `IngressRoute` resource instead of the kubernetes-native `Ingress`.)
-- kitchenowl is deployed using a service named `kitchenowl-web` in the `default` namespace.
+- You are running KitchenOwl in a Kubernetes environment where Traefik is your ingress controller
+- You have set up Traefik CRDs according to the [Traefik Kubernetes CRD docs](https://doc.traefik.io/traefik/reference/install-configuration/providers/kubernetes/kubernetes-crd/) (using `IngressRoute` instead of Kubernetes-native `Ingress`)
+- KitchenOwl is deployed using a service named `kitchenowl-web` in the `default` namespace
 
 ```yml
 apiVersion: traefik.io/v1alpha1
@@ -128,13 +125,13 @@ spec:
   entryPoints:
     - websecure
   routes:
-  - match: Host(`<your.domain.here>`)
-    middlewares:
-      - name: kitchenowl
-    kind: Rule
-    services:
-    - name: kitchenowl-web
-      port: 8080
+    - match: Host(`<your.domain.here>`)
+      middlewares:
+        - name: kitchenowl
+      kind: Rule
+      services:
+        - name: kitchenowl-web
+          port: 8080
 
   tls:
     certResolver: default-tls
@@ -151,59 +148,60 @@ spec:
       Upgrade: "websocket"
 ```
 
-In this setup a new middleware is added to enable websocket support on this ingress since it is not enabled by default by the ingress controller.
+In this setup a new middleware is added to enable WebSocket support on this ingress since it is not enabled by default by the ingress controller.
 
-### Apache
+## Apache
 
 The following assumptions are made by this config:
 
-- You have a (sub)domain for your kitchenowl instance. eg: kitchenowl.example.org
-- You are running the docker images from the given docker-compose.yml with the "ports" changed from "80:80" to "8080:80"
-- You have certbot (or some other letsencrypt client) installed and running on your host system
-- You have apache running on your host with the default ports for http/https (80/443)
+- You have a (sub)domain for your KitchenOwl instance, e.g. `kitchenowl.example.org`
+- You are running the Docker images with ports mapped to `8080` on localhost (`8080:8080`)
+- You have Certbot (or another Let's Encrypt client) installed and running on your host system
+- You have Apache running on your host with `mod_proxy`, `mod_proxy_http`, `mod_proxy_wstunnel`, and `mod_headers` enabled
 
-```
+```apache
 <VirtualHost *:80>
-        ServerName kitchenowl.example.org
-        ServerAdmin webmaster@example.org
+    ServerName kitchenowl.example.org
+    ServerAdmin webmaster@example.org
 
-        ErrorLog ${APACHE_LOG_DIR}/kitchenowl_error.log
-        CustomLog ${APACHE_LOG_DIR}/kitchenowl_access.log combined
+    ErrorLog ${APACHE_LOG_DIR}/kitchenowl_error.log
+    CustomLog ${APACHE_LOG_DIR}/kitchenowl_access.log combined
 
-        Redirect permanent / https://kitchenowl.example.org
+    Redirect permanent / https://kitchenowl.example.org/
 </VirtualHost>
 
 <VirtualHost *:443>
-        ServerName kitchenowl.example.org
-        ServerAdmin webmaster@example.org
+    ServerName kitchenowl.example.org
+    ServerAdmin webmaster@example.org
 
-        <IfModule mod_headers.c>
-                Header always set Strict-Transport-Security "max-age=15552000; includeSubDomains; preload"
-        </IfModule>
+    <IfModule mod_headers.c>
+        Header always set Strict-Transport-Security "max-age=15552000; includeSubDomains; preload"
+        RequestHeader set X-Forwarded-Proto "https"
+    </IfModule>
 
+    ErrorLog ${APACHE_LOG_DIR}/kitchenowl_error.log
+    CustomLog ${APACHE_LOG_DIR}/kitchenowl_access.log combined
 
-        ErrorLog ${APACHE_LOG_DIR}/kitchenowl_error.log
-        CustomLog ${APACHE_LOG_DIR}/kitchenowl_access.log combined
+    ProxyPreserveHost On
+    ProxyPass / http://localhost:8080/ upgrade=websocket
+    ProxyPassReverse / http://localhost:8080/
 
-        ProxyPass / http://localhost:8080/
-        ProxyPassReverse / http://localhost:8080/
-
-SSLCertificateFile /etc/letsencrypt/live/kitchenowl.exaample.org/fullchain.pem
-SSLCertificateKeyFile /etc/letsencrypt/live/kitchenowl.example.org/privkey.pem
-Include /etc/letsencrypt/options-ssl-apache.conf
+    SSLCertificateFile /etc/letsencrypt/live/kitchenowl.example.org/fullchain.pem
+    SSLCertificateKeyFile /etc/letsencrypt/live/kitchenowl.example.org/privkey.pem
+    Include /etc/letsencrypt/options-ssl-apache.conf
 </VirtualHost>
 ```
 
-### Nginx
+## Nginx
 
 The following assumptions are made by this config:
 
-- You have a (sub)domain for your kitchenowl instance. eg: kitchenowl.example.org
-- You are running the docker images from the given docker-compose.yml with the "ports" changed from "80:80" to "8080:80"
-- You have certbot (or some other letsencrypt client) installed and running on your host system
-- You have nginx running on your host with the default ports for http/https (80/443)
+- You have a (sub)domain for your KitchenOwl instance, e.g. `kitchenowl.example.org`
+- You are running the Docker images with ports mapped to `8080` on localhost (`8080:8080`)
+- You have Certbot (or another Let's Encrypt client) installed and running on your host system
+- You have Nginx running on your host on the default ports for HTTP/HTTPS (`80`/`443`)
 
-```
+```nginx
 server {
     server_name kitchenowl.example.org;
     listen [::]:443 ssl ipv6only=on; # managed by Certbot
@@ -214,15 +212,21 @@ server {
 
     location / {
         proxy_pass http://localhost:8080;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
     }
 
-    ssl_certificate /etc/letsencrypt/live/kitchenowl.example.org/fullchain.pem; # managed by
- Certbot
-    ssl_certificate_key /etc/letsencrypt/live/kitchenowl.example.org/privkey.pem; # managed
-by Certbot
+    ssl_certificate /etc/letsencrypt/live/kitchenowl.example.org/fullchain.pem; # managed by Certbot
+    ssl_certificate_key /etc/letsencrypt/live/kitchenowl.example.org/privkey.pem; # managed by Certbot
     include /etc/letsencrypt/options-ssl-nginx.conf; # managed by Certbot
     ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem; # managed by Certbot
 }
+
 server {
     if ($host = kitchenowl.example.org) {
         return 301 https://$host$request_uri;
@@ -235,20 +239,20 @@ server {
 }
 ```
 
-### Caddy
+## Caddy
 
-Caddy will automatically set up an SSL certificate for the specified hostname.
+Caddy automatically sets up an SSL certificate and forwards WebSockets for the specified hostname.
 
 ```caddyfile
 kitchenowl.example.org {
-        reverse_proxy localhost:8080 # Set the address of your KitchenOwl frontend here
-        encode gzip
-        header {
-                X-Frame-Options "SAMEORIGIN"
-                X-XSS-Protection "1; mode=block"
-                X-Content-Type-Options "nosniff"
-                Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
-                Referrer-Policy "strict-origin-when-cross-origin"
-        }
+    reverse_proxy localhost:8080 # Set the address of your KitchenOwl frontend here
+    encode gzip
+    header {
+        X-Frame-Options "SAMEORIGIN"
+        X-XSS-Protection "1; mode=block"
+        X-Content-Type-Options "nosniff"
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        Referrer-Policy "strict-origin-when-cross-origin"
+    }
 }
 ```

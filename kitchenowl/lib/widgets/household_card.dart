@@ -28,7 +28,7 @@ class HouseholdCard extends StatelessWidget {
           '/household/${household.id}/${household.viewOrdering?.firstOrNull.toString()}',
           extra: household,
         ),
-        onLongPress: () => showModalBottomSheet<void>(
+        onLongPress: () => showKitchenOwlBottomSheet<void>(
           context: context,
           showDragHandle: true,
           builder: (ctx) => SafeArea(
@@ -86,7 +86,7 @@ class HouseholdCard extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
                       child: Text(
-                        "${AppLocalizations.of(context)!.balances}: ${NumberFormat.simpleCurrency(locale: household.language).format(member.balance)}",
+                        "${AppLocalizations.of(context)!.balances}: ${NumberFormat.simpleCurrency(locale: household.currency ?? household.language).format(member.balance)}",
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ),

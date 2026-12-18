@@ -60,8 +60,8 @@ class Recipe(Model, DbModelAuthorizeMixin):
     )
 
     # Server suggestion metrics
-    server_curated: Mapped[bool] = db.Column(db.Boolean, default=False)
-    server_scrapes: Mapped[int] = db.Column(db.Integer, default=0)
+    server_curated: Mapped[bool] = db.Column(db.Boolean, default=False, nullable=False)
+    server_scrapes: Mapped[int] = db.Column(db.Integer, default=0, nullable=False)
 
     # Internal meal planner suggestion score and rank
     suggestion_score: Mapped[int] = db.Column(db.Integer, server_default="0")
@@ -275,7 +275,7 @@ class Recipe(Model, DbModelAuthorizeMixin):
         from app.models import Household
 
         if household_id is not None:
-            query.filter(
+            query = query.filter(
                 cls.household_id == household_id,
             )
         else:

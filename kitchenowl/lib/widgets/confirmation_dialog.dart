@@ -15,7 +15,7 @@ Future<bool> askForConfirmation({
     await showDialog<bool>(
       context: context,
       builder: (BuildContext context) {
-        return AlertDialog(
+        return KitchenOwlAlertDialog(
           title: title,
           content: content,
           shape: RoundedRectangleBorder(

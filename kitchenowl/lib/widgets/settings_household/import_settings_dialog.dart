@@ -24,7 +24,7 @@ class _ImportSettingsDialogState extends State<_ImportSettingsDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
+    return KitchenOwlAlertDialog(
       title: Text(AppLocalizations.of(context)!.import),
       content: Column(
         mainAxisSize: MainAxisSize.min,

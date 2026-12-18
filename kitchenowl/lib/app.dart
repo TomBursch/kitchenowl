@@ -8,7 +8,6 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 import 'package:kitchenowl/config.dart';
 import 'package:kitchenowl/cubits/auth_cubit.dart';
 import 'package:kitchenowl/cubits/server_info_cubit.dart';
@@ -17,6 +16,7 @@ import 'package:kitchenowl/kitchenowl.dart';
 import 'package:kitchenowl/router.dart';
 import 'package:kitchenowl/services/api/api_service.dart';
 import 'package:kitchenowl/services/background_task.dart';
+import 'package:kitchenowl/services/location_service.dart';
 import 'package:kitchenowl/services/storage/storage.dart';
 import 'package:kitchenowl/services/transaction_handler.dart';
 import 'package:kitchenowl/styles/colors.dart';
@@ -24,6 +24,7 @@ import 'package:kitchenowl/styles/themes.dart';
 import 'package:share_handler/share_handler.dart';
 import 'package:image_picker_android/image_picker_android.dart';
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
+import 'package:world_countries/world_countries.dart';
 
 class App extends StatefulWidget {
   static App? _instance;
@@ -80,6 +81,10 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       });
     }
 
+    LocationService.requestedShoppingList
+        .addListener(_handleRequestedShoppingList);
+    LocationService.initialize();
+
     if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
       BackgroundFetch.configure(
         BackgroundFetchConfig(
@@ -122,8 +127,16 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     }
   }
 
+  void _handleRequestedShoppingList() {
+    final request = LocationService.requestedShoppingList.value;
+    if (request == null) return;
+    router.go("/household/${request.householdId}/items");
+  }
+
   @override
   void dispose() {
+    LocationService.requestedShoppingList
+        .removeListener(_handleRequestedShoppingList);
     WidgetsBinding.instance.removeObserver(this);
     _intentDataStreamSubscription?.cancel();
     super.dispose();
@@ -219,11 +232,11 @@ class _AppState extends State<App> with WidgetsBindingObserver {
                   ),
                   onGenerateTitle: (BuildContext context) =>
                       AppLocalizations.of(context)!.appTitle,
-                  localizationsDelegates:
-                      AppLocalizations.localizationsDelegates +
-                          [
-                            LocaleNamesLocalizationsDelegate(),
-                          ],
+                  localizationsDelegates: const [
+                    ...AppLocalizations.localizationsDelegates,
+                    ...GlobalMaterialLocalizations.delegates,
+                    TypedLocaleDelegate(),
+                  ],
                   supportedLocales:
                       const [Locale('en')] + AppLocalizations.supportedLocales,
                   theme: AppThemes.light(lightColorScheme),

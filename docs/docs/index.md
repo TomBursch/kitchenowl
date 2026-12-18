@@ -17,40 +17,42 @@ Otherwise, you can find general information and features on the [main website](h
 
     ---
 
-    Looking to set up your own a KitchenOwl instance?
-    
+    Looking to set up your own KitchenOwl instance?
+
     ---
 
-    [:octicons-arrow-right-24: Self hosting guide](./self-hosting/index.md)
+    [:octicons-arrow-right-24: Self-hosting guide](./self-hosting/index.md)
 
 -   :material-chat-question: &nbsp;
-    __FAQ__
+    __Tips & FAQ__
 
     ---
 
-    Get answers to frequently asked questions.
+    Discover hidden features and get answers to common questions.
 
     ---
 
-    [:octicons-arrow-right-24: Read more](./Tips-&-Tricks/index.md)
+    [:octicons-arrow-right-24: Quick tips](./Tips-&-Tricks/index.md)<br/>
+    [:octicons-arrow-right-24: FAQ & Troubleshooting](./Tips-&-Tricks/faq.md)
 
 -   :material-folder: &nbsp;
     __Reference__
 
     ---
 
-    Learn more about the API and how to manage your instance<br/><br/>
+    Integrate with KitchenOwl using the REST API or MCP server.
 
     ---
 
-    [:octicons-arrow-right-24: Read more](./reference/API.md)
+    [:octicons-arrow-right-24: REST API](./reference/API.md)<br/>
+    [:octicons-arrow-right-24: MCP Server](./reference/MCP.md)
 
 -   :material-license: &nbsp;
     __AGPL-3.0 License__
 
     ---
 
-    KitchenOwl is Free Software: You can use, study share and improve it at your will.
+    KitchenOwl is Free Software: You can use, study, share, and improve it at your will.
 
     ---
 

@@ -49,25 +49,30 @@ WORKDIR /usr/local/src/app
 RUN flutter packages get
 
 # Build the app for the web
-RUN flutter build web --release --no-web-resources-cdn
+RUN flutter build web --release --wasm --no-web-resources-cdn --web-content-hash
 
 # ------------
 # RUNNER
 # ------------
-FROM nginx:stable-alpine
+FROM nginx/nginx-unprivileged:stable-alpine
 
 LABEL org.opencontainers.image.source="https://github.com/TomBursch/kitchenowl"
 
-RUN apk add --no-cache bash
-RUN mkdir -p /var/www/web/kitchenowl
-COPY --from=builder /usr/local/src/app/build/web /var/www/web/kitchenowl
-COPY docker-entrypoint-custom.sh /docker-entrypoint.d/01-kitchenowl-customization.sh
-COPY default.conf.template /etc/nginx/templates/
+USER root
+RUN apk add --no-cache bash \
+    && mkdir -p /var/www/web/kitchenowl /etc/nginx/templates \
+    && chown -R nginx:nginx /var/www/web/kitchenowl /etc/nginx/templates /etc/nginx/conf.d
 
-HEALTHCHECK --interval=30s --timeout=3s CMD curl -f http://localhost/ || exit 1
+COPY --from=builder --chown=nginx:nginx /usr/local/src/app/build/web /var/www/web/kitchenowl
+COPY --chown=nginx:nginx docker-entrypoint-custom.sh /docker-entrypoint.d/01-kitchenowl-customization.sh
+COPY --chown=nginx:nginx default.conf.template /etc/nginx/templates/
+
+USER nginx
+
+HEALTHCHECK --interval=30s --timeout=3s CMD curl -f http://localhost:8080/ || exit 1
 
 # Set ENV
 ENV BACK_URL='back:5000'
 
 # Expose the web server
-EXPOSE 80
+EXPOSE 8080

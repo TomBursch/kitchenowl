@@ -15,7 +15,7 @@ import 'package:kitchenowl/widgets/chart_bar_member_distribution.dart';
 import 'package:kitchenowl/widgets/chart_bar_months.dart';
 import 'package:kitchenowl/widgets/chart_line_current_month.dart';
 import 'package:kitchenowl/widgets/expense_category_icon.dart';
-import 'package:responsive_builder/responsive_builder.dart';
+import 'package:kitchenowl/helpers/responsive.dart';
 import 'package:sliver_tools/sliver_tools.dart';
 
 class ExpenseOverviewPage extends StatefulWidget {
@@ -144,6 +144,8 @@ class _ExpenseOverviewPageState extends State<ExpenseOverviewPage> {
                           onMonthSelect: cubit.setSelectedMonth,
                           selectedMonth: state.selectedMonthIndex,
                           monthOffset: state.currentMonthOffset,
+                          currency: state.household.currency ??
+                              state.household.language,
                           numberOfMonthsToShow: getValueForScreenType<int>(
                             context: context,
                             mobile: 5,
@@ -179,7 +181,8 @@ class _ExpenseOverviewPageState extends State<ExpenseOverviewPage> {
                                 SizedBox(width: 8),
                                 Text(
                                   NumberFormat.simpleCurrency(
-                                          locale: state.household.language)
+                                          locale: state.household.currency ??
+                                              state.household.language)
                                       .format(totalForSelectedMonth.abs()),
                                   style: Theme.of(context)
                                       .textTheme
@@ -197,7 +200,7 @@ class _ExpenseOverviewPageState extends State<ExpenseOverviewPage> {
                                     .isFinite) ...[
                                   SizedBox(width: 8),
                                   Text(
-                                    "⌀ ${NumberFormat.simpleCurrency(locale: state.household.language).format(state.getAverageForLastMonths(6))}",
+                                    "⌀ ${NumberFormat.simpleCurrency(locale: state.household.currency ?? state.household.language).format(state.getAverageForLastMonths(6))}",
                                     style: Theme.of(context)
                                         .textTheme
                                         .bodyMedium
@@ -227,7 +230,8 @@ class _ExpenseOverviewPageState extends State<ExpenseOverviewPage> {
                                   ),
                                   trailing: Text(
                                     NumberFormat.simpleCurrency(
-                                            locale: state.household.language)
+                                            locale: state.household.currency ??
+                                                state.household.language)
                                         .format(
                                             totalIncomeForSelectedMonth.abs()),
                                     style: Theme.of(context)
@@ -252,7 +256,8 @@ class _ExpenseOverviewPageState extends State<ExpenseOverviewPage> {
                                   ),
                                   trailing: Text(
                                     NumberFormat.simpleCurrency(
-                                            locale: state.household.language)
+                                            locale: state.household.currency ??
+                                                state.household.language)
                                         .format(totalExpensesForSelectedMonth),
                                     style: Theme.of(context)
                                         .textTheme
@@ -280,6 +285,8 @@ class _ExpenseOverviewPageState extends State<ExpenseOverviewPage> {
                                   .monthOverview[state.selectedMonthIndex]!,
                               incomplete: state.selectedMonthIndex == 0,
                               average: state.getAverageForLastMonths(6),
+                              currency: state.household.currency ??
+                                  state.household.language,
                             ),
                           ),
                         ),
@@ -324,7 +331,8 @@ class _ExpenseOverviewPageState extends State<ExpenseOverviewPage> {
                                 AppLocalizations.of(context)!.other),
                             trailing: Text(
                               NumberFormat.simpleCurrency(
-                                      locale: state.household.language)
+                                      locale: state.household.currency ??
+                                          state.household.language)
                                   .format(amount),
                             ),
                             subtitle: (amountPercentage > 0)
@@ -409,7 +417,8 @@ class _ExpenseOverviewPageState extends State<ExpenseOverviewPage> {
                               ),
                               const SizedBox(width: 4),
                               Text(NumberFormat.simpleCurrency(
-                                      locale: state.household.language)
+                                      locale: state.household.currency ??
+                                          state.household.language)
                                   .format(state.owes[i].$3)),
                             ],
                           ),

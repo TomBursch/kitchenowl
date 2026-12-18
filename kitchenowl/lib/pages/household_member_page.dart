@@ -138,7 +138,7 @@ class _HouseholdMemberPageState extends State<HouseholdMemberPage> {
                                 ? Icon(Icons.admin_panel_settings_rounded)
                                 : null,
                             onTap: () async {
-                              showModalBottomSheet<void>(
+                              showKitchenOwlBottomSheet<void>(
                                 context: context,
                                 showDragHandle: true,
                                 builder: (ctx) => UpdateMemberBottomSheet(

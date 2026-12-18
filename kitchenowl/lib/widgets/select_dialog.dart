@@ -1,3 +1,4 @@
+import 'package:kitchenowl/widgets/kitchenowl_alert_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SelectDialog<T> extends StatelessWidget {
@@ -14,7 +15,7 @@ class SelectDialog<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
+    return KitchenOwlAlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       title: Text(title),
       content: Column(

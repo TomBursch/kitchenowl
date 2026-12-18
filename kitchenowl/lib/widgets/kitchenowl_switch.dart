@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
+import 'package:kitchenowl/widgets/adaptive_surface.dart';
+import 'package:liquid_glass_easy/liquid_glass_easy.dart';
 import 'package:material_ui/material_ui.dart';
 
 class KitchenOwlSwitch extends StatelessWidget {
@@ -12,6 +14,24 @@ class KitchenOwlSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (AdaptiveSurface.useGlass(context)) {
+      final theme = Theme.of(context);
+      final isDark = theme.brightness == Brightness.dark;
+      final glassSwitch = LiquidGlassSwitch(
+        value: value,
+        onChanged: onChanged ?? (_) {},
+        activeColor: theme.colorScheme.secondary,
+        inactiveColor:
+            isDark ? const Color(0xFF39393D) : const Color(0xFFE9E9EA),
+      );
+      if (onChanged == null) {
+        return IgnorePointer(
+          child: Opacity(opacity: 0.4, child: glassSwitch),
+        );
+      }
+      return glassSwitch;
+    }
+
     if (!kIsWeb && Platform.isAndroid) {
       return Switch(
         value: value,

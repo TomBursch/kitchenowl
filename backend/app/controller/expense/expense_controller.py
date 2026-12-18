@@ -1,4 +1,3 @@
-import calendar
 from datetime import datetime, timezone, timedelta
 from dateutil.relativedelta import relativedelta
 from sqlalchemy.sql.expression import desc
@@ -114,6 +113,9 @@ def addExpense(args, household_id):
     if "category" in args:
         if args["category"] is not None:
             category = ExpenseCategory.find_by_id(args["category"])
+            if not category or category.household_id != household_id:
+                raise NotFoundRequest()
+            category.checkAuthorized()
             expense.category = category
     if "exclude_from_statistics" in args:
         expense.exclude_from_statistics = args["exclude_from_statistics"]
@@ -150,9 +152,13 @@ def updateExpense(args, id):  # noqa: C901
         raise NotFoundRequest()
     expense.checkAuthorized()
 
+    needsRecalculate = False
+
     if "name" in args:
         expense.name = args["name"]
     if "amount" in args:
+        if args["amount"] != expense.amount:
+            needsRecalculate = True
         expense.amount = args["amount"]
     if "description" in args:
         expense.description = args["description"]
@@ -163,6 +169,8 @@ def updateExpense(args, id):  # noqa: C901
     if "category" in args:
         if args["category"] is not None:
             category = ExpenseCategory.find_by_id(args["category"])
+            if not category or category.household_id != expense.household_id:
+                raise NotFoundRequest()
             expense.category = category
         else:
             expense.category = None
@@ -173,12 +181,15 @@ def updateExpense(args, id):  # noqa: C901
             expense.household_id, args["paid_by"]["id"]
         )
         if member:
+            if member.user_id != expense.paid_by_id:
+                needsRecalculate = True
             expense.paid_by_id = member.user_id
     expense.save()
     if "paid_for" in args:
         for con in expense.paid_for:
             user_ids = [e["id"] for e in args["paid_for"]]
             if con.user.id not in user_ids:
+                needsRecalculate = True
                 con.delete()
         for user_data in args["paid_for"]:
             member = HouseholdMember.find_by_ids(expense.household_id, user_data["id"])
@@ -186,15 +197,19 @@ def updateExpense(args, id):  # noqa: C901
                 con = ExpensePaidFor.find_by_ids(expense.id, member.user_id)
                 if con:
                     if "factor" in user_data and user_data["factor"]:
+                        if con.factor != user_data["factor"]:
+                            needsRecalculate = True
                         con.factor = user_data["factor"]
                 else:
+                    needsRecalculate = True
                     con = ExpensePaidFor(
                         factor=user_data["factor"],
                     )
                     con.expense = expense
                     con.user_id = member.user_id
                 con.save()
-    recalculateBalances(expense.household_id)
+    if needsRecalculate:
+        recalculateBalances(expense.household_id)
     return jsonify(expense.obj_to_dict())
 
 
@@ -257,14 +272,18 @@ def getExpenseOverview(args, household_id):
     if frame < 1:
         groupByStr += " HH24" if "postgresql" in db.engine.name else " %H"
 
-    by_subframe_query = Expense.query.filter(
-        Expense.household_id == household_id,
-        Expense.exclude_from_statistics == False,
-    ).group_by(
-        func.to_char(Expense.date, groupByStr).label("day")
+    # One expression, so SELECT and GROUP BY share a bind parameter: Postgres
+    # treats to_char(date, $1) and to_char(date, $2) as different columns.
+    subframe_day = (
+        func.to_char(Expense.date, groupByStr)
         if "postgresql" in db.engine.name
         else func.strftime(groupByStr, Expense.date)
     )
+
+    by_subframe_query = Expense.query.filter(
+        Expense.household_id == household_id,
+        Expense.exclude_from_statistics == False,
+    ).group_by(subframe_day)
 
     if "view" in args and args["view"] == 1:
         filterQuery = (
@@ -307,9 +326,8 @@ def getExpenseOverview(args, household_id):
             start = datetime.now(timezone.utc).date() - timedelta(days=stepAgo)
             end = start + timedelta(hours=24)
         elif frame == 1:  # weekly
-            start = datetime.now(timezone.utc).date() - relativedelta(
-                days=7, weekday=calendar.MONDAY, weeks=stepAgo
-            )
+            today = datetime.now(timezone.utc).date()
+            start = today - timedelta(days=today.weekday(), weeks=stepAgo)
             end = start + timedelta(days=7)
         elif frame == 2:  # monthly
             start = thisMonthStart - relativedelta(months=stepAgo)
@@ -336,9 +354,7 @@ def getExpenseOverview(args, household_id):
             "by_subframe": {
                 e.day: (float(e.balance) or 0)
                 for e in by_subframe_query.with_entities(
-                    func.to_char(Expense.date, groupByStr).label("day")
-                    if "postgresql" in db.engine.name
-                    else func.strftime(groupByStr, Expense.date).label("day"),
+                    subframe_day.label("day"),
                     func.sum(Expense.amount * factor).label("balance"),
                 )
                 .filter(*getFilterForStepAgo(stepAgo))
@@ -400,6 +416,7 @@ def updateExpenseCategory(args, id):
     if "merge_category_id" in args and args["merge_category_id"] != id:
         mergeCategory = ExpenseCategory.find_by_id(args["merge_category_id"])
         if mergeCategory:
+            mergeCategory.checkAuthorized()
             category.merge(mergeCategory)
 
     return jsonify(category.obj_to_dict())

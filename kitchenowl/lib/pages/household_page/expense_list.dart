@@ -13,7 +13,7 @@ import 'package:kitchenowl/widgets/chart_pie_current_month.dart';
 import 'package:kitchenowl/widgets/choice_scroll.dart';
 import 'package:kitchenowl/widgets/expense/timeframe_dropdown_button.dart';
 import 'package:kitchenowl/widgets/expense_item.dart';
-import 'package:responsive_builder/responsive_builder.dart';
+import 'package:kitchenowl/helpers/responsive.dart';
 
 class ExpenseListPage extends StatefulWidget {
   const ExpenseListPage({super.key});
@@ -42,6 +42,7 @@ class _ExpensePageState extends State<ExpenseListPage> {
     final cubit = BlocProvider.of<ExpenseListCubit>(context);
 
     return SafeArea(
+      bottom: false,
       child: Scrollbar(
         controller: scrollController,
         child: RefreshIndicator(
@@ -131,11 +132,11 @@ class _ExpensePageState extends State<ExpenseListPage> {
                                   searchAnchor,
                                 ],
                                 children: state.categories
-                                    .sorted((a, b) => state.filter
-                                        .contains(a)
-                                        .hashCode
+                                    .sorted((a, b) => (state.filter.contains(a)
+                                            ? 0
+                                            : 1)
                                         .compareTo(
-                                            state.filter.contains(b).hashCode))
+                                            state.filter.contains(b) ? 0 : 1))
                                     .map((category) {
                                   return Padding(
                                     key: ValueKey(category.id),
@@ -217,7 +218,8 @@ class _ExpensePageState extends State<ExpenseListPage> {
                               onUpdated: cubit.refresh,
                               displayPersonalAmount:
                                   state.sorting == ExpenselistSorting.personal,
-                              locale: householdState.household.language,
+                              currency: householdState.household.currency ??
+                                  householdState.household.language,
                             ),
                           ),
                           removeItemBuilder: (context, expense, animation) =>
@@ -229,7 +231,8 @@ class _ExpensePageState extends State<ExpenseListPage> {
                               onUpdated: cubit.refresh,
                               displayPersonalAmount:
                                   state.sorting == ExpenselistSorting.personal,
-                              locale: householdState.household.language,
+                              currency: householdState.household.currency ??
+                                  householdState.household.language,
                             ),
                           ),
                           items: state.expenses,
@@ -315,7 +318,8 @@ class _ExpensePageState extends State<ExpenseListPage> {
                                         data: state
                                             .expenseOverview[state.sorting]!,
                                         categories: state.categories,
-                                        locale:
+                                        currency: householdState
+                                                .household.currency ??
                                             householdState.household.language,
                                       ),
                                     ),
@@ -336,7 +340,9 @@ class _ExpensePageState extends State<ExpenseListPage> {
                                         Text(
                                           NumberFormat.simpleCurrency(
                                                   locale: householdState
-                                                      .household.language)
+                                                          .household.currency ??
+                                                      householdState
+                                                          .household.language)
                                               .format(
                                             state
                                                 .expenseOverview[state.sorting]!
@@ -401,7 +407,9 @@ class _ExpensePageState extends State<ExpenseListPage> {
                                       data: state.expenseOverview[
                                           ExpenselistSorting.personal]!,
                                       categories: state.categories,
-                                      locale: householdState.household.language,
+                                      currency:
+                                          householdState.household.currency ??
+                                              householdState.household.language,
                                     ),
                                   ),
                                 Expanded(
@@ -421,7 +429,9 @@ class _ExpensePageState extends State<ExpenseListPage> {
                                       Text(
                                         NumberFormat.simpleCurrency(
                                                 locale: householdState
-                                                    .household.language)
+                                                        .household.currency ??
+                                                    householdState
+                                                        .household.language)
                                             .format(
                                           state
                                               .expenseOverview[
@@ -471,6 +481,12 @@ class _ExpensePageState extends State<ExpenseListPage> {
                                 child: const SizedBox(height: 16),
                               ),
                             ...expenseList,
+                            const SliverSafeArea(
+                              top: false,
+                              sliver: SliverToBoxAdapter(
+                                child: SizedBox.shrink(),
+                              ),
+                            ),
                           ],
                         ),
                       ),

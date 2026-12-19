@@ -23,12 +23,16 @@ class ItemPage<T extends Item> extends StatefulWidget {
   final List<Category> categories;
   final bool advancedView;
 
+  /// Shows the item without edit controls (e.g. from the recipe read view).
+  final bool readOnly;
+
   const ItemPage({
     super.key,
     required this.item,
     this.shoppingList,
     this.categories = const [],
     this.advancedView = false,
+    this.readOnly = false,
   });
 
   @override
@@ -50,6 +54,7 @@ class _ItemPageState<T extends Item> extends State<ItemPage<T>> {
       household: context.read<HouseholdCubit>().state.household,
       item: widget.item,
       shoppingList: widget.shoppingList,
+      categories: widget.categories,
     );
   }
 
@@ -58,6 +63,20 @@ class _ItemPageState<T extends Item> extends State<ItemPage<T>> {
     cubit.close();
     descController.dispose();
     super.dispose();
+  }
+
+  Future<void> _addCategory(BuildContext context) async {
+    final name = await showDialog<String>(
+      context: context,
+      builder: (context) => TextDialog(
+        title: AppLocalizations.of(context)!.addCategory,
+        doneText: AppLocalizations.of(context)!.add,
+        hintText: AppLocalizations.of(context)!.name,
+        isInputValid: (s) => s.trim().isNotEmpty,
+      ),
+    );
+    if (name == null || name.trim().isEmpty) return;
+    await cubit.createCategory(name);
   }
 
   @override
@@ -85,7 +104,7 @@ class _ItemPageState<T extends Item> extends State<ItemPage<T>> {
               builder: (context, state) => Text(state.name),
             ),
             actions: [
-              if (!App.isOffline)
+              if (!App.isOffline && !widget.readOnly)
                 ItemPopupMenuButton(
                   item: cubit.item,
                   household: context.read<HouseholdCubit>().state.household,
@@ -111,7 +130,9 @@ class _ItemPageState<T extends Item> extends State<ItemPage<T>> {
                       padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
                       sliver: SliverToBoxAdapter(
                         child: TextField(
-                          autofocus: true,
+                          autofocus: !widget.readOnly,
+                          readOnly: widget.readOnly,
+                          showCursor: widget.readOnly ? false : null,
                           controller: descController,
                           onChanged: (s) => cubit.setDescription(s),
                           textCapitalization: TextCapitalization.sentences,
@@ -143,8 +164,8 @@ class _ItemPageState<T extends Item> extends State<ItemPage<T>> {
                     bloc: cubit,
                     buildWhen: (prev, curr) =>
                         prev.description != curr.description,
-                    builder: (context, state) => (widget.item
-                                is ItemWithDescription &&
+                    builder: (context, state) => (!widget.readOnly &&
+                            widget.item is ItemWithDescription &&
                             ItemDescriptionParser.getSuggestions(
                                     state.description)
                                 .isNotEmpty)
@@ -172,31 +193,39 @@ class _ItemPageState<T extends Item> extends State<ItemPage<T>> {
                           )
                         : SliverToBoxAdapter(),
                   ),
-                  if (widget.item is! RecipeItem)
-                    SliverPadding(
-                      padding: EdgeInsets.only(
-                        top: (widget.item is ItemWithDescription) ? 8 : 16,
-                        bottom: (widget.advancedView) ? 8 : 16,
-                        left: 16,
-                        right: 16,
-                      ),
-                      sliver: SliverList(
-                        delegate: SliverChildListDelegate(
-                          [
-                            Text(
-                              AppLocalizations.of(context)!.category,
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child:
-                                      BlocBuilder<ItemEditCubit, ItemEditState>(
-                                    bloc: cubit,
-                                    buildWhen: (prev, curr) =>
-                                        prev.category != curr.category,
-                                    builder: (context, state) =>
-                                        DropdownButton<Category?>(
+                  SliverPadding(
+                    padding: EdgeInsets.only(
+                      top: (widget.item is ItemWithDescription) ? 8 : 16,
+                      bottom: (widget.advancedView) ? 8 : 16,
+                      left: 16,
+                      right: 16,
+                    ),
+                    sliver: SliverList(
+                      delegate: SliverChildListDelegate(
+                        [
+                          Text(
+                            AppLocalizations.of(context)!.category,
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                          Row(
+                            children: [
+                              Expanded(
+                                child:
+                                    BlocBuilder<ItemEditCubit, ItemEditState>(
+                                  bloc: cubit,
+                                  buildWhen: (prev, curr) =>
+                                      prev.category != curr.category ||
+                                      prev.categories != curr.categories,
+                                  builder: (context, state) {
+                                    // The selected category must be an entry of
+                                    // the list, also while the list is loading.
+                                    final categories = [...state.categories];
+                                    if (state.category != null &&
+                                        !categories.contains(state.category)) {
+                                      categories.insert(0, state.category!);
+                                    }
+
+                                    return DropdownButton<Category?>(
                                       value: state.category,
                                       isExpanded: true,
                                       items: [
@@ -206,54 +235,65 @@ class _ItemPageState<T extends Item> extends State<ItemPage<T>> {
                                             AppLocalizations.of(context)!.none,
                                           ),
                                         ),
-                                        for (final e in widget.categories)
+                                        for (final e in categories)
                                           DropdownMenuItem(
                                             value: e,
                                             child: Text(e.name),
                                           ),
                                       ],
-                                      onChanged: !App.isOffline
-                                          ? cubit.setCategory
-                                          : null,
-                                    ),
-                                  ),
+                                      onChanged:
+                                          !App.isOffline && !widget.readOnly
+                                              ? cubit.setCategory
+                                              : null,
+                                    );
+                                  },
                                 ),
-                              ],
-                            ),
-                            if (widget.item is ShoppinglistItem)
-                              ListTile(
-                                contentPadding: EdgeInsets.zero,
-                                title: Text(
-                                  AppLocalizations.of(context)!.addedBy(context
-                                          .read<HouseholdCubit>()
-                                          .state
-                                          .household
-                                          .member
-                                          ?.firstWhereOrNull(
-                                            (e) =>
-                                                e.id ==
-                                                (widget.item
-                                                        as ShoppinglistItem)
-                                                    .createdById,
-                                          )
-                                          ?.name ??
-                                      AppLocalizations.of(context)!.other),
-                                ),
-                                trailing: (widget.item as ShoppinglistItem)
-                                            .createdAt !=
-                                        null
-                                    ? Text(
-                                        DateFormat.yMMMEd().add_jm().format(
-                                              (widget.item as ShoppinglistItem)
-                                                  .createdAt!,
-                                            ),
-                                      )
-                                    : null,
                               ),
-                          ],
-                        ),
+                              if (!App.isOffline &&
+                                  !widget.readOnly &&
+                                  context.readOrNull<HouseholdCubit>() !=
+                                      null)
+                                IconButton(
+                                  icon: const Icon(Icons.add),
+                                  tooltip:
+                                      AppLocalizations.of(context)!.addCategory,
+                                  onPressed: () => _addCategory(context),
+                                ),
+                            ],
+                          ),
+                          if (widget.item is ShoppinglistItem)
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(
+                                AppLocalizations.of(context)!.addedBy(context
+                                        .read<HouseholdCubit>()
+                                        .state
+                                        .household
+                                        .member
+                                        ?.firstWhereOrNull(
+                                          (e) =>
+                                              e.id ==
+                                              (widget.item as ShoppinglistItem)
+                                                  .createdById,
+                                        )
+                                        ?.name ??
+                                    AppLocalizations.of(context)!.other),
+                              ),
+                              trailing:
+                                  (widget.item as ShoppinglistItem).createdAt !=
+                                          null
+                                      ? Text(
+                                          DateFormat.yMMMEd().add_jm().format(
+                                                (widget.item as ShoppinglistItem)
+                                                    .createdAt!,
+                                              ),
+                                        )
+                                      : null,
+                            ),
+                        ],
                       ),
                     ),
+                  ),
                   if (widget.advancedView)
                     BlocBuilder<ItemEditCubit, ItemEditState>(
                       bloc: cubit,
@@ -261,7 +301,7 @@ class _ItemPageState<T extends Item> extends State<ItemPage<T>> {
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         sliver: SliverList(
                           delegate: SliverChildListDelegate([
-                            if (!App.isOffline)
+                            if (!App.isOffline && !widget.readOnly)
                               ItemWrapMenu(
                                 item: cubit.item,
                                 household: context

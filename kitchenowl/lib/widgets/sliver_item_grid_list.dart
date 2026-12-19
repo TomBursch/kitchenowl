@@ -26,6 +26,9 @@ class SliverItemGridList<T extends Item> extends StatelessWidget {
   final ShoppingListStyle shoppingListStyle;
   final EdgeInsetsGeometry padding;
 
+  /// Opens the item page on long press without edit controls (recipe view).
+  final bool readOnlyItemPage;
+
   const SliverItemGridList({
     super.key,
     this.onRefresh,
@@ -39,6 +42,7 @@ class SliverItemGridList<T extends Item> extends StatelessWidget {
     this.extraOption,
     this.shoppingListStyle = const ShoppingListStyle(),
     this.padding = const EdgeInsets.symmetric(horizontal: 16),
+    this.readOnlyItemPage = false,
   });
 
   @override
@@ -135,6 +139,7 @@ class SliverItemGridList<T extends Item> extends StatelessWidget {
           shoppingList: shoppingList,
           categories: categories ?? const [],
           advancedView: shoppingListStyle.advancedItemView,
+          readOnly: readOnlyItemPage,
         );
         final householdCubit = context.readOrNull<HouseholdCubit>();
         if (householdCubit != null)

@@ -6,9 +6,9 @@ import 'package:kitchenowl/app.dart';
 import 'package:kitchenowl/cubits/auth_cubit.dart';
 import 'package:kitchenowl/cubits/recipe_cubit.dart';
 import 'package:kitchenowl/enums/update_enum.dart';
+import 'package:kitchenowl/helpers/recipe_category_groups.dart';
 import 'package:kitchenowl/helpers/share.dart';
 import 'package:kitchenowl/models/household.dart';
-import 'package:kitchenowl/models/item.dart';
 import 'package:kitchenowl/models/recipe.dart';
 import 'package:kitchenowl/models/shoppinglist.dart';
 import 'package:kitchenowl/pages/recipe_add_update_page.dart';
@@ -47,6 +47,9 @@ class RecipePage extends StatefulWidget {
 class _RecipePageState extends State<RecipePage> {
   late RecipeCubit cubit;
 
+  /// Show the ingredients in sections by category (true) or as one flat grid.
+  bool groupByCategory = true;
+
   @override
   void initState() {
     super.initState();
@@ -61,6 +64,47 @@ class _RecipePageState extends State<RecipePage> {
   void dispose() {
     cubit.close();
     super.dispose();
+  }
+
+  List<Widget> _ingredientSlivers(RecipeState state, bool optional) {
+    final items = state.dynamicRecipe.items
+        .where((e) => e.optional == optional)
+        .toList();
+
+    if (!groupByCategory) {
+      return [
+        SliverItemGridList(
+          items: items,
+          selected: (item) => state.selectedItems.contains(item.name),
+          onPressed: Nullable(cubit.itemSelected),
+          readOnlyItemPage: true,
+        ),
+      ];
+    }
+
+    final groups = groupItemsByCategory(items);
+
+    return [
+      for (final group in groups) ...[
+        if (group.key != null || groups.length > 1)
+          SliverPadding(
+            padding: const EdgeInsets.all(16),
+            sliver: SliverToBoxAdapter(
+              child: Text(
+                group.key?.name ??
+                    AppLocalizations.of(context)!.uncategorized,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
+          ),
+        SliverItemGridList(
+          items: group.value,
+          selected: (item) => state.selectedItems.contains(item.name),
+          onPressed: Nullable(cubit.itemSelected),
+          readOnlyItemPage: true,
+        ),
+      ],
+    ];
   }
 
   @override
@@ -229,15 +273,7 @@ class _RecipePageState extends State<RecipePage> {
                     ),
                   ),
                 if (state.recipe.items.where((e) => !e.optional).isNotEmpty)
-                  SliverItemGridList(
-                    items: state.dynamicRecipe.items
-                        .where((e) => !e.optional)
-                        .toList(),
-                    selected: (item) => state.selectedItems.contains(item.name),
-                    onPressed: Nullable(cubit.itemSelected),
-                    onLongPressed:
-                        const Nullable<void Function(RecipeItem)>.empty(),
-                  ),
+                  ..._ingredientSlivers(state, false),
                 if (state.recipe.items.where((e) => e.optional).isNotEmpty)
                   SliverPadding(
                     padding: const EdgeInsets.all(16),
@@ -249,15 +285,7 @@ class _RecipePageState extends State<RecipePage> {
                     ),
                   ),
                 if (state.recipe.items.where((e) => e.optional).isNotEmpty)
-                  SliverItemGridList(
-                    items: state.dynamicRecipe.items
-                        .where((e) => e.optional)
-                        .toList(),
-                    selected: (item) => state.selectedItems.contains(item.name),
-                    onPressed: Nullable(cubit.itemSelected),
-                    onLongPressed:
-                        const Nullable<void Function(RecipeItem)>.empty(),
-                  ),
+                  ..._ingredientSlivers(state, true),
               ]),
               footer: Container(
                 color: Theme.of(context).colorScheme.surface,
@@ -485,6 +513,28 @@ class _RecipePageState extends State<RecipePage> {
                       imageHash: state.recipe.imageHash,
                       popValue: () => cubit.state.updateState,
                       actions: (isCollapsed) => [
+                        if (state.recipe.items.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: LoadingIconButton(
+                              tooltip: AppLocalizations.of(context)!.category,
+                              variant: state.recipe.image == null ||
+                                      state.recipe.image!.isEmpty ||
+                                      isCollapsed
+                                  ? LoadingIconButtonVariant.standard
+                                  : LoadingIconButtonVariant.filledTonal,
+                              onPressed: () async {
+                                setState(() {
+                                  groupByCategory = !groupByCategory;
+                                });
+                              },
+                              icon: Icon(
+                                groupByCategory
+                                    ? Icons.category_outlined
+                                    : Icons.view_agenda_outlined,
+                              ),
+                            ),
+                          ),
                         if (state.recipe.visibility != RecipeVisibility.private)
                           Padding(
                             padding: const EdgeInsets.only(right: 8),

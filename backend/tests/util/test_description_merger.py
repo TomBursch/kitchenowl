@@ -38,6 +38,13 @@ import app.util.description_merger as description_merger
         ("", "1 2 3", "1x, 1 2 3"),
         ("1 2 3", "", "1 2 3, 1x"),
         ("0.2 500g pk", "0.2 500g pk", "0.4 500g pk"),
+        ("½ pcs", "1 pcs", "1.5 pcs"),
+        ("1½ pcs", "1½ pcs", "3 pcs"),
+        ("1 ½ pcs", "1½ pcs", "3 pcs"),
+        ("1½ pcs", "4 pcs", "5.5 pcs"),
+        ("7½ g", "5 g", "12.5g"),
+        ("1⅓", "1⅔", "3"),
+        ("500g,1½ pcs", "1 pcs", "500g, 2.5 pcs"),
     ],
 )
 def testDescriptionMerge(des, added, result):
@@ -45,7 +52,15 @@ def testDescriptionMerge(des, added, result):
 
 
 @pytest.mark.parametrize(
-    "input,result", [("½", "0.5"), ("1/2", "0.5"), ("500/1000", "0.5")]
+    "input,result",
+    [
+        ("½", "0.5"),
+        ("1/2", "0.5"),
+        ("500/1000", "0.5"),
+        ("1½", "1.5"),
+        ("1 ½", "1.5"),
+        ("10¼", "10.25"),
+    ],
 )
 def testClean(input, result):
     assert description_merger.clean(input) == result

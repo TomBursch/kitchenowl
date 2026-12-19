@@ -3,6 +3,8 @@ from lark import Lark, Transformer, Tree, Token
 from lark.visitors import Interpreter
 import re
 
+from app.util.unicode_fractions import replace_unicode_fractions
+
 grammar = r"""
 start: ","* item (","+ item)*
 
@@ -124,30 +126,7 @@ def merge(description: str, added: str) -> str:
 
 
 def clean(input: str) -> str:
-    input = re.sub(
-        r"¼|½|¾|⅐|⅑|⅒|⅓|⅔|⅕|⅖|⅗|⅘|⅙|⅚|⅛|⅜|⅝|⅞",
-        lambda match: {
-            "¼": "0.25",
-            "½": "0.5",
-            "¾": "0.75",
-            "⅐": "0.142857142857",
-            "⅑": "0.111111111111",
-            "⅒": "0.1",
-            "⅓": "0.333333333333",
-            "⅔": "0.666666666667",
-            "⅕": "0.2",
-            "⅖": "0.4",
-            "⅗": "0.6",
-            "⅘": "0.8",
-            "⅙": "0.166666666667",
-            "⅚": "0.833333333333",
-            "⅛": "0.125",
-            "⅜": "0.375",
-            "⅝": "0.625",
-            "⅞": "0.875",
-        }.get(match.group(), match.group()),
-        input,
-    )
+    input = replace_unicode_fractions(input)
 
     # replace 1/2 with .5
     input = re.sub(

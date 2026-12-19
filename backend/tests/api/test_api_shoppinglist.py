@@ -121,3 +121,101 @@ def test_shoppinglist_locations_invalid(
         f"/api/shoppinglist/{shoppinglist_id}", json={"locations": [location]}
     )
     assert response.status_code == 400
+
+
+def _get_lists(client, household_id):
+    response = client.get(f"/api/household/{household_id}/shoppinglist")
+    assert response.status_code == 200
+    return response.get_json()
+
+
+def _add_list(client, household_id, name):
+    response = client.post(
+        f"/api/household/{household_id}/shoppinglist", json={"name": name}
+    )
+    assert response.status_code == 200
+    return response.get_json()["id"]
+
+
+def test_shoppinglist_new_list_is_appended(
+    user_client_with_household, household_id, shoppinglist_id
+):
+    new_id = _add_list(user_client_with_household, household_id, "Second")
+    data = _get_lists(user_client_with_household, household_id)
+    assert [s["id"] for s in data] == [shoppinglist_id, new_id]
+    assert all("ordering" in s for s in data)
+    assert data[0]["ordering"] < data[1]["ordering"]
+
+
+def test_shoppinglist_reorder(
+    user_client_with_household, household_id, shoppinglist_id
+):
+    second_id = _add_list(user_client_with_household, household_id, "Second")
+    third_id = _add_list(user_client_with_household, household_id, "Third")
+    data = _get_lists(user_client_with_household, household_id)
+    assert [s["id"] for s in data] == [shoppinglist_id, second_id, third_id]
+
+    response = user_client_with_household.post(
+        f"/api/household/{household_id}/shoppinglist/reorder",
+        json={"ids": [third_id, second_id, shoppinglist_id]},
+    )
+    assert response.status_code == 200
+    assert response.get_json() == {"msg": "DONE"}
+
+    data = _get_lists(user_client_with_household, household_id)
+    assert [s["id"] for s in data] == [third_id, second_id, shoppinglist_id]
+    assert [s["ordering"] for s in data] == [0, 1, 2]
+
+
+def test_shoppinglist_reorder_invalid(
+    user_client_with_household, household_id, shoppinglist_id
+):
+    second_id = _add_list(user_client_with_household, household_id, "Second")
+
+    # A second household with its own list
+    response = user_client_with_household.post(
+        "/api/household", json={"name": "otherhousehold"}
+    )
+    assert response.status_code == 200
+    other_household_id = response.get_json()["id"]
+    other_list_id = _get_lists(user_client_with_household, other_household_id)[0]["id"]
+
+    invalid_bodies = [
+        # missing id
+        [shoppinglist_id],
+        # duplicate id
+        [shoppinglist_id, shoppinglist_id],
+        [shoppinglist_id, second_id, second_id],
+        # list of another household
+        [shoppinglist_id, other_list_id],
+        [shoppinglist_id, second_id, other_list_id],
+        # nonexistent id
+        [shoppinglist_id, 999999],
+    ]
+    for ids in invalid_bodies:
+        response = user_client_with_household.post(
+            f"/api/household/{household_id}/shoppinglist/reorder", json={"ids": ids}
+        )
+        assert response.status_code == 400, ids
+
+    # Order is unchanged after the rejected requests
+    data = _get_lists(user_client_with_household, household_id)
+    assert [s["id"] for s in data] == [shoppinglist_id, second_id]
+
+
+def test_shoppinglist_new_list_after_reorder_is_appended(
+    user_client_with_household, household_id, shoppinglist_id
+):
+    second_id = _add_list(user_client_with_household, household_id, "Second")
+    response = user_client_with_household.post(
+        f"/api/household/{household_id}/shoppinglist/reorder",
+        json={"ids": [second_id, shoppinglist_id]},
+    )
+    assert response.status_code == 200
+
+    third_id = _add_list(user_client_with_household, household_id, "Third")
+    data = _get_lists(user_client_with_household, household_id)
+    assert [s["id"] for s in data] == [second_id, shoppinglist_id, third_id]
+    orderings = [s["ordering"] for s in data]
+    assert orderings == sorted(orderings)
+    assert len(set(orderings)) == 3

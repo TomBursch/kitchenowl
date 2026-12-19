@@ -58,6 +58,9 @@ class Household(Model):
             "Shoppinglist",
             back_populates="household",
             cascade="all, delete-orphan",
+            # shoppinglists[0] is the default list, so keep the oldest first
+            # (the manual order is applied by Shoppinglist.all_from_household)
+            order_by="Shoppinglist.id",
         ),
     )
     categories: Mapped[List["Category"]] = cast(

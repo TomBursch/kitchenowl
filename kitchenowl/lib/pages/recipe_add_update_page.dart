@@ -280,6 +280,11 @@ class _AddUpdateRecipePageState extends State<AddUpdateRecipePage> {
                                   children: [
                                     Expanded(
                                       child: SegmentedButton(
+                                        showSelectedIcon: false,
+                                        style: SegmentedButton.styleFrom(
+                                          visualDensity: VisualDensity.compact,
+                                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                                        ),
                                         selected: {state.visibility},
                                         segments: [
                                           ButtonSegment(

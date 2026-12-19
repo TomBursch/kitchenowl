@@ -239,6 +239,14 @@ class HouseholdUpdateCubit
     return res;
   }
 
+  Future<bool> setDefaultShoppingList(ShoppingList shoppingList) async {
+    final res =
+        await ApiService.getInstance().setDefaultShoppingList(shoppingList);
+    refresh();
+
+    return res;
+  }
+
   Future<bool> deleteCategory(Category category) async {
     final res = await ApiService.getInstance().deleteCategory(category);
     refresh();

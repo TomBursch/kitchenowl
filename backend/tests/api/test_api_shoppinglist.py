@@ -219,3 +219,132 @@ def test_shoppinglist_new_list_after_reorder_is_appended(
     orderings = [s["ordering"] for s in data]
     assert orderings == sorted(orderings)
     assert len(set(orderings)) == 3
+
+
+def _default_ids(client, household_id):
+    return [s["id"] for s in _get_lists(client, household_id) if s["is_default"]]
+
+
+def test_shoppinglist_new_household_has_default(
+    user_client_with_household, household_id, shoppinglist_id
+):
+    assert _default_ids(user_client_with_household, household_id) == [
+        shoppinglist_id
+    ]
+    second_id = _add_list(user_client_with_household, household_id, "Second")
+    lists = {s["id"]: s for s in _get_lists(user_client_with_household, household_id)}
+    assert lists[second_id]["is_default"] is False
+
+    response = user_client_with_household.delete(f"/api/shoppinglist/{shoppinglist_id}")
+    assert response.status_code == 400
+
+
+def test_shoppinglist_set_default(
+    user_client_with_household, household_id, shoppinglist_id
+):
+    second_id = _add_list(user_client_with_household, household_id, "Second")
+
+    response = user_client_with_household.post(f"/api/shoppinglist/{second_id}/default")
+    assert response.status_code == 200
+    data = response.get_json()
+    assert data["id"] == second_id
+    assert data["is_default"] is True
+    assert _default_ids(user_client_with_household, household_id) == [second_id]
+
+    # Setting it again changes nothing
+    response = user_client_with_household.post(f"/api/shoppinglist/{second_id}/default")
+    assert response.status_code == 200
+    assert _default_ids(user_client_with_household, household_id) == [second_id]
+
+    # The new default is protected, the old one can be deleted
+    response = user_client_with_household.delete(f"/api/shoppinglist/{second_id}")
+    assert response.status_code == 400
+    response = user_client_with_household.delete(f"/api/shoppinglist/{shoppinglist_id}")
+    assert response.status_code == 200
+    assert [s["id"] for s in _get_lists(user_client_with_household, household_id)] == [
+        second_id
+    ]
+
+
+def test_shoppinglist_set_default_not_found(user_client_with_household):
+    response = user_client_with_household.post("/api/shoppinglist/999999/default")
+    assert response.status_code == 404
+
+
+def test_shoppinglist_default_falls_back_to_lowest_id(
+    user_client_with_household, household_id, shoppinglist_id
+):
+    from app import db
+    from app.models import Shoppinglist
+
+    second_id = _add_list(user_client_with_household, household_id, "Second")
+    # Data without any flagged list (e.g. lists created before the flag existed)
+    for shoppinglist in Shoppinglist.all_from_household(household_id):
+        shoppinglist.is_default = False
+    db.session.commit()
+
+    assert Shoppinglist.getDefault(household_id).id == shoppinglist_id
+    assert Shoppinglist.find_by_id(shoppinglist_id).isDefault()
+    assert not Shoppinglist.find_by_id(second_id).isDefault()
+    response = user_client_with_household.delete(f"/api/shoppinglist/{shoppinglist_id}")
+    assert response.status_code == 400
+    response = user_client_with_household.delete(f"/api/shoppinglist/{second_id}")
+    assert response.status_code == 200
+
+
+def test_shoppinglist_set_default_non_member(
+    user_client_with_household, household_id, shoppinglist_id
+):
+    # A second household the user leaves afterwards
+    response = user_client_with_household.post(
+        "/api/household", json={"name": "otherhousehold"}
+    )
+    assert response.status_code == 200
+    other_household_id = response.get_json()["id"]
+    other_default_id = _get_lists(user_client_with_household, other_household_id)[0][
+        "id"
+    ]
+    other_second_id = _add_list(
+        user_client_with_household, other_household_id, "Other second"
+    )
+
+    user_id = user_client_with_household.get("/api/user").get_json()["id"]
+    response = user_client_with_household.delete(
+        f"/api/household/{other_household_id}/member/{user_id}"
+    )
+    assert response.status_code == 200
+
+    response = user_client_with_household.post(
+        f"/api/shoppinglist/{other_second_id}/default"
+    )
+    assert response.status_code == 403
+
+    from app.models import Shoppinglist
+
+    assert Shoppinglist.getDefault(other_household_id).id == other_default_id
+    # The user's own household is untouched
+    assert _default_ids(user_client_with_household, household_id) == [
+        shoppinglist_id
+    ]
+
+
+def test_household_reports_flagged_default_list(
+    user_client_with_household, household_id, shoppinglist_id
+):
+    def reported_default_id():
+        response = user_client_with_household.get(f"/api/household/{household_id}")
+        assert response.status_code == 200
+        return response.get_json()["default_shopping_list"]["id"]
+
+    second_id = _add_list(user_client_with_household, household_id, "Second")
+    assert reported_default_id() == shoppinglist_id
+
+    response = user_client_with_household.post(f"/api/shoppinglist/{second_id}/default")
+    assert response.status_code == 200
+    assert reported_default_id() == second_id
+
+    response = user_client_with_household.post(
+        f"/api/shoppinglist/{shoppinglist_id}/default"
+    )
+    assert response.status_code == 200
+    assert reported_default_id() == shoppinglist_id

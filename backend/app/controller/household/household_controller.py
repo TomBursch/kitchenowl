@@ -82,7 +82,7 @@ def addHousehold(args):
             member.user_id = uid
             member.save()
 
-    Shoppinglist(name="Default", household_id=household.id).save()
+    Shoppinglist(name="Default", household_id=household.id, is_default=True).save()
 
     if household.language:
         gevent.spawn(importLanguage, household.id, household.language, True)

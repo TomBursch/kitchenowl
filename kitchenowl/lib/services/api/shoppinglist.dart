@@ -73,6 +73,18 @@ extension ShoppinglistApi on ApiService {
     return res.statusCode == 200;
   }
 
+  /// Makes [shoppingList] the default list of its household.
+  Future<bool> setDefaultShoppingList(
+    ShoppingList shoppingList,
+  ) async {
+    final res = await post(
+      '${route(shoppinglist: shoppingList)}/default',
+      jsonEncode({}),
+    );
+
+    return res.statusCode == 200;
+  }
+
   Future<bool> deleteShoppingList(
     ShoppingList shoppingList,
   ) async {

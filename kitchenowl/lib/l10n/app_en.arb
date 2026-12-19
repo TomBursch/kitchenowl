@@ -916,6 +916,7 @@
   "shoppingListLocationsEmpty": "No locations yet. Add the stores where you use this shopping list, e.g. every branch of your supermarket.",
   "shoppingListStyle": "Shopping list style",
   "shoppingLists": "Shopping lists",
+  "shoppingListSetDefault": "Set as default",
   "shoppingListSortAlphabetically": "Sort alphabetically",
   "showPastPlans": "Show all plans",
   "signInWith": "Sign in with {provider}",

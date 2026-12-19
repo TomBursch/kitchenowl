@@ -10,12 +10,17 @@ class ShoppingList extends Model {
   final List<ItemWithDescription> recentItems;
   final List<ShoppingListLocation> locations;
 
+  /// Manual position within the household (lower comes first). Set by the
+  /// server, lists arrive already sorted by it.
+  final int ordering;
+
   const ShoppingList({
     this.id,
     required this.name,
     this.items = const [],
     this.recentItems = const [],
     this.locations = const [],
+    this.ordering = 0,
   });
 
   factory ShoppingList.fromJson(Map<String, dynamic> map) {
@@ -40,6 +45,7 @@ class ShoppingList extends Model {
       items: items,
       recentItems: recentItems,
       locations: locations,
+      ordering: map['ordering'] ?? 0,
     );
   }
 
@@ -48,6 +54,7 @@ class ShoppingList extends Model {
     List<ShoppinglistItem>? items,
     List<ItemWithDescription>? recentItems,
     List<ShoppingListLocation>? locations,
+    int? ordering,
   }) =>
       ShoppingList(
         id: id,
@@ -55,10 +62,12 @@ class ShoppingList extends Model {
         items: items ?? this.items,
         recentItems: recentItems ?? this.recentItems,
         locations: locations ?? this.locations,
+        ordering: ordering ?? this.ordering,
       );
 
   @override
-  List<Object?> get props => [id, name, items, recentItems, locations];
+  List<Object?> get props =>
+      [id, name, items, recentItems, locations, ordering];
 
   @override
   Map<String, dynamic> toJson() => {
@@ -74,6 +83,7 @@ class ShoppingList extends Model {
   Map<String, dynamic> toJsonWithId() => toJsonWithLocations()
     ..addAll({
       "id": id,
+      "ordering": ordering,
       "items": items.map((e) => e.toJsonWithId()).toList(),
       "recentItems": recentItems.map((e) => e.toJsonWithId()).toList(),
     });

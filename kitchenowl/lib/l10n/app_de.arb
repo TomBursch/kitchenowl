@@ -531,6 +531,7 @@
   "shoppingListLocationsEmpty": "Noch keine Standorte. Füge die Geschäfte hinzu, in denen du diese Einkaufsliste nutzt, z. B. alle Filialen deines Supermarkts.",
   "shoppingListStyle": "Einkaufslisten-Stil",
   "shoppingLists": "Einkaufslisten",
+  "shoppingListSortAlphabetically": "Alphabetisch sortieren",
   "showPastPlans": "Zeig alle Pläne",
   "signInWith": "Mit {provider} anmelden",
   "signup": "Registrieren",

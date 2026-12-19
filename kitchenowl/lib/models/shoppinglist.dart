@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:collection/collection.dart';
 import 'package:kitchenowl/models/item.dart';
 import 'package:kitchenowl/models/model.dart';
 
@@ -10,12 +11,22 @@ class ShoppingList extends Model {
   final List<ItemWithDescription> recentItems;
   final List<ShoppingListLocation> locations;
 
+  /// Manual position within the household (lower comes first). Set by the
+  /// server, lists arrive already sorted by it.
+  final int ordering;
+
+  /// Default list of the household (start list, cannot be deleted). Set by
+  /// the server; older servers do not send it, see [defaultOf].
+  final bool isDefault;
+
   const ShoppingList({
     this.id,
     required this.name,
     this.items = const [],
     this.recentItems = const [],
     this.locations = const [],
+    this.ordering = 0,
+    this.isDefault = false,
   });
 
   factory ShoppingList.fromJson(Map<String, dynamic> map) {
@@ -40,14 +51,26 @@ class ShoppingList extends Model {
       items: items,
       recentItems: recentItems,
       locations: locations,
+      ordering: map['ordering'] ?? 0,
+      isDefault: map['is_default'] ?? false,
     );
   }
+
+  /// The default list among [shoppingLists]: the flagged one, or the lowest
+  /// id if none is flagged (servers without the flag).
+  static ShoppingList? defaultOf(Iterable<ShoppingList> shoppingLists) =>
+      shoppingLists.firstWhereOrNull((e) => e.isDefault) ??
+      shoppingLists
+          .sorted((a, b) => (a.id ?? 0).compareTo(b.id ?? 0))
+          .firstOrNull;
 
   ShoppingList copyWith({
     String? name,
     List<ShoppinglistItem>? items,
     List<ItemWithDescription>? recentItems,
     List<ShoppingListLocation>? locations,
+    int? ordering,
+    bool? isDefault,
   }) =>
       ShoppingList(
         id: id,
@@ -55,10 +78,13 @@ class ShoppingList extends Model {
         items: items ?? this.items,
         recentItems: recentItems ?? this.recentItems,
         locations: locations ?? this.locations,
+        ordering: ordering ?? this.ordering,
+        isDefault: isDefault ?? this.isDefault,
       );
 
   @override
-  List<Object?> get props => [id, name, items, recentItems, locations];
+  List<Object?> get props =>
+      [id, name, items, recentItems, locations, ordering, isDefault];
 
   @override
   Map<String, dynamic> toJson() => {
@@ -74,6 +100,8 @@ class ShoppingList extends Model {
   Map<String, dynamic> toJsonWithId() => toJsonWithLocations()
     ..addAll({
       "id": id,
+      "ordering": ordering,
+      "is_default": isDefault,
       "items": items.map((e) => e.toJsonWithId()).toList(),
       "recentItems": recentItems.map((e) => e.toJsonWithId()).toList(),
     });

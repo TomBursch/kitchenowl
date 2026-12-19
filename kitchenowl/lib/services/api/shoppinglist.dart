@@ -59,6 +59,32 @@ extension ShoppinglistApi on ApiService {
     return res.statusCode == 200;
   }
 
+  /// Sets the manual order of all shopping lists of the household.
+  /// [shoppingLists] must contain every list of the household.
+  Future<bool> reorderShoppingLists(
+    Household household,
+    List<ShoppingList> shoppingLists,
+  ) async {
+    final res = await post(
+      '${route(household: household)}/reorder',
+      jsonEncode({'ids': shoppingLists.map((e) => e.id).nonNulls.toList()}),
+    );
+
+    return res.statusCode == 200;
+  }
+
+  /// Makes [shoppingList] the default list of its household.
+  Future<bool> setDefaultShoppingList(
+    ShoppingList shoppingList,
+  ) async {
+    final res = await post(
+      '${route(shoppinglist: shoppingList)}/default',
+      jsonEncode({}),
+    );
+
+    return res.statusCode == 200;
+  }
+
   Future<bool> deleteShoppingList(
     ShoppingList shoppingList,
   ) async {

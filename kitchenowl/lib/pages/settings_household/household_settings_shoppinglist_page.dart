@@ -5,11 +5,13 @@ import 'package:kitchenowl/kitchenowl.dart';
 import 'package:kitchenowl/models/shoppinglist.dart';
 import 'package:kitchenowl/pages/settings_household/household_settings_shoppinglist_locations_page.dart';
 import 'package:kitchenowl/widgets/dismissible_card.dart';
+import 'package:reorderables/reorderables.dart';
 import 'package:sliver_tools/sliver_tools.dart';
 
 enum _ShoppinglistAction {
   rename,
   locations,
+  setDefault,
   delete;
 }
 
@@ -49,6 +51,20 @@ class HouseholdSettingsShoppinglistPage extends StatelessWidget {
             title: Text(AppLocalizations.of(context)!.shoppingLists),
             actions: [
               IconButton(
+                icon: const Icon(Icons.sort_by_alpha_rounded),
+                tooltip:
+                    AppLocalizations.of(context)!.shoppingListSortAlphabetically,
+                onPressed: () async {
+                  final ok = await BlocProvider.of<HouseholdUpdateCubit>(context)
+                      .sortShoppingListsAlphabetically();
+                  if (!ok && context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(AppLocalizations.of(context)!.error)),
+                    );
+                  }
+                },
+              ),
+              IconButton(
                 icon: const Icon(Icons.add),
                 tooltip: AppLocalizations.of(context)!.addShoppingList,
                 onPressed: () async {
@@ -84,107 +100,143 @@ class HouseholdSettingsShoppinglistPage extends StatelessWidget {
                   );
                 }
 
-                return SliverList(
-                  delegate: SliverChildBuilderDelegate(
+                // The default list cannot be deleted. It is flagged by the
+                // server (fallback: lowest id) and can be anywhere in the order.
+                final defaultId =
+                    ShoppingList.defaultOf(state.shoppingLists)?.id;
+
+                return ReorderableSliverList(
+                  onReorder: (oldIndex, newIndex) async {
+                    final ok = await BlocProvider.of<HouseholdUpdateCubit>(
+                            context)
+                        .reorderShoppingList(oldIndex, newIndex);
+                    if (!ok && context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                            content: Text(AppLocalizations.of(context)!.error)),
+                      );
+                    }
+                  },
+                  buildDraggableFeedback: (_, c, w) => ConstrainedBox(
+                    constraints: c,
+                    child: w,
+                  ),
+                  delegate: ReorderableSliverChildBuilderDelegate(
                     childCount: state.shoppingLists.length,
-                    (context, i) => DismissibleCard(
-                      key: ValueKey<String>(
-                        state.shoppingLists.elementAt(i).name,
-                      ),
-                      isDismissable: i != 0,
-                      confirmDismiss: (direction) async =>
-                          await confirmDeleteShoppingList(
-                              context, state.shoppingLists.elementAt(i)),
-                      onDismissed: (direction) {
-                        BlocProvider.of<HouseholdUpdateCubit>(context)
-                            .deleteShoppingList(
-                          state.shoppingLists.elementAt(i),
-                        );
-                      },
-                      title: Text(
-                        state.shoppingLists.elementAt(i).name,
-                      ),
-                      subtitle: _buildSubtitle(
-                        context,
-                        state.shoppingLists.elementAt(i),
-                        i == 0,
-                      ),
-                      onTap: () async {
-                        _handleAction(
+                    (context, i) {
+                      final shoppingList = state.shoppingLists.elementAt(i);
+                      final isDefault = shoppingList.id == defaultId;
+
+                      return DismissibleCard(
+                        key: ValueKey<int?>(shoppingList.id),
+                        isDismissable: !isDefault,
+                        confirmDismiss: (direction) async =>
+                            await confirmDeleteShoppingList(
+                                context, shoppingList),
+                        onDismissed: (direction) {
+                          BlocProvider.of<HouseholdUpdateCubit>(context)
+                              .deleteShoppingList(shoppingList);
+                        },
+                        title: Text(shoppingList.name),
+                        subtitle: _buildSubtitle(
                           context,
-                          state.shoppingLists,
-                          i,
-                          await showKitchenOwlBottomSheet(
-                            context: context,
-                            showDragHandle: true,
-                            builder: (context) => SafeArea(
-                              child: Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 8),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    Padding(
-                                      padding: const EdgeInsets.all(8),
-                                      child: Text(
-                                        state.shoppingLists.elementAt(i).name,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .titleLarge,
+                          shoppingList,
+                          isDefault,
+                        ),
+                        displayDraggable: true,
+                        onTap: () async {
+                          _handleAction(
+                            context,
+                            state.shoppingLists,
+                            i,
+                            await showKitchenOwlBottomSheet(
+                              context: context,
+                              showDragHandle: true,
+                              builder: (context) => SafeArea(
+                                child: Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(horizontal: 8),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      Padding(
+                                        padding: const EdgeInsets.all(8),
+                                        child: Text(
+                                          shoppingList.name,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .titleLarge,
+                                        ),
                                       ),
-                                    ),
-                                    const Divider(),
-                                    Wrap(
-                                      alignment: WrapAlignment.start,
-                                      spacing: 8,
-                                      runSpacing: 8,
-                                      children: [
-                                        ActionChip(
-                                          avatar:
-                                              const Icon(Icons.edit_rounded),
-                                          label: Text(
-                                            AppLocalizations.of(context)!
-                                                .rename,
-                                          ),
-                                          onPressed: () => Navigator.of(context)
-                                              .pop(_ShoppinglistAction.rename),
-                                        ),
-                                        ActionChip(
-                                          avatar: const Icon(
-                                              Icons.location_on_rounded),
-                                          label: Text(
-                                            AppLocalizations.of(context)!
-                                                .shoppingListLocations,
-                                          ),
-                                          onPressed: () => Navigator.of(context)
-                                              .pop(_ShoppinglistAction
-                                                  .locations),
-                                        ),
-                                        if (i != 0)
+                                      const Divider(),
+                                      Wrap(
+                                        alignment: WrapAlignment.start,
+                                        spacing: 8,
+                                        runSpacing: 8,
+                                        children: [
                                           ActionChip(
-                                            avatar: const Icon(
-                                                Icons.delete_rounded),
+                                            avatar:
+                                                const Icon(Icons.edit_rounded),
                                             label: Text(
                                               AppLocalizations.of(context)!
-                                                  .delete,
+                                                  .rename,
                                             ),
                                             onPressed: () =>
                                                 Navigator.of(context).pop(
-                                                    _ShoppinglistAction.delete),
+                                                    _ShoppinglistAction.rename),
                                           ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 16),
-                                  ],
+                                          ActionChip(
+                                            avatar: const Icon(
+                                                Icons.location_on_rounded),
+                                            label: Text(
+                                              AppLocalizations.of(context)!
+                                                  .shoppingListLocations,
+                                            ),
+                                            onPressed: () =>
+                                                Navigator.of(context).pop(
+                                                    _ShoppinglistAction
+                                                        .locations),
+                                          ),
+                                          if (!isDefault)
+                                            ActionChip(
+                                              avatar: const Icon(
+                                                  Icons.star_rounded),
+                                              label: Text(
+                                                AppLocalizations.of(context)!
+                                                    .shoppingListSetDefault,
+                                              ),
+                                              onPressed: () =>
+                                                  Navigator.of(context).pop(
+                                                      _ShoppinglistAction
+                                                          .setDefault),
+                                            ),
+                                          if (!isDefault)
+                                            ActionChip(
+                                              avatar: const Icon(
+                                                  Icons.delete_rounded),
+                                              label: Text(
+                                                AppLocalizations.of(context)!
+                                                    .delete,
+                                              ),
+                                              onPressed: () =>
+                                                  Navigator.of(context).pop(
+                                                      _ShoppinglistAction
+                                                          .delete),
+                                            ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 16),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                        );
-                      },
-                    ),
+                          );
+                        },
+                      );
+                    },
                   ),
                 );
               },
@@ -251,6 +303,15 @@ class HouseholdSettingsShoppinglistPage extends StatelessWidget {
             ),
           ),
         ));
+        break;
+      case _ShoppinglistAction.setDefault:
+        final ok = await BlocProvider.of<HouseholdUpdateCubit>(context)
+            .setDefaultShoppingList(shoppingLists.elementAt(shoppingListIndex));
+        if (!ok && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(AppLocalizations.of(context)!.error)),
+          );
+        }
         break;
       case _ShoppinglistAction.delete:
         if (await confirmDeleteShoppingList(

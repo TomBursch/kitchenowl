@@ -58,6 +58,9 @@ class Household(Model):
             "Shoppinglist",
             back_populates="household",
             cascade="all, delete-orphan",
+            # shoppinglists[0] is the default list, so keep the oldest first
+            # (the manual order is applied by Shoppinglist.all_from_household)
+            order_by="Shoppinglist.id",
         ),
     )
     categories: Mapped[List["Category"]] = cast(
@@ -124,7 +127,10 @@ class Household(Model):
     ) -> dict[str, Any]:
         res = super().obj_to_dict(skip_columns, include_columns)
         res["member"] = [m.obj_to_user_dict() for m in getattr(self, "member")]
-        res["default_shopping_list"] = self.shoppinglists[0].obj_to_dict()
+        default_list = next(
+            (s for s in self.shoppinglists if s.is_default), self.shoppinglists[0]
+        )
+        res["default_shopping_list"] = default_list.obj_to_dict()
         if self.photo_file:
             res["photo_hash"] = self.photo_file.blur_hash
         return res

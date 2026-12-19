@@ -1,5 +1,4 @@
 import 'package:animations/animations.dart';
-import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kitchenowl/app.dart';
@@ -170,9 +169,15 @@ class _ShoppinglistPageState extends State<ShoppinglistPage>
                   left: (state.shoppinglists.length < 2)
                       ? const SizedBox()
                       : ChoiceScroll(
-                          children: state.shoppinglists.values
-                              .sorted((a, b) =>
-                                  b.items.length.compareTo(a.items.length))
+                          // Lists with items first, then the empty ones. Within
+                          // both groups the order from the household settings
+                          // is kept (the map keeps the order sent by the server).
+                          children: [
+                            ...state.shoppinglists.values
+                                .where((list) => list.items.isNotEmpty),
+                            ...state.shoppinglists.values
+                                .where((list) => list.items.isEmpty),
+                          ]
                               .map(
                                 (shoppinglist) => ShoppingListChoiceChip(
                                   shoppingList: shoppinglist,

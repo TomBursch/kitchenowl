@@ -53,6 +53,13 @@ class SliverHouseholdFeatureSettings<
         BlocBuilder<Cubit, State>(
           builder: (context, state) => ReorderableColumn(
             onReorder: BlocProvider.of<Cubit>(context).reorderView,
+            buildDraggableFeedback: (context, constraints, child) => Material(
+              elevation: 6.0,
+              color: Colors.transparent,
+              child: Card(
+                child: ConstrainedBox(constraints: constraints, child: child),
+              ),
+            ),
             children: state.viewOrdering
                 .sublist(0, state.viewOrdering.length - 1)
                 .map(

@@ -49,7 +49,11 @@ class _SliverCategoryItemGridListState<T extends Item>
     extends State<SliverCategoryItemGridList<T>> {
   @override
   Widget build(BuildContext context) {
-    TextStyle? titleTextStyle = Theme.of(context).textTheme.titleLarge;
+    final isSmall = widget.shoppingListStyle.isList &&
+        widget.shoppingListStyle.listStyle == ListStyle.small;
+    TextStyle? titleTextStyle = isSmall
+        ? Theme.of(context).textTheme.titleMedium
+        : Theme.of(context).textTheme.titleLarge;
     if (widget.isSubTitle)
       titleTextStyle = titleTextStyle?.apply(
           fontStyle: FontStyle.italic, fontWeightDelta: -1);
@@ -93,8 +97,9 @@ class _SliverCategoryItemGridListState<T extends Item>
       ));
 
     return SliverExpansionTile(
+      compact: isSmall,
       title: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: EdgeInsets.symmetric(horizontal: isSmall ? 12 : 16),
         child: Text(
           widget.name,
           style: titleTextStyle,

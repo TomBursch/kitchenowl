@@ -278,6 +278,11 @@ class _SettingsPageState extends State<SettingsPage> {
                             icon: const Icon(Icons.density_small_rounded),
                             label: Text(AppLocalizations.of(context)!.compact),
                           ),
+                          ButtonSegment(
+                            value: ListStyle.small,
+                            icon: const Icon(Icons.view_headline_rounded),
+                            label: Text(AppLocalizations.of(context)!.small),
+                          ),
                         ],
                         onSelectionChanged: (Set<ListStyle> value) {
                           BlocProvider.of<SettingsCubit>(context)

@@ -22,6 +22,7 @@ class SliverCategoryItemGridList<T extends Item> extends StatefulWidget {
   final bool isSubTitle;
   final bool splitByCategories;
   final ShoppingListStyle shoppingListStyle;
+  final String? expansionPreferenceKey;
 
   const SliverCategoryItemGridList({
     super.key,
@@ -38,6 +39,7 @@ class SliverCategoryItemGridList<T extends Item> extends StatefulWidget {
     this.isSubTitle = false,
     this.splitByCategories = false,
     this.shoppingListStyle = const ShoppingListStyle(),
+    this.expansionPreferenceKey,
   });
 
   @override
@@ -66,6 +68,9 @@ class _SliverCategoryItemGridListState<T extends Item>
 
         list.add(SliverCategoryItemGridList(
           name: category?.name ?? AppLocalizations.of(context)!.uncategorized,
+          expansionPreferenceKey: widget.expansionPreferenceKey == null
+              ? null
+              : _categoryExpansionPreferenceKey(category),
           items: items,
           categories: widget.categories,
           shoppingList: widget.shoppingList,
@@ -93,6 +98,9 @@ class _SliverCategoryItemGridListState<T extends Item>
       ));
 
     return SliverExpansionTile(
+      key: widget.expansionPreferenceKey == null
+          ? null
+          : ValueKey(widget.expansionPreferenceKey),
       title: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Text(
@@ -101,6 +109,17 @@ class _SliverCategoryItemGridListState<T extends Item>
         ),
       ),
       sliver: MultiSliver(children: list),
+      expansionPreferenceKey: widget.expansionPreferenceKey,
     );
+  }
+
+  String _categoryExpansionPreferenceKey(Category? category) {
+    final id = category?.id;
+    if (id != null) return '${widget.expansionPreferenceKey}.id.$id';
+    if (category != null) {
+      return '${widget.expansionPreferenceKey}.name.'
+          '${Uri.encodeComponent(category.name)}';
+    }
+    return '${widget.expansionPreferenceKey}.uncategorized';
   }
 }

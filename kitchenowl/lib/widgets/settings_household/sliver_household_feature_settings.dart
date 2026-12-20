@@ -6,7 +6,6 @@ import 'package:kitchenowl/cubits/household_add_update/household_add_update_cubi
 import 'package:kitchenowl/enums/views_enum.dart';
 import 'package:kitchenowl/kitchenowl.dart';
 import 'package:kitchenowl/widgets/language_bottom_sheet.dart';
-import 'package:reorderables/reorderables.dart';
 import 'package:world_countries/world_countries.dart';
 
 import 'view_settings_list_tile.dart';
@@ -51,19 +50,30 @@ class SliverHouseholdFeatureSettings<
           ),
         ),
         BlocBuilder<Cubit, State>(
-          builder: (context, state) => ReorderableColumn(
-            onReorder: BlocProvider.of<Cubit>(context).reorderView,
-            children: state.viewOrdering
-                .sublist(0, state.viewOrdering.length - 1)
-                .map(
-                  (view) => ViewSettingsListTile<Cubit>(
-                    key: ValueKey(view),
+          builder: (context, state) {
+            final views =
+                state.viewOrdering.sublist(0, state.viewOrdering.length - 1);
+            return ReorderableListView.builder(
+              primary: false,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              padding: EdgeInsets.zero,
+              buildDefaultDragHandles: false,
+              onReorder: BlocProvider.of<Cubit>(context).reorderView,
+              itemCount: views.length,
+              itemBuilder: (context, index) {
+                final view = views[index];
+                return ReorderableDelayedDragStartListener(
+                  key: ValueKey(view),
+                  index: index,
+                  child: ViewSettingsListTile<Cubit>(
                     view: view,
                     isActive: state.isViewActive(view),
                   ),
-                )
-                .toList(),
-          ),
+                );
+              },
+            );
+          },
         ),
         Center(child: Text(AppLocalizations.of(context)!.longPressToReorder)),
         const SizedBox(height: 8),

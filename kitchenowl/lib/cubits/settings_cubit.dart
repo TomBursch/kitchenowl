@@ -19,7 +19,10 @@ class SettingsCubit extends Cubit<SettingsState> {
     final dynamicAccentColor =
         PreferenceStorage.getInstance().readBool(key: 'dynamicAccentColor');
     final gridSize = PreferenceStorage.getInstance().readInt(key: 'gridSize');
-    final listStyle = PreferenceStorage.getInstance().readInt(key: 'listStyle');
+    final oldListStyle =
+        PreferenceStorage.getInstance().readInt(key: 'listStyle');
+    final shoppingListCompact =
+        PreferenceStorage.getInstance().readBool(key: 'shoppingListCompact');
     final recentItemsCount =
         PreferenceStorage.getInstance().readInt(key: 'recentItemsCount');
     final accentColor =
@@ -47,15 +50,17 @@ class SettingsCubit extends Cubit<SettingsState> {
       themeMode = ThemeMode.values[(await themeModeIndex)!];
     }
 
+    final legacyGridSize = await gridSize;
+    final legacyListStyle = await oldListStyle;
     emit(SettingsState(
       themeMode: themeMode,
       dynamicAccentColor: await dynamicAccentColor ?? false,
-      gridSize: (await gridSize) != null
-          ? GridSize.values[(await gridSize)!]
+      gridSize: legacyGridSize != null
+          ? GridSize.values[legacyGridSize]
           : GridSize.normal,
-      listStyle: (await listStyle) != null
-          ? ListStyle.values[(await listStyle)!]
-          : ListStyle.cards,
+      shoppingListCompact: await shoppingListCompact ??
+          (legacyGridSize == GridSize.small.index ||
+              legacyListStyle == ListStyle.small.index),
       recentItemsCount: await recentItemsCount ?? 9,
       accentColor:
           (await accentColor) != null ? Color((await accentColor)!) : null,
@@ -87,12 +92,6 @@ class SettingsCubit extends Cubit<SettingsState> {
     emit(state.copyWith(gridSize: gridSize));
   }
 
-  void setListStyle(ListStyle listStyle) {
-    PreferenceStorage.getInstance()
-        .writeInt(key: 'listStyle', value: listStyle.index);
-    emit(state.copyWith(listStyle: listStyle));
-  }
-
   void setRecentItemsCount(int recentItemsCount) {
     if (recentItemsCount >= 0) {
       PreferenceStorage.getInstance()
@@ -116,6 +115,12 @@ class SettingsCubit extends Cubit<SettingsState> {
     PreferenceStorage.getInstance()
         .writeBool(key: 'shoppingListListView', value: shoppingListListView);
     emit(state.copyWith(shoppingListListView: shoppingListListView));
+  }
+
+  void setShoppingListCompact(bool value) {
+    PreferenceStorage.getInstance()
+        .writeBool(key: 'shoppingListCompact', value: value);
+    emit(state.copyWith(shoppingListCompact: value));
   }
 
   void setShoppingListTapToRemove(bool shoppingListTapToRemove) {
@@ -239,7 +244,7 @@ class SettingsState extends Equatable {
   final bool dynamicAccentColor;
   final int recentItemsCount;
   final GridSize gridSize;
-  final ListStyle listStyle;
+  final bool shoppingListCompact;
   final Color? accentColor;
   final bool shoppingListListView;
   final bool shoppingListTapToRemove;
@@ -253,7 +258,7 @@ class SettingsState extends Equatable {
     this.themeMode = ThemeMode.system,
     this.dynamicAccentColor = false,
     this.gridSize = GridSize.normal,
-    this.listStyle = ListStyle.cards,
+    this.shoppingListCompact = false,
     this.recentItemsCount = 9,
     this.accentColor,
     this.shoppingListListView = false,
@@ -269,7 +274,7 @@ class SettingsState extends Equatable {
     ThemeMode? themeMode,
     bool? dynamicAccentColor,
     GridSize? gridSize,
-    ListStyle? listStyle,
+    bool? shoppingListCompact,
     int? recentItemsCount,
     Nullable<Color>? accentColor,
     bool? shoppingListListView,
@@ -284,7 +289,7 @@ class SettingsState extends Equatable {
         themeMode: themeMode ?? this.themeMode,
         dynamicAccentColor: dynamicAccentColor ?? this.dynamicAccentColor,
         gridSize: gridSize ?? this.gridSize,
-        listStyle: listStyle ?? this.listStyle,
+        shoppingListCompact: shoppingListCompact ?? this.shoppingListCompact,
         recentItemsCount: recentItemsCount ?? this.recentItemsCount,
         accentColor: (accentColor ?? Nullable(this.accentColor)).value,
         shoppingListListView: shoppingListListView ?? this.shoppingListListView,
@@ -306,7 +311,7 @@ class SettingsState extends Equatable {
         themeMode,
         dynamicAccentColor,
         gridSize,
-        listStyle,
+        shoppingListCompact,
         recentItemsCount,
         accentColor,
         shoppingListListView,

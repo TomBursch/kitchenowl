@@ -198,7 +198,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                   ),
                 ListTile(
-                  title: Text(AppLocalizations.of(context)!.shoppingListStyle),
+                  title: Text(AppLocalizations.of(context)!.articleView),
                   leading: const Icon(Icons.shopping_bag_rounded),
                   titleAlignment: ListTileTitleAlignment.top,
                   subtitle: Padding(
@@ -209,7 +209,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         ButtonSegment(
                           value: false,
                           icon: const Icon(Icons.grid_view_rounded),
-                          label: Text(AppLocalizations.of(context)!.grid),
+                          label: Text(AppLocalizations.of(context)!.cards),
                         ),
                         ButtonSegment(
                           value: true,
@@ -224,68 +224,32 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                   ),
                 ),
-                if (!state.shoppingListListView)
-                  ListTile(
-                    title: Text(AppLocalizations.of(context)!.itemSize),
-                    leading: const Icon(Icons.grid_view_rounded),
-                    titleAlignment: ListTileTitleAlignment.top,
-                    subtitle: Padding(
-                      padding: const EdgeInsets.only(top: 6),
-                      child: SegmentedButton(
-                        selected: {state.gridSize},
-                        segments: [
-                          ButtonSegment(
-                            value: GridSize.small,
-                            icon: const Icon(Icons.grid_4x4_rounded),
-                            label: Text(AppLocalizations.of(context)!.smaller),
-                          ),
-                          ButtonSegment(
-                            value: GridSize.normal,
-                            icon: const Icon(Icons.grid_3x3_rounded),
-                            label:
-                                Text(AppLocalizations.of(context)!.defaultWord),
-                          ),
-                          ButtonSegment(
-                            value: GridSize.large,
-                            icon: const Icon(Icons.crop_square_rounded),
-                            label: Text(AppLocalizations.of(context)!.larger),
-                          ),
-                        ],
-                        onSelectionChanged: (Set<GridSize> value) {
+                ListTile(
+                  title: Text(AppLocalizations.of(context)!.itemSize),
+                  leading: const Icon(Icons.line_style_rounded),
+                  titleAlignment: ListTileTitleAlignment.top,
+                  subtitle: Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: SegmentedButton(
+                      selected: {state.shoppingListCompact},
+                      segments: [
+                        ButtonSegment(
+                          value: false,
+                          icon: const Icon(Icons.view_agenda_rounded),
+                          label: Text(AppLocalizations.of(context)!.standard),
+                        ),
+                        ButtonSegment(
+                          value: true,
+                          icon: const Icon(Icons.density_small_rounded),
+                          label: Text(AppLocalizations.of(context)!.compact),
+                        ),
+                      ],
+                      onSelectionChanged: (Set<bool> value) =>
                           BlocProvider.of<SettingsCubit>(context)
-                              .setGridSize(value.first);
-                        },
-                      ),
+                              .setShoppingListCompact(value.first),
                     ),
                   ),
-                if (state.shoppingListListView)
-                  ListTile(
-                    title: Text(AppLocalizations.of(context)!.itemSize),
-                    leading: const Icon(Icons.line_style_rounded),
-                    titleAlignment: ListTileTitleAlignment.top,
-                    subtitle: Padding(
-                      padding: const EdgeInsets.only(top: 6),
-                      child: SegmentedButton(
-                        selected: {state.listStyle},
-                        segments: [
-                          ButtonSegment(
-                            value: ListStyle.cards,
-                            icon: const Icon(Icons.view_agenda_rounded),
-                            label: Text(AppLocalizations.of(context)!.cards),
-                          ),
-                          ButtonSegment(
-                            value: ListStyle.minimalist,
-                            icon: const Icon(Icons.density_small_rounded),
-                            label: Text(AppLocalizations.of(context)!.compact),
-                          ),
-                        ],
-                        onSelectionChanged: (Set<ListStyle> value) {
-                          BlocProvider.of<SettingsCubit>(context)
-                              .setListStyle(value.first);
-                        },
-                      ),
-                    ),
-                  ),
+                ),
                 ListTile(
                   title:
                       Text(AppLocalizations.of(context)!.itemRemoveInteraction),

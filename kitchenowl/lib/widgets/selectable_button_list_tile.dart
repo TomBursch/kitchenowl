@@ -35,6 +35,13 @@ class _SelectableButtonListTileState extends State<SelectableButtonListTile> {
 
   @override
   Widget build(BuildContext context) {
+    final isSmall = widget.listStyle == ListStyle.small;
+    final titleTextStyle = isSmall
+        ? Theme.of(context).textTheme.bodySmall!
+        : Theme.of(context).textTheme.bodyMedium!;
+    final descriptionTextStyle = isSmall
+        ? Theme.of(context).textTheme.labelSmall!
+        : Theme.of(context).textTheme.bodySmall!;
     final Widget listItem = MouseRegion(
       onEnter: (event) {
         setState(() {
@@ -47,10 +54,16 @@ class _SelectableButtonListTileState extends State<SelectableButtonListTile> {
         });
       },
       child: ListTile(
+        dense: isSmall,
+        visualDensity: isSmall ? VisualDensity.compact : null,
+        minVerticalPadding: isSmall ? 0 : null,
+        minLeadingWidth: isSmall ? 28 : null,
+        horizontalTitleGap: isSmall ? 8 : null,
         leading: widget.selected
-            ? const Icon(Icons.check_rounded)
+            ? Icon(Icons.check_rounded, size: isSmall ? 18 : null)
             : widget.icon != null
                 ? Icon(widget.icon,
+                    size: isSmall ? 18 : null,
                     color: !widget.raised
                         ? Theme.of(context).iconTheme.color!.withAlpha(85)
                         : Theme.of(context).iconTheme.color!.withAlpha(170))
@@ -59,33 +72,20 @@ class _SelectableButtonListTileState extends State<SelectableButtonListTile> {
           widget.title,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-              color: !widget.raised
-                  ? Theme.of(context).textTheme.bodyMedium!.color!.withAlpha(85)
-                  : Theme.of(context)
-                      .textTheme
-                      .bodyMedium!
-                      .color!
-                      .withAlpha(170)),
+          style: titleTextStyle.copyWith(
+            color: titleTextStyle.color!.withAlpha(widget.raised ? 170 : 85),
+          ),
         ),
         selected: widget.selected,
         subtitle: (widget.description?.isNotEmpty ?? false)
             ? Text(
                 widget.description!,
-                maxLines: 3,
+                maxLines: isSmall ? 1 : 3,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodySmall!.copyWith(
-                    color: !widget.raised
-                        ? Theme.of(context)
-                            .textTheme
-                            .bodySmall!
-                            .color!
-                            .withAlpha(85)
-                        : Theme.of(context)
-                            .textTheme
-                            .bodySmall!
-                            .color!
-                            .withAlpha(170)),
+                style: descriptionTextStyle.copyWith(
+                  color: descriptionTextStyle.color!
+                      .withAlpha(widget.raised ? 170 : 85),
+                ),
               )
             : null,
         onTap: widget.onPressed,

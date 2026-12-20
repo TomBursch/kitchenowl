@@ -6,6 +6,7 @@ class SliverExpansionTile extends StatefulWidget {
   final Widget title;
   final Widget sliver;
   final bool startCollapsed;
+  final bool compact;
   final CrossAxisAlignment titleCrossAxisAlignment;
 
   const SliverExpansionTile({
@@ -14,6 +15,7 @@ class SliverExpansionTile extends StatefulWidget {
     required this.title,
     required this.sliver,
     this.startCollapsed = false,
+    this.compact = false,
     this.titleCrossAxisAlignment = CrossAxisAlignment.end,
   });
 
@@ -36,7 +38,10 @@ class _SliverExpansionTileState extends State<SliverExpansionTile> {
       slivers: [
         SliverToBoxAdapter(
           child: AnimatedPadding(
-            padding: EdgeInsets.only(bottom: isExpanded ? 8 : 4),
+            padding: EdgeInsets.only(
+              bottom:
+                  widget.compact ? (isExpanded ? 2 : 0) : (isExpanded ? 8 : 4),
+            ),
             duration: widget.animationDuration,
             child: InkWell(
               onTap: () => setState(() {
@@ -49,6 +54,8 @@ class _SliverExpansionTileState extends State<SliverExpansionTile> {
                     child: widget.title,
                   ),
                   IconButton(
+                    visualDensity:
+                        widget.compact ? VisualDensity.compact : null,
                     onPressed: () => setState(() {
                       isExpanded = !isExpanded;
                     }),

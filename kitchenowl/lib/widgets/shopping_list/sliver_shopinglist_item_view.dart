@@ -62,7 +62,9 @@ class SliverShopinglistItemView extends StatelessWidget {
         if (items.isEmpty) continue;
 
         grids.add(SliverCategoryItemGridList<ShoppinglistItem>(
+          key: ValueKey(_categoryExpansionPreferenceKey(category)),
           name: category?.name ?? AppLocalizations.of(context)!.uncategorized,
+          expansionPreferenceKey: _categoryExpansionPreferenceKey(category),
           items: items,
           categories: categories,
           shoppingList: shoppingList,
@@ -87,6 +89,8 @@ class SliverShopinglistItemView extends StatelessWidget {
               (App.settings.recentItemsCount > 0)) ||
           isLoading)
         SliverCategoryItemGridList<ItemWithDescription>(
+          expansionPreferenceKey:
+              'shoppingListRecentItemsExpanded.${shoppingList?.id ?? 'default'}',
           name: '${AppLocalizations.of(context)!.itemsRecent}:',
           items: shoppingList?.recentItems
                   .take(App.settings.recentItemsCount)
@@ -103,5 +107,17 @@ class SliverShopinglistItemView extends StatelessWidget {
                   isLoading && (shoppingList?.items.isEmpty ?? false)),
         ),
     ]);
+  }
+
+  String _categoryExpansionPreferenceKey(Category? category) {
+    final id = category?.id;
+    if (id != null) {
+      return 'shoppingListCategoryExpanded.id.$id';
+    }
+    if (category != null) {
+      return 'shoppingListCategoryExpanded.name.'
+          '${Uri.encodeComponent(category.name)}';
+    }
+    return 'shoppingListCategoryExpanded.uncategorized';
   }
 }

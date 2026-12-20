@@ -227,8 +227,8 @@ class _ShoppinglistPageState extends State<ShoppinglistPage>
                   buildWhen: (previous, current) =>
                       previous.shoppingListListView !=
                           current.shoppingListListView ||
-                      previous.listStyle != current.listStyle ||
-                      previous.gridSize != current.gridSize,
+                      previous.shoppingListCompact !=
+                          current.shoppingListCompact,
                   builder: (context, settingsState) => PageTransitionSwitcher(
                     transitionBuilder: (
                       Widget child,
@@ -251,9 +251,13 @@ class _ShoppinglistPageState extends State<ShoppinglistPage>
                               slivers: [
                                 SliverItemGridList(
                                   shoppingListStyle: ShoppingListStyle(
-                                    listStyle: settingsState.listStyle,
+                                    listStyle: settingsState.shoppingListCompact
+                                        ? ListStyle.small
+                                        : ListStyle.minimalist,
                                     isList: settingsState.shoppingListListView,
-                                    gridSize: settingsState.gridSize,
+                                    gridSize: settingsState.shoppingListCompact
+                                        ? GridSize.small
+                                        : GridSize.normal,
                                   ),
                                   items: state.result,
                                   categories: state.categories,
@@ -317,10 +321,16 @@ class _ShoppinglistPageState extends State<ShoppinglistPage>
                                   slivers: [
                                     SliverShopinglistItemView(
                                       shoppingListStyle: ShoppingListStyle(
-                                        listStyle: settingsState.listStyle,
+                                        listStyle:
+                                            settingsState.shoppingListCompact
+                                                ? ListStyle.small
+                                                : ListStyle.minimalist,
                                         isList:
                                             settingsState.shoppingListListView,
-                                        gridSize: settingsState.gridSize,
+                                        gridSize:
+                                            settingsState.shoppingListCompact
+                                                ? GridSize.small
+                                                : GridSize.normal,
                                       ),
                                       categories: state.categories,
                                       isLoading: state

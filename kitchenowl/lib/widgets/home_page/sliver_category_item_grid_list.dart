@@ -49,8 +49,9 @@ class _SliverCategoryItemGridListState<T extends Item>
     extends State<SliverCategoryItemGridList<T>> {
   @override
   Widget build(BuildContext context) {
-    final isSmall = widget.shoppingListStyle.isList &&
-        widget.shoppingListStyle.listStyle == ListStyle.small;
+    final isSmall = widget.shoppingListStyle.gridSize == GridSize.small ||
+        widget.shoppingListStyle.isList &&
+            widget.shoppingListStyle.listStyle == ListStyle.small;
     TextStyle? titleTextStyle = isSmall
         ? Theme.of(context).textTheme.titleMedium
         : Theme.of(context).textTheme.titleLarge;

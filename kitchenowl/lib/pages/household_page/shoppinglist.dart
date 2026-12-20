@@ -228,7 +228,9 @@ class _ShoppinglistPageState extends State<ShoppinglistPage>
                       previous.shoppingListListView !=
                           current.shoppingListListView ||
                       previous.listStyle != current.listStyle ||
-                      previous.gridSize != current.gridSize,
+                      previous.gridSize != current.gridSize ||
+                      previous.shoppingListTapToRemove !=
+                          current.shoppingListTapToRemove,
                   builder: (context, settingsState) => PageTransitionSwitcher(
                     transitionBuilder: (
                       Widget child,
@@ -261,19 +263,12 @@ class _ShoppinglistPageState extends State<ShoppinglistPage>
                                   onRefresh: () => cubit.refresh(),
                                   selected: (item) =>
                                       item is ShoppinglistItem &&
-                                      (App.settings.shoppingListTapToRemove ||
-                                          !state.selectedListItems
-                                              .contains(item)),
+                                      App.settings.shoppingListTapToRemove,
                                   isLoading:
                                       state is LoadingShoppinglistCubitState,
                                   onPressed: Nullable((Item item) {
                                     if (item is ShoppinglistItem) {
-                                      if (App
-                                          .settings.shoppingListTapToRemove) {
-                                        cubit.remove(item);
-                                      } else {
-                                        cubit.selectItem(item);
-                                      }
+                                      cubit.remove(item);
                                     } else {
                                       cubit.add(item);
                                     }
@@ -325,18 +320,11 @@ class _ShoppinglistPageState extends State<ShoppinglistPage>
                                       categories: state.categories,
                                       isLoading: state
                                           is LoadingShoppinglistCubitState,
-                                      selectedListItems:
-                                          state.selectedListItems,
                                       sorting: state.sorting,
                                       shoppingList: state.selectedShoppinglist,
                                       onPressed: Nullable((Item item) {
                                         if (item is ShoppinglistItem) {
-                                          if (App.settings
-                                              .shoppingListTapToRemove) {
-                                            cubit.remove(item);
-                                          } else {
-                                            cubit.selectItem(item);
-                                          }
+                                          cubit.remove(item);
                                         } else {
                                           cubit.add(item);
                                         }

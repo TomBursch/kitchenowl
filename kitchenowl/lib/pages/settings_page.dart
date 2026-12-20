@@ -288,7 +288,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   ),
                 ListTile(
                   title:
-                      Text(AppLocalizations.of(context)!.itemRemoveInteraction),
+                      Text(AppLocalizations.of(context)!.itemMarkInteraction),
                   leading: const Icon(Icons.touch_app_rounded),
                   titleAlignment: ListTileTitleAlignment.top,
                   subtitle: Padding(
@@ -299,12 +299,14 @@ class _SettingsPageState extends State<SettingsPage> {
                         ButtonSegment(
                           value: true,
                           icon: const Icon(Icons.touch_app_rounded),
-                          label: Text(AppLocalizations.of(context)!.tap),
+                          label:
+                              Text(AppLocalizations.of(context)!.shortPress),
                         ),
                         ButtonSegment(
                           value: false,
-                          icon: const Icon(Icons.done_all_rounded),
-                          label: Text(AppLocalizations.of(context)!.confirm),
+                          icon: const Icon(Icons.pan_tool_alt_rounded),
+                          label:
+                              Text(AppLocalizations.of(context)!.longPress),
                         ),
                       ],
                       onSelectionChanged: (Set<bool> value) {

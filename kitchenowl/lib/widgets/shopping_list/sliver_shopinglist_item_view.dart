@@ -15,7 +15,6 @@ class SliverShopinglistItemView extends StatelessWidget {
   final Nullable<void Function(ItemWithDescription)>? onRecentPressed;
   final ShoppinglistSorting sorting;
   final bool isLoading;
-  final List<ShoppinglistItem> selectedListItems;
   final ShoppingListStyle shoppingListStyle;
 
   const SliverShopinglistItemView({
@@ -27,7 +26,6 @@ class SliverShopinglistItemView extends StatelessWidget {
     this.onRecentPressed,
     required this.sorting,
     required this.isLoading,
-    required this.selectedListItems,
     this.shoppingListStyle = const ShoppingListStyle(),
   });
 
@@ -42,10 +40,7 @@ class SliverShopinglistItemView extends StatelessWidget {
         shoppingList: shoppingList,
         selected: (item) =>
             App.settings.shoppingListTapToRemove &&
-                !App.settings.shoppingListListView ||
-            !App.settings.shoppingListTapToRemove &&
-                App.settings.shoppingListListView ^
-                    !selectedListItems.contains(item),
+            !App.settings.shoppingListListView,
         isLoading: isLoading,
         onRefresh: onRefresh,
         onPressed: onPressed,
@@ -68,10 +63,7 @@ class SliverShopinglistItemView extends StatelessWidget {
           shoppingList: shoppingList,
           selected: (item) =>
               App.settings.shoppingListTapToRemove &&
-                  !App.settings.shoppingListListView ||
-              !App.settings.shoppingListTapToRemove &&
-                  App.settings.shoppingListListView ^
-                      !selectedListItems.contains(item),
+              !App.settings.shoppingListListView,
           isLoading: isLoading,
           onRefresh: onRefresh,
           onPressed: onPressed,

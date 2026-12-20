@@ -10,6 +10,7 @@ class SelectableButtonListTile extends StatefulWidget {
   final void Function()? onPressed;
   final void Function()? onLongPressed;
   final Widget? extraOption;
+  final Widget? trailingOption;
   final ListStyle listStyle;
 
   const SelectableButtonListTile({
@@ -22,6 +23,7 @@ class SelectableButtonListTile extends StatefulWidget {
     this.onLongPressed,
     this.raised = true,
     this.extraOption,
+    this.trailingOption,
     this.listStyle = ListStyle.cards,
   });
 
@@ -91,17 +93,18 @@ class _SelectableButtonListTileState extends State<SelectableButtonListTile> {
         onTap: widget.onPressed,
         onLongPress: widget.onLongPressed,
         contentPadding: const EdgeInsets.only(left: 16, right: 8),
-        trailing: (widget.extraOption != null && mouseHover)
-            ? widget.extraOption
-            : (widget.onLongPressed != null && mouseHover)
-                ? IconButton(
-                    onPressed: widget.onLongPressed,
-                    color: widget.selected
-                        ? Theme.of(context).colorScheme.onPrimary
-                        : null,
-                    icon: const Icon(Icons.more_horiz_rounded),
-                  )
-                : null,
+        trailing: widget.trailingOption ??
+            ((widget.extraOption != null && mouseHover)
+                ? widget.extraOption
+                : (widget.onLongPressed != null && mouseHover)
+                    ? IconButton(
+                        onPressed: widget.onLongPressed,
+                        color: widget.selected
+                            ? Theme.of(context).colorScheme.onPrimary
+                            : null,
+                        icon: const Icon(Icons.more_horiz_rounded),
+                      )
+                    : null),
       ),
     );
 

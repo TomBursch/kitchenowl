@@ -178,7 +178,7 @@ def parseIngredientsStream(
     en_pattern = r"^en"
 
     if LLM_MODEL:
-        if not NLP_IF_EN and not re.match(en_pattern, sourceLanguageCode or ""):
+        if not (NLP_IF_EN and re.match(en_pattern, sourceLanguageCode or "")):
             yield {"status": "detecting_ingredients_ai"}
             try:
                 res = parseLLM(ingredients, targetLanguageCode, household)

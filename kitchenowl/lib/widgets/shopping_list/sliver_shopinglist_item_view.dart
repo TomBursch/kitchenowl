@@ -7,6 +7,13 @@ import 'package:kitchenowl/models/item.dart';
 import 'package:kitchenowl/models/shoppinglist.dart';
 import 'package:kitchenowl/widgets/home_page/sliver_category_item_grid_list.dart';
 
+bool shouldShowRecentItemsCategory({
+  required int recentItemsCount,
+  required bool hasRecentItems,
+  required bool isLoading,
+}) =>
+    recentItemsCount > 0 && (hasRecentItems || isLoading);
+
 class SliverShopinglistItemView extends StatelessWidget {
   final ShoppingList? shoppingList;
   final List<Category> categories;
@@ -83,9 +90,11 @@ class SliverShopinglistItemView extends StatelessWidget {
     return SliverMainAxisGroup(slivers: [
       if (main is List) ...main,
       if (main is! List) main,
-      if (((shoppingList?.recentItems.isNotEmpty ?? false) &&
-              (App.settings.recentItemsCount > 0)) ||
-          isLoading)
+      if (shouldShowRecentItemsCategory(
+        recentItemsCount: App.settings.recentItemsCount,
+        hasRecentItems: shoppingList?.recentItems.isNotEmpty ?? false,
+        isLoading: isLoading,
+      ))
         SliverCategoryItemGridList<ItemWithDescription>(
           name: '${AppLocalizations.of(context)!.itemsRecent}:',
           items: shoppingList?.recentItems

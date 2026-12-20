@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:kitchenowl/gen/l10n/app_localizations.dart';
 import 'package:kitchenowl/item_icons.dart';
 import 'package:kitchenowl/models/item.dart';
 import 'package:kitchenowl/styles/dynamic.dart';
@@ -9,6 +10,7 @@ class ShoppingItemWidget<T extends Item> extends StatelessWidget {
   final T item;
   final void Function(T)? onPressed;
   final void Function(T)? onLongPressed;
+  final void Function(T)? onEdit;
   final bool selected;
   final Widget? extraOption;
 
@@ -23,6 +25,7 @@ class ShoppingItemWidget<T extends Item> extends StatelessWidget {
     required this.item,
     this.onPressed,
     this.onLongPressed,
+    this.onEdit,
     this.selected = false,
     this.gridStyle = true,
     this.listStyle = ListStyle.cards,
@@ -32,6 +35,13 @@ class ShoppingItemWidget<T extends Item> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final editOption = onEdit == null
+        ? null
+        : IconButton(
+            tooltip: AppLocalizations.of(context)!.edit,
+            onPressed: () => onEdit!(item),
+            icon: const Icon(Icons.edit_outlined),
+          );
     return gridStyle
         ? SelectableButtonCard(
             title: item.name,
@@ -44,6 +54,7 @@ class ShoppingItemWidget<T extends Item> extends StatelessWidget {
             onLongPressed:
                 onLongPressed != null ? () => onLongPressed!(item) : null,
             extraOption: extraOption,
+            trailingOption: editOption,
           )
         : SelectableButtonListTile(
             title: item.name,
@@ -59,6 +70,7 @@ class ShoppingItemWidget<T extends Item> extends StatelessWidget {
             onLongPressed:
                 onLongPressed != null ? () => onLongPressed!(item) : null,
             extraOption: extraOption,
+            trailingOption: editOption,
           );
   }
 }

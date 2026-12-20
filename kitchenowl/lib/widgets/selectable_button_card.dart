@@ -8,6 +8,7 @@ class SelectableButtonCard extends StatefulWidget {
   final void Function()? onPressed;
   final void Function()? onLongPressed;
   final Widget? extraOption;
+  final Widget? trailingOption;
   final Widget onLongPressedIcon;
 
   const SelectableButtonCard({
@@ -19,6 +20,7 @@ class SelectableButtonCard extends StatefulWidget {
     this.onLongPressed,
     this.selected = false,
     this.extraOption,
+    this.trailingOption,
     this.onLongPressedIcon = const Icon(Icons.more_horiz_rounded),
   });
 
@@ -59,17 +61,6 @@ class _SelectableButtonCardState extends State<SelectableButtonCard> {
           child: Stack(
             alignment: AlignmentDirectional.topEnd,
             children: [
-              if (widget.extraOption != null && mouseHover) widget.extraOption!,
-              if (widget.extraOption == null &&
-                  widget.onLongPressed != null &&
-                  mouseHover)
-                IconButton(
-                  onPressed: widget.onLongPressed,
-                  color: widget.selected
-                      ? Theme.of(context).colorScheme.onPrimary
-                      : null,
-                  icon: widget.onLongPressedIcon,
-                ),
               Column(
                 mainAxisSize: MainAxisSize.max,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -125,6 +116,22 @@ class _SelectableButtonCardState extends State<SelectableButtonCard> {
                     ),
                 ],
               ),
+              if (widget.trailingOption != null) widget.trailingOption!,
+              if (widget.trailingOption == null &&
+                  widget.extraOption != null &&
+                  mouseHover)
+                widget.extraOption!,
+              if (widget.trailingOption == null &&
+                  widget.extraOption == null &&
+                  widget.onLongPressed != null &&
+                  mouseHover)
+                IconButton(
+                  onPressed: widget.onLongPressed,
+                  color: widget.selected
+                      ? Theme.of(context).colorScheme.onPrimary
+                      : null,
+                  icon: widget.onLongPressedIcon,
+                ),
             ],
           ),
         ),

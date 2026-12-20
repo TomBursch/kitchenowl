@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:kitchenowl/app.dart';
 import 'package:kitchenowl/cubits/household_cubit.dart';
 import 'package:kitchenowl/enums/update_enum.dart';
 import 'package:kitchenowl/helpers/build_context_extension.dart';
@@ -60,13 +61,25 @@ class SliverItemGridList<T extends Item> extends StatelessWidget {
               selected: selected?.call(items[i]) ?? false,
               gridStyle: !shoppingListStyle.isList,
               listStyle: shoppingListStyle.listStyle,
-              onPressed:
-                  (onPressed ?? Nullable((item) => openMenu(context, item)))
+              onPressed: items[i] is ShoppinglistItem &&
+                      !App.settings.shoppingListTapToRemove
+                  ? null
+                  : (onPressed ??
+                          Nullable((item) => openMenu(context, item)))
                       .value,
               raised: shoppingListStyle.allRaised,
-              onLongPressed:
-                  (onLongPressed ?? Nullable((item) => openMenu(context, item)))
+              onLongPressed: items[i] is ShoppinglistItem &&
+                      !App.settings.shoppingListTapToRemove
+                  ? (onPressed ??
+                          Nullable((item) => openMenu(context, item)))
+                      .value
+                  : (onLongPressed ??
+                          Nullable((item) => openMenu(context, item)))
                       .value,
+              onEdit: items[i] is ShoppinglistItem &&
+                      !App.settings.shoppingListTapToRemove
+                  ? (item) => _openItemPage(context, item)
+                  : null,
               extraOption: extraOption?.call(items[i]),
             ),
     );

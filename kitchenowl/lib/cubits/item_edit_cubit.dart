@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kitchenowl/kitchenowl.dart';
@@ -33,15 +34,58 @@ class ItemEditCubit<T extends Item> extends Cubit<ItemEditState> {
     ) as T;
   }
 
-  ItemEditCubit({required T item, required this.household, this.shoppingList})
-      : _item = item,
+  ItemEditCubit({
+    required T item,
+    required this.household,
+    this.shoppingList,
+    List<Category> categories = const [],
+  })  : _item = item,
         super(ItemEditState(
           description: (item is ItemWithDescription) ? item.description : '',
           icon: item.icon,
           name: item.name,
           category: item.category,
+          categories: categories,
         )) {
     refresh();
+    if (categories.isEmpty) loadCategories();
+  }
+
+  /// Loads the categories of the household when the page was opened without
+  /// them (e.g. from the recipe editor).
+  Future<void> loadCategories() async {
+    if (household == null) return;
+    final categories = await ApiService.getInstance().getCategories(household!);
+    if (categories == null || isClosed) return;
+    emit(state.copyWith(categories: categories));
+  }
+
+  /// Creates a category with [name] and selects it. An existing category with
+  /// the same name (ignoring case) is selected instead of creating a second one.
+  Future<void> createCategory(String name) async {
+    final trimmed = name.trim();
+    if (household == null || trimmed.isEmpty) return;
+
+    final existing = state.categories.firstWhereOrNull(
+      (c) => c.name.toLowerCase() == trimmed.toLowerCase(),
+    );
+    if (existing != null) {
+      setCategory(existing);
+      return;
+    }
+
+    final api = ApiService.getInstance();
+    if (!await api.addCategory(household!, Category(name: trimmed))) return;
+    final categories = await api.getCategories(household!);
+    if (categories == null || isClosed) return;
+
+    emit(state.copyWith(
+      categories: categories,
+      category: Nullable(
+        categories.firstWhereOrNull((c) => c.name == trimmed) ??
+            state.category,
+      ),
+    ));
   }
 
   Future<void> refresh() async {
@@ -136,6 +180,7 @@ class ItemEditState extends Equatable {
   final String? icon;
   final List<Recipe> recipes;
   final Category? category;
+  final List<Category> categories;
   final bool hasMerged;
 
   const ItemEditState({
@@ -144,6 +189,7 @@ class ItemEditState extends Equatable {
     this.icon,
     this.recipes = const [],
     this.category,
+    this.categories = const [],
     this.hasMerged = false,
   });
 
@@ -153,6 +199,7 @@ class ItemEditState extends Equatable {
     Nullable<String>? icon,
     List<Recipe>? recipes,
     Nullable<Category>? category,
+    List<Category>? categories,
     bool? hasMerged,
   }) =>
       ItemEditState(
@@ -161,12 +208,13 @@ class ItemEditState extends Equatable {
         icon: (icon ?? Nullable(this.icon)).value,
         recipes: recipes ?? this.recipes,
         category: (category ?? Nullable(this.category)).value,
+        categories: categories ?? this.categories,
         hasMerged: hasMerged ?? this.hasMerged,
       );
 
   @override
   List<Object?> get props =>
-      [name, description, icon, recipes, category, hasMerged];
+      [name, description, icon, recipes, category, categories, hasMerged];
 
   bool hasChanged(Item comparedTo) =>
       hasChangedItem(comparedTo) || hasChangedDescription(comparedTo);

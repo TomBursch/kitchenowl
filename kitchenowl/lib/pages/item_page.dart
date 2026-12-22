@@ -187,109 +187,104 @@ class _ItemPageState<T extends Item> extends State<ItemPage<T>> {
                           )
                         : SliverToBoxAdapter(),
                   ),
-                  if (widget.item is! RecipeItem)
-                    SliverPadding(
-                      padding: EdgeInsets.only(
-                        top: (widget.item is ItemWithDescription) ? 8 : 16,
-                        bottom: (widget.advancedView) ? 8 : 16,
-                        left: 16,
-                        right: 16,
-                      ),
-                      sliver: SliverList(
-                        delegate: SliverChildListDelegate(
-                          [
-                            Text(
-                              AppLocalizations.of(context)!.category,
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child:
-                                      BlocBuilder<ItemEditCubit, ItemEditState>(
-                                    bloc: cubit,
-                                    buildWhen: (prev, curr) =>
-                                        prev.category != curr.category ||
-                                        prev.categories != curr.categories,
-                                    builder: (context, state) {
-                                      // The selected category must be an entry
-                                      // of the list, also while it is loading.
-                                      final categories = [...state.categories];
-                                      if (state.category != null &&
-                                          !categories
-                                              .contains(state.category)) {
-                                        categories.insert(0, state.category!);
-                                      }
+                  SliverPadding(
+                    padding: EdgeInsets.only(
+                      top: (widget.item is ItemWithDescription) ? 8 : 16,
+                      bottom: (widget.advancedView) ? 8 : 16,
+                      left: 16,
+                      right: 16,
+                    ),
+                    sliver: SliverList(
+                      delegate: SliverChildListDelegate(
+                        [
+                          Text(
+                            AppLocalizations.of(context)!.category,
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                          Row(
+                            children: [
+                              Expanded(
+                                child:
+                                    BlocBuilder<ItemEditCubit, ItemEditState>(
+                                  bloc: cubit,
+                                  buildWhen: (prev, curr) =>
+                                      prev.category != curr.category ||
+                                      prev.categories != curr.categories,
+                                  builder: (context, state) {
+                                    // The selected category must be an entry of
+                                    // the list, also while the list is loading.
+                                    final categories = [...state.categories];
+                                    if (state.category != null &&
+                                        !categories.contains(state.category)) {
+                                      categories.insert(0, state.category!);
+                                    }
 
-                                      return DropdownButton<Category?>(
-                                        value: state.category,
-                                        isExpanded: true,
-                                        items: [
-                                          DropdownMenuItem(
-                                            value: null,
-                                            child: Text(
-                                              AppLocalizations.of(context)!
-                                                  .none,
-                                            ),
+                                    return DropdownButton<Category?>(
+                                      value: state.category,
+                                      isExpanded: true,
+                                      items: [
+                                        DropdownMenuItem(
+                                          value: null,
+                                          child: Text(
+                                            AppLocalizations.of(context)!.none,
                                           ),
-                                          for (final e in categories)
-                                            DropdownMenuItem(
-                                              value: e,
-                                              child: Text(e.name),
-                                            ),
-                                        ],
-                                        onChanged: !App.isOffline
-                                            ? cubit.setCategory
-                                            : null,
-                                      );
-                                    },
-                                  ),
+                                        ),
+                                        for (final e in categories)
+                                          DropdownMenuItem(
+                                            value: e,
+                                            child: Text(e.name),
+                                          ),
+                                      ],
+                                      onChanged: !App.isOffline
+                                          ? cubit.setCategory
+                                          : null,
+                                    );
+                                  },
                                 ),
-                                if (!App.isOffline &&
-                                    context.readOrNull<HouseholdCubit>() !=
-                                        null)
-                                  IconButton(
-                                    icon: const Icon(Icons.add),
-                                    tooltip: AppLocalizations.of(context)!
-                                        .addCategory,
-                                    onPressed: () => _addCategory(context),
-                                  ),
-                              ],
-                            ),
-                            if (widget.item is ShoppinglistItem)
-                              ListTile(
-                                contentPadding: EdgeInsets.zero,
-                                title: Text(
-                                  AppLocalizations.of(context)!.addedBy(context
-                                          .read<HouseholdCubit>()
-                                          .state
-                                          .household
-                                          .member
-                                          ?.firstWhereOrNull(
-                                            (e) =>
-                                                e.id ==
-                                                (widget.item
-                                                        as ShoppinglistItem)
-                                                    .createdById,
-                                          )
-                                          ?.name ??
-                                      AppLocalizations.of(context)!.other),
-                                ),
-                                trailing: (widget.item as ShoppinglistItem)
-                                            .createdAt !=
-                                        null
-                                    ? Text(
-                                        DateFormat.yMMMEd().add_jm().format(
-                                              (widget.item as ShoppinglistItem)
-                                                  .createdAt!,
-                                            ),
-                                      )
-                                    : null,
                               ),
-                          ],
-                        ),
+                              if (!App.isOffline &&
+                                  context.readOrNull<HouseholdCubit>() != null)
+                                IconButton(
+                                  icon: const Icon(Icons.add),
+                                  tooltip:
+                                      AppLocalizations.of(context)!.addCategory,
+                                  onPressed: () => _addCategory(context),
+                                ),
+                            ],
+                          ),
+                          if (widget.item is ShoppinglistItem)
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(
+                                AppLocalizations.of(context)!.addedBy(context
+                                        .read<HouseholdCubit>()
+                                        .state
+                                        .household
+                                        .member
+                                        ?.firstWhereOrNull(
+                                          (e) =>
+                                              e.id ==
+                                              (widget.item as ShoppinglistItem)
+                                                  .createdById,
+                                        )
+                                        ?.name ??
+                                    AppLocalizations.of(context)!.other),
+                              ),
+                              trailing:
+                                  (widget.item as ShoppinglistItem).createdAt !=
+                                          null
+                                      ? Text(
+                                          DateFormat.yMMMEd().add_jm().format(
+                                                (widget.item as ShoppinglistItem)
+                                                    .createdAt!,
+                                              ),
+                                        )
+                                      : null,
+                            ),
+                        ],
                       ),
                     ),
+                  ),
                   if (widget.advancedView)
                     BlocBuilder<ItemEditCubit, ItemEditState>(
                       bloc: cubit,

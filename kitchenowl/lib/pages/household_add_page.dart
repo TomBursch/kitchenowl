@@ -188,6 +188,7 @@ class _HouseholdAddPageState extends State<HouseholdAddPage> {
                 ),
               ),
             ),
+            SliverToBoxAdapter(child: SizedBox(height: MediaQuery.paddingOf(context).bottom)),
           ],
         ),
       ),

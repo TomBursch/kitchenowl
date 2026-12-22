@@ -40,6 +40,14 @@ class _HouseholdAddPageState extends State<HouseholdAddPage> {
     super.dispose();
   }
 
+  void _showError() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(AppLocalizations.of(context)!.error),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocProvider.value(
@@ -172,7 +180,11 @@ class _HouseholdAddPageState extends State<HouseholdAddPage> {
                       onPressed: state.isValid()
                           ? () async {
                               Household? household = await cubit.create();
-                              if (!mounted || household == null) return;
+                              if (!mounted) return;
+                              if (household == null) {
+                                _showError();
+                                return;
+                              }
                               Navigator.of(context).pop(UpdateEnum.updated);
                               context.go(
                                 '/household/${household.id}/${household.viewOrdering?.firstOrNull.toString()}',

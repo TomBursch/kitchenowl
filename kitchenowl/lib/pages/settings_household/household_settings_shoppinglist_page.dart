@@ -49,6 +49,8 @@ class HouseholdSettingsShoppinglistPage extends StatelessWidget {
     final serverInfo = App.serverInfo;
     final shoppinglistOrdering = serverInfo is ConnectedServerInfoState &&
         serverInfo.shoppinglistOrdering;
+    final shoppinglistDefault = serverInfo is ConnectedServerInfoState &&
+        serverInfo.shoppinglistDefault;
 
     return Scaffold(
       body: CustomScrollView(
@@ -188,7 +190,7 @@ class HouseholdSettingsShoppinglistPage extends StatelessWidget {
                                                 _ShoppinglistAction
                                                     .locations),
                                       ),
-                                      if (!isDefault)
+                                      if (shoppinglistDefault && !isDefault)
                                         ActionChip(
                                           avatar: const Icon(
                                               Icons.star_rounded),

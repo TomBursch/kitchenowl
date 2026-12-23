@@ -342,6 +342,20 @@ if DB_URL.drivername == "sqlite":
     with app.app_context():
         listen(db.engine, "connect", on_sqlite_connect)
 
+# Dates are stored as UTC in columns without a time zone. PostgreSQL converts them
+# to the time zone of the session, so the session has to use UTC
+if DB_URL.get_backend_name() == "postgresql":
+
+    def on_postgres_connect(conn, unused):
+        cursor = conn.cursor()
+        cursor.execute("SET TIME ZONE 'UTC'")
+        cursor.close()
+        # Without the commit, the next rollback would undo the setting
+        conn.commit()
+
+    with app.app_context():
+        listen(db.engine, "connect", on_postgres_connect)
+
 
 @app.after_request
 def add_cors_headers(response):

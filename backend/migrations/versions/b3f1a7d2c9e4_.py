@@ -25,3 +25,10 @@ def upgrade():
 def downgrade():
     with op.batch_alter_table('shoppinglist', schema=None) as batch_op:
         batch_op.drop_column('ordering')
+
+    # The previous version takes the first row of an unordered query as the
+    # default list. PostgreSQL moves every updated row, so restore the id order.
+    bind = op.get_bind()
+    if bind.dialect.name == "postgresql":
+        primary_key = sa.inspect(bind).get_pk_constraint("shoppinglist")["name"]
+        op.execute(f'CLUSTER shoppinglist USING "{primary_key}"')

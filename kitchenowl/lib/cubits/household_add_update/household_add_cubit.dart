@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:kitchenowl/enums/views_enum.dart';
 import 'package:kitchenowl/helpers/named_bytearray.dart';
 import 'package:kitchenowl/models/household.dart';
@@ -79,7 +80,7 @@ class HouseholdAddCubit extends HouseholdAddUpdateCubit<HouseholdAddState> {
           : await ApiService.getInstance().uploadBytes(_state.image!);
     }
 
-    return ApiService.getInstance().addHousehold(Household(
+    final household = await ApiService.getInstance().addHousehold(Household(
       id: 0,
       name: _state.name,
       image: image,
@@ -90,10 +91,78 @@ class HouseholdAddCubit extends HouseholdAddUpdateCubit<HouseholdAddState> {
       viewOrdering: _state.viewOrdering,
       member: _state.members,
     ));
+
+    if (household != null) {
+      emit(state.copyWith(
+        created: household,
+        savedSnapshot: _state.snapshot(),
+      ));
+    }
+
+    return household;
+  }
+
+  /// Saves the changes made after the creation of the household.
+  /// Returns true when everything was saved.
+  Future<bool> save() async {
+    final current = state;
+    final household = current.created;
+    final saved = current.savedSnapshot;
+    if (household == null || saved == null || !current.isValid()) {
+      return false;
+    }
+
+    String? image;
+    if (current.image != null && current.image != saved.image) {
+      image = current.image!.isEmpty
+          ? ''
+          : await ApiService.getInstance().uploadBytes(current.image!);
+      if (image == null) return false;
+    }
+
+    final updated = household.copyWith(
+      name: current.name,
+      image: image,
+      language: current.language,
+      currency: current.currency,
+      featurePlanner: current.featurePlanner,
+      featureExpenses: current.featureExpenses,
+      viewOrdering: current.viewOrdering,
+    );
+    if (!await ApiService.getInstance().updateHousehold(updated)) {
+      return false;
+    }
+
+    final savedIds = saved.members.map((e) => e.id).toSet();
+    final currentIds = current.members.map((e) => e.id).toSet();
+    for (final member
+        in saved.members.where((e) => !currentIds.contains(e.id))) {
+      if (!await ApiService.getInstance()
+          .removeHouseholdMember(updated, member)) {
+        return false;
+      }
+    }
+    for (final member
+        in current.members.where((e) => !savedIds.contains(e.id))) {
+      if (!await ApiService.getInstance()
+          .putHouseholdMember(updated, member)) {
+        return false;
+      }
+    }
+
+    emit(state.copyWith(
+      created: updated,
+      savedSnapshot: current.snapshot(),
+    ));
+
+    return true;
   }
 
   @override
   Future<void> setLanguage(String? langCode) {
+    // The server sets the language of an existing household only once
+    if (state.created?.language?.isNotEmpty ?? false) return Future.value();
+
     emit(state.copyWith(
       language: Nullable(langCode),
       currency: Nullable(langCode),
@@ -114,6 +183,12 @@ class HouseholdAddState extends HouseholdAddUpdateState {
   final NamedByteArray? image;
   final List<Member> members;
 
+  /// The household once it was created on the server.
+  final Household? created;
+
+  /// The values as last saved on the server.
+  final HouseholdAddState? savedSnapshot;
+
   const HouseholdAddState({
     super.name = "",
     this.image,
@@ -124,6 +199,8 @@ class HouseholdAddState extends HouseholdAddUpdateState {
     super.viewOrdering = ViewsEnum.values,
     super.supportedLanguages,
     this.members = const [],
+    this.created,
+    this.savedSnapshot,
   });
 
   HouseholdAddState copyWith({
@@ -136,6 +213,8 @@ class HouseholdAddState extends HouseholdAddUpdateState {
     List<ViewsEnum>? viewOrdering,
     Map<String, String>? supportedLanguages,
     List<Member>? members,
+    Household? created,
+    HouseholdAddState? savedSnapshot,
   }) =>
       HouseholdAddState(
         name: name ?? this.name,
@@ -147,10 +226,43 @@ class HouseholdAddState extends HouseholdAddUpdateState {
         viewOrdering: viewOrdering ?? this.viewOrdering,
         supportedLanguages: supportedLanguages ?? this.supportedLanguages,
         members: members ?? this.members,
+        created: created ?? this.created,
+        savedSnapshot: savedSnapshot ?? this.savedSnapshot,
+      );
+
+  /// The editable values of this state, without the creation data.
+  HouseholdAddState snapshot() => HouseholdAddState(
+        name: name,
+        image: image,
+        language: language,
+        currency: currency,
+        featurePlanner: featurePlanner,
+        featureExpenses: featureExpenses,
+        viewOrdering: viewOrdering,
+        members: members,
       );
 
   @override
-  List<Object?> get props => super.props + [image, members];
+  List<Object?> get props =>
+      super.props + [image, members, created, savedSnapshot];
 
   bool isValid() => name.replaceAll(" ", "").isNotEmpty;
+
+  /// True when the household was created and differs from the saved values.
+  bool isDirty() {
+    final saved = savedSnapshot;
+    if (created == null || saved == null) return false;
+
+    return name != saved.name ||
+        image != saved.image ||
+        language != saved.language ||
+        currency != saved.currency ||
+        featurePlanner != saved.featurePlanner ||
+        featureExpenses != saved.featureExpenses ||
+        !const ListEquality().equals(viewOrdering, saved.viewOrdering) ||
+        !const ListEquality().equals(
+          members.map((e) => e.id).toList(),
+          saved.members.map((e) => e.id).toList(),
+        );
+  }
 }

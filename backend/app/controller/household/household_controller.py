@@ -2,11 +2,12 @@ import gevent
 from app.config import SUPPORTED_LANGUAGES
 from app.helpers import validate_args, authorize_household, RequiredRights
 from flask import jsonify, Blueprint
-from app.errors import NotFoundRequest
+from app.errors import NotFoundRequest, InvalidUsage
 from flask_jwt_extended import current_user, jwt_required
 from app.models import Household, HouseholdMember, Shoppinglist, User
 from app.service.import_language import importLanguage
 from app.service.file_has_access_or_download import file_has_access_or_download
+from app.controller.shoppinglist.schemas import ReorderShoppingLists
 from .schemas import AddHousehold, UpdateHousehold, UpdateHouseholdMember
 from app import socketio, db
 
@@ -135,6 +136,37 @@ def deleteHouseholdById(household_id: int):
         db.session.delete(hm)
     db.session.commit()
     socketio.close_room("household/" + str(household_id))
+    return jsonify({"msg": "DONE"})
+
+
+@household.route("/<int:household_id>/shoppinglist/reorder", methods=["POST"])
+@jwt_required()
+@authorize_household()
+@validate_args(ReorderShoppingLists)
+def reorderShoppinglists(args, household_id: int):
+    """
+    Set the manual order of all shopping lists of a household.
+    `ids` must contain every shopping list of the household exactly once.
+    """
+    shoppinglists = Shoppinglist.all_from_household(household_id)
+    if sorted(args["ids"]) != sorted(s.id for s in shoppinglists):
+        raise InvalidUsage()
+
+    byId = {s.id: s for s in shoppinglists}
+    for index, shoppinglistId in enumerate(args["ids"]):
+        byId[shoppinglistId].ordering = index
+
+    try:
+        db.session.commit()
+    except Exception as e:
+        db.session.rollback()
+        raise e
+
+    socketio.emit(
+        "shoppinglist:update",
+        {"household_id": household_id},
+        to="household/" + str(household_id),
+    )
     return jsonify({"msg": "DONE"})
 
 

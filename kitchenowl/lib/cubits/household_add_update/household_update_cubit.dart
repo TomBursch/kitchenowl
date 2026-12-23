@@ -215,6 +215,30 @@ class HouseholdUpdateCubit
     return res;
   }
 
+  Future<bool> reorderShoppingList(int oldIndex, int newIndex) async {
+    final l = List<ShoppingList>.of(state.shoppingLists);
+    l.insert(newIndex, l.removeAt(oldIndex));
+    emit(state.copyWith(shoppingLists: l));
+
+    final res =
+        await ApiService.getInstance().reorderShoppingLists(household, l);
+    refresh();
+
+    return res;
+  }
+
+  Future<bool> sortShoppingListsAlphabetically() async {
+    final l = List<ShoppingList>.of(state.shoppingLists)
+      ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    emit(state.copyWith(shoppingLists: l));
+
+    final res =
+        await ApiService.getInstance().reorderShoppingLists(household, l);
+    refresh();
+
+    return res;
+  }
+
   Future<bool> deleteCategory(Category category) async {
     final res = await ApiService.getInstance().deleteCategory(category);
     refresh();

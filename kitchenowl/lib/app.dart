@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_localizations/flutter_localizations.dart' as flutter_l10n;
 import 'package:kitchenowl/config.dart';
 import 'package:kitchenowl/cubits/auth_cubit.dart';
 import 'package:kitchenowl/cubits/server_info_cubit.dart';
@@ -235,6 +236,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
                   localizationsDelegates: const [
                     ...AppLocalizations.localizationsDelegates,
                     ...GlobalMaterialLocalizations.delegates,
+                    flutter_l10n.GlobalMaterialLocalizations.delegate,
                     TypedLocaleDelegate(),
                   ],
                   supportedLocales:

@@ -46,6 +46,14 @@ class UpdateList(Schema):
     locations = fields.List(fields.Nested(ShoppinglistLocation))
 
 
+class ReorderShoppingLists(Schema):
+    class Meta:
+        unknown = EXCLUDE
+
+    # IDs of all shopping lists of the household in the desired order
+    ids = fields.List(fields.Integer(), required=True)
+
+
 class GetItems(Schema):
     orderby = fields.Integer()
 

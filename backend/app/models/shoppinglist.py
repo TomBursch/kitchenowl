@@ -1,6 +1,7 @@
 from typing import Any, Self, List, TYPE_CHECKING, cast
 from app import db
 from app.helpers import DbModelAuthorizeMixin
+from sqlalchemy import event, false, func, select
 from sqlalchemy.orm import Mapped
 
 Model = db.Model
@@ -16,6 +17,14 @@ class Shoppinglist(Model, DbModelAuthorizeMixin):
 
     id: Mapped[int] = db.Column(db.Integer, primary_key=True)
     name: Mapped[str] = db.Column(db.String(128))
+    # Manual position of the list within its household (lower comes first)
+    ordering: Mapped[int] = db.Column(
+        db.Integer, nullable=False, default=0, server_default="0"
+    )
+    # Default list of the household (start list, cannot be deleted)
+    is_default: Mapped[bool] = db.Column(
+        db.Boolean, nullable=False, default=False, server_default=false()
+    )
 
     household_id: Mapped[int] = db.Column(
         db.Integer, db.ForeignKey("household.id"), nullable=False, index=True
@@ -66,14 +75,57 @@ class Shoppinglist(Model, DbModelAuthorizeMixin):
         return res
 
     @classmethod
+    def all_from_household(cls, household_id: int) -> list[Self]:
+        """
+        Return all shopping lists of a household in their manual order
+        """
+        return cast(
+            list[Self],
+            cls.query.filter(cls.household_id == household_id)
+            .order_by(cls.ordering, cls.id)
+            .all(),
+        )
+
+    @classmethod
     def getDefault(cls, household_id: int) -> Self:
+        """
+        Return the flagged default list, or the lowest id if none is flagged
+        """
         return cast(
             Self,
-            cls.query.filter(cls.household_id == household_id).order_by(cls.id).first(),
+            cls.query.filter(cls.household_id == household_id)
+            .order_by(cls.is_default.desc(), cls.id)
+            .first(),
         )
 
     def isDefault(self) -> bool:
         return self.id == self.getDefault(self.household_id).id
+
+    def setDefault(self):
+        """
+        Make this list the household's default and clear the flag on all others
+        """
+        for shoppinglist in self.all_from_household(self.household_id):
+            shoppinglist.is_default = shoppinglist.id == self.id
+        try:
+            db.session.commit()
+        except Exception as e:
+            db.session.rollback()
+            raise e
+
+
+@event.listens_for(Shoppinglist, "before_insert")
+def _append_shoppinglist(mapper, connection, target: Shoppinglist):
+    """
+    New lists are appended at the end of the household's manual order
+    """
+    if target.ordering:
+        return
+    target.ordering = connection.scalar(
+        select(func.coalesce(func.max(Shoppinglist.ordering), -1) + 1).where(
+            Shoppinglist.household_id == target.household_id
+        )
+    )
 
 
 class ShoppinglistLocation(Model):

@@ -398,7 +398,8 @@ class ShoppinglistCubit extends Cubit<ShoppinglistCubitState> {
             shoppingLists.values.firstWhereOrNull((s) => s.id == id);
       }
     }
-    shoppingList ??= shoppingLists.values.firstOrNull;
+    // the default list is flagged by the server (fallback: lowest id), not the first in the manual order
+    shoppingList ??= ShoppingList.defaultOf(shoppingLists.values);
 
     if (shoppingList == null) return;
 
@@ -445,7 +446,7 @@ class ShoppinglistCubit extends Cubit<ShoppinglistCubitState> {
         !shoppingLists.containsKey(selectedShoppinglistId)) {
       selectedShoppinglistId = null;
     }
-    selectedShoppinglistId ??= shoppingLists.values.firstOrNull?.id;
+    selectedShoppinglistId ??= ShoppingList.defaultOf(shoppingLists.values)?.id;
 
     if (selectedShoppinglistId == null) return;
 

@@ -146,6 +146,26 @@ def deleteShoppinglist(id):
     return jsonify({"msg": "DONE"})
 
 
+@shoppinglist.route("/<int:id>/default", methods=["POST"])
+@jwt_required()
+def setDefaultShoppinglist(id):
+    """
+    Make this list the default of its household (start list, cannot be deleted)
+    """
+    shoppinglist = Shoppinglist.find_by_id(id)
+    if not shoppinglist:
+        raise NotFoundRequest()
+    shoppinglist.checkAuthorized()
+
+    shoppinglist.setDefault()
+    socketio.emit(
+        "shoppinglist:update",
+        {"household_id": shoppinglist.household_id},
+        to="household/" + str(shoppinglist.household_id),
+    )
+    return jsonify(shoppinglist.obj_to_dict())
+
+
 @shoppinglist.route("/<int:id>/item/<int:item_id>", methods=["POST", "PUT"])
 @jwt_required()
 @validate_args(UpdateDescription)

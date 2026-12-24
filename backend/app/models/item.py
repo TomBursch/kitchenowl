@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, List, Optional, Self, cast
 
-from sqlalchemy import func
+from sqlalchemy import case, func, or_
 from sqlalchemy.orm import Mapped
 
 from app import db
@@ -207,25 +207,26 @@ class Item(Model, DbModelAuthorizeMixin):
     def search_name(cls, name: str, household_id: int) -> list[Self]:
         item_count = 11
         if "postgresql" in db.engine.name:
+            # position of the query in the name, 1 = prefix, 0 = not contained
+            position = func.strpos(
+                func.unaccent(func.lower(cls.name)),
+                func.unaccent(name.strip()[:128].lower()),
+            )
+            # typo tolerance, only compares the start of the name
+            distance = func.levenshtein(
+                func.unaccent(func.lower(func.substring(cls.name, 1, len(name)))),
+                func.unaccent(name[:128].lower()),
+            )
             return (
                 cls.query.filter(
                     cls.household_id == household_id,
-                    func.levenshtein(
-                        func.unaccent(
-                            func.lower(func.substring(cls.name, 1, len(name)))
-                        ),
-                        func.unaccent(name[:128].lower()),
-                    )
-                    < 4,
+                    or_(position > 0, distance < 4),
                 )
                 .order_by(
-                    func.levenshtein(
-                        func.unaccent(
-                            func.lower(func.substring(cls.name, 1, len(name)))
-                        ),
-                        func.unaccent(name[:128].lower()),
-                    ),
+                    case((position == 1, 0), (position > 1, 1), else_=2),
+                    case((position > 0, 0), else_=distance),
                     cls.support.desc(),
+                    cls.name,
                 )
                 .limit(item_count)
                 .all()

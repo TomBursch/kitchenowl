@@ -120,6 +120,7 @@ class AuthCubit extends Cubit<AuthState> {
   void setupDefaultServer() async {
     if (kIsWeb) return;
     emit(const Loading());
+    _previousServer = null;
     _newConnection(Config.defaultServer, storeData: false);
   }
 
@@ -274,9 +275,13 @@ class AuthCubit extends Cubit<AuthState> {
     if (kIsWeb) return logout(); //Cannot remove server on WEB
 
     emit(const Loading());
-    _previousServer = await PreferenceStorage.getInstance().read(key: 'URL');
-    // also covers a server configured before the list existed
-    if (_previousServer != null) await RecentServers.add(_previousServer!);
+    final url = await PreferenceStorage.getInstance().read(key: 'URL');
+    // keep the last one after a failed attempt, which stores no address
+    if (url != null) {
+      _previousServer = url;
+      // also covers a server configured before the list existed
+      await RecentServers.add(url);
+    }
     await PreferenceStorage.getInstance().delete(key: 'URL');
     await SecureStorage.getInstance().delete(key: 'TOKEN');
     await MemStorage.getInstance().clearAll();

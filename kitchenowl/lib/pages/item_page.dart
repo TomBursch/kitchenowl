@@ -23,12 +23,16 @@ class ItemPage<T extends Item> extends StatefulWidget {
   final List<Category> categories;
   final bool advancedView;
 
+  /// Shows the item without edit controls (e.g. from the recipe read view).
+  final bool readOnly;
+
   const ItemPage({
     super.key,
     required this.item,
     this.shoppingList,
     this.categories = const [],
     this.advancedView = false,
+    this.readOnly = false,
   });
 
   @override
@@ -47,7 +51,7 @@ class _ItemPageState<T extends Item> extends State<ItemPage<T>> {
       descController.text = (widget.item as ItemWithDescription).description;
     }
     cubit = ItemEditCubit<T>(
-      household: context.read<HouseholdCubit>().state.household,
+      household: context.readOrNull<HouseholdCubit>()?.state.household,
       item: widget.item,
       shoppingList: widget.shoppingList,
     );
@@ -85,7 +89,7 @@ class _ItemPageState<T extends Item> extends State<ItemPage<T>> {
               builder: (context, state) => Text(state.name),
             ),
             actions: [
-              if (!App.isOffline)
+              if (!App.isOffline && !widget.readOnly)
                 ItemPopupMenuButton(
                   item: cubit.item,
                   household: context.read<HouseholdCubit>().state.household,
@@ -111,7 +115,9 @@ class _ItemPageState<T extends Item> extends State<ItemPage<T>> {
                       padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
                       sliver: SliverToBoxAdapter(
                         child: TextField(
-                          autofocus: true,
+                          autofocus: !widget.readOnly,
+                          readOnly: widget.readOnly,
+                          showCursor: widget.readOnly ? false : null,
                           controller: descController,
                           onChanged: (s) => cubit.setDescription(s),
                           textCapitalization: TextCapitalization.sentences,
@@ -143,8 +149,8 @@ class _ItemPageState<T extends Item> extends State<ItemPage<T>> {
                     bloc: cubit,
                     buildWhen: (prev, curr) =>
                         prev.description != curr.description,
-                    builder: (context, state) => (widget.item
-                                is ItemWithDescription &&
+                    builder: (context, state) => (!widget.readOnly &&
+                            widget.item is ItemWithDescription &&
                             ItemDescriptionParser.getSuggestions(
                                     state.description)
                                 .isNotEmpty)
@@ -172,7 +178,7 @@ class _ItemPageState<T extends Item> extends State<ItemPage<T>> {
                           )
                         : SliverToBoxAdapter(),
                   ),
-                  if (widget.item is! RecipeItem)
+                  if (widget.item is! RecipeItem || widget.readOnly)
                     SliverPadding(
                       padding: EdgeInsets.only(
                         top: (widget.item is ItemWithDescription) ? 8 : 16,
@@ -206,15 +212,25 @@ class _ItemPageState<T extends Item> extends State<ItemPage<T>> {
                                             AppLocalizations.of(context)!.none,
                                           ),
                                         ),
+                                        // Recipe ingredients are opened
+                                        // without the household categories.
+                                        if (state.category != null &&
+                                            !widget.categories
+                                                .contains(state.category))
+                                          DropdownMenuItem(
+                                            value: state.category,
+                                            child: Text(state.category!.name),
+                                          ),
                                         for (final e in widget.categories)
                                           DropdownMenuItem(
                                             value: e,
                                             child: Text(e.name),
                                           ),
                                       ],
-                                      onChanged: !App.isOffline
-                                          ? cubit.setCategory
-                                          : null,
+                                      onChanged:
+                                          !App.isOffline && !widget.readOnly
+                                              ? cubit.setCategory
+                                              : null,
                                     ),
                                   ),
                                 ),
@@ -261,7 +277,7 @@ class _ItemPageState<T extends Item> extends State<ItemPage<T>> {
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         sliver: SliverList(
                           delegate: SliverChildListDelegate([
-                            if (!App.isOffline)
+                            if (!App.isOffline && !widget.readOnly)
                               ItemWrapMenu(
                                 item: cubit.item,
                                 household: context

@@ -8,7 +8,6 @@ import 'package:kitchenowl/models/item.dart';
 /// `null` key. Inside a group the ingredient order of the recipe is kept.
 ///
 /// Order source today: household `Category.ordering`; later per shopping list
-/// (Forgejo issue 472).
 List<MapEntry<Category?, List<RecipeItem>>> groupItemsByCategory(
   List<RecipeItem> items,
 ) {

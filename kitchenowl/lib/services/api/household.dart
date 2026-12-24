@@ -45,6 +45,7 @@ extension HouseholdApi on ApiService {
           if (household.member != null)
             "member": household.member!.map((e) => e.id).toList(),
         })),
+      timeout: const Duration(seconds: 30),
     );
 
     if (res.statusCode != 200) return null;

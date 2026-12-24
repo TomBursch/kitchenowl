@@ -50,6 +50,7 @@ class _ItemPageState<T extends Item> extends State<ItemPage<T>> {
       household: context.read<HouseholdCubit>().state.household,
       item: widget.item,
       shoppingList: widget.shoppingList,
+      categories: widget.categories,
     );
   }
 
@@ -58,6 +59,20 @@ class _ItemPageState<T extends Item> extends State<ItemPage<T>> {
     cubit.close();
     descController.dispose();
     super.dispose();
+  }
+
+  Future<void> _addCategory(BuildContext context) async {
+    final name = await showDialog<String>(
+      context: context,
+      builder: (context) => TextDialog(
+        title: AppLocalizations.of(context)!.addCategory,
+        doneText: AppLocalizations.of(context)!.add,
+        hintText: AppLocalizations.of(context)!.name,
+        isInputValid: (s) => s.trim().isNotEmpty,
+      ),
+    );
+    if (name == null || name.trim().isEmpty) return;
+    await cubit.createCategory(name);
   }
 
   @override
@@ -194,30 +209,51 @@ class _ItemPageState<T extends Item> extends State<ItemPage<T>> {
                                       BlocBuilder<ItemEditCubit, ItemEditState>(
                                     bloc: cubit,
                                     buildWhen: (prev, curr) =>
-                                        prev.category != curr.category,
-                                    builder: (context, state) =>
-                                        DropdownButton<Category?>(
-                                      value: state.category,
-                                      isExpanded: true,
-                                      items: [
-                                        DropdownMenuItem(
-                                          value: null,
-                                          child: Text(
-                                            AppLocalizations.of(context)!.none,
-                                          ),
-                                        ),
-                                        for (final e in widget.categories)
+                                        prev.category != curr.category ||
+                                        prev.categories != curr.categories,
+                                    builder: (context, state) {
+                                      // The selected category must be an entry
+                                      // of the list, also while it is loading.
+                                      final categories = [...state.categories];
+                                      if (state.category != null &&
+                                          !categories
+                                              .contains(state.category)) {
+                                        categories.insert(0, state.category!);
+                                      }
+
+                                      return DropdownButton<Category?>(
+                                        value: state.category,
+                                        isExpanded: true,
+                                        items: [
                                           DropdownMenuItem(
-                                            value: e,
-                                            child: Text(e.name),
+                                            value: null,
+                                            child: Text(
+                                              AppLocalizations.of(context)!
+                                                  .none,
+                                            ),
                                           ),
-                                      ],
-                                      onChanged: !App.isOffline
-                                          ? cubit.setCategory
-                                          : null,
-                                    ),
+                                          for (final e in categories)
+                                            DropdownMenuItem(
+                                              value: e,
+                                              child: Text(e.name),
+                                            ),
+                                        ],
+                                        onChanged: !App.isOffline
+                                            ? cubit.setCategory
+                                            : null,
+                                      );
+                                    },
                                   ),
                                 ),
+                                if (!App.isOffline &&
+                                    context.readOrNull<HouseholdCubit>() !=
+                                        null)
+                                  IconButton(
+                                    icon: const Icon(Icons.add),
+                                    tooltip: AppLocalizations.of(context)!
+                                        .addCategory,
+                                    onPressed: () => _addCategory(context),
+                                  ),
                               ],
                             ),
                             if (widget.item is ShoppinglistItem)

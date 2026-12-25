@@ -104,12 +104,19 @@ class TransactionPlannerAddRecipe extends Transaction<bool> {
   factory TransactionPlannerAddRecipe.fromJson(
     Map<String, dynamic> map,
     DateTime timestamp,
-  ) =>
-      TransactionPlannerAddRecipe(
-        household: Household.fromJson(map['household']),
-        recipePlan: RecipePlan.fromJson(map['recipePlan']),
-        timestamp: timestamp,
-      );
+  ) {
+    final recipePlan = RecipePlan.fromJson(map['recipePlan']);
+    // Older versions queued the recipe without its id, the server rejects those
+    if (recipePlan.recipe.id == null) {
+      throw const FormatException("Queued without a recipe id");
+    }
+
+    return TransactionPlannerAddRecipe(
+      household: Household.fromJson(map['household']),
+      recipePlan: recipePlan,
+      timestamp: timestamp,
+    );
+  }
 
   @override
   bool get saveTransaction => true;
@@ -155,7 +162,10 @@ class TransactionPlannerRemoveRecipe extends Transaction<bool> {
         household: Household.fromJson(map['household']),
         recipe: Recipe.fromJson(map['recipe']),
         timestamp: timestamp,
-        cookingDate: map['cooking_date'],
+        cookingDate: map['cooking_date'] != null
+            ? DateTime.fromMillisecondsSinceEpoch(map['cooking_date'],
+                isUtc: true)
+            : null,
       );
 
   @override

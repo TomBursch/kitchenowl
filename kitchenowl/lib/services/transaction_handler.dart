@@ -14,22 +14,29 @@ class TransactionHandler {
     return _instance!;
   }
 
-  Future<void> runOpenTransactions() async {
+  Future<void>? _openTransactionsRun;
+
+  /// Sends the queued transactions. A call made while they are already being
+  /// sent waits for that run instead of sending them a second time.
+  Future<void> runOpenTransactions() => _openTransactionsRun ??=
+      _runOpenTransactions().whenComplete(() => _openTransactionsRun = null);
+
+  Future<void> _runOpenTransactions() async {
     if (ApiService.getInstance().isConnected()) {
       List<Transaction> transactions =
           await TransactionStorage.getInstance().readTransactions();
 
       final now = DateTime.now();
-      List<Transaction> openTransactions = [];
+      List<Transaction> doneTransactions = [];
       for (final t in transactions) {
         if (t is! ErrorTransaction && t.timestamp.difference(now).inDays < 3) {
           dynamic res = await t.runOnline();
-          if (res == null || (res is bool && !res)) {
-            openTransactions.add(t);
-          }
+          if (res == null || (res is bool && !res)) continue;
         }
+        doneTransactions.add(t);
       }
-      TransactionStorage.getInstance().setTransaction(openTransactions);
+      await TransactionStorage.getInstance()
+          .removeTransactions(doneTransactions);
     }
   }
 

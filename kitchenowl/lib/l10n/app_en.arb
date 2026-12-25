@@ -979,5 +979,9 @@
   "yes": "Yes",
   "yesterday": "Yesterday",
   "yields": "Yields",
-  "you": "you"
+  "you": "you",
+  "serverOfficial": "Official server",
+  "serverOwn": "Own server",
+  "serverRecent": "Recently used",
+  "serverSelect": "Choose server"
 }

@@ -5,12 +5,14 @@ import 'package:kitchenowl/config.dart';
 import 'package:kitchenowl/models/user.dart';
 import 'package:kitchenowl/services/api/api_service.dart';
 import 'package:kitchenowl/services/storage/mem_storage.dart';
+import 'package:kitchenowl/services/storage/recent_servers.dart';
 import 'package:kitchenowl/services/storage/storage.dart';
 import 'package:kitchenowl/services/transaction_handler.dart';
 import 'package:kitchenowl/platform/dart_html/dart_html.dart' as html;
 
 class AuthCubit extends Cubit<AuthState> {
   bool _forcedOfflineMode = false;
+  String? _previousServer;
 
   AuthCubit({reloadTokenBeforeRequest = kIsWeb}) : super(const Loading()) {
     ApiService.getInstance().addListener(updateState);
@@ -118,7 +120,15 @@ class AuthCubit extends Cubit<AuthState> {
   void setupDefaultServer() async {
     if (kIsWeb) return;
     emit(const Loading());
+    _previousServer = null;
     _newConnection(Config.defaultServer, storeData: false);
+  }
+
+  /// Back from the server selection: the server used before, if any.
+  void setupPreviousServer() {
+    final previous = _previousServer;
+    if (previous == null) return setupDefaultServer();
+    setupServer(previous);
   }
 
   User? getUser() {
@@ -265,6 +275,13 @@ class AuthCubit extends Cubit<AuthState> {
     if (kIsWeb) return logout(); //Cannot remove server on WEB
 
     emit(const Loading());
+    final url = await PreferenceStorage.getInstance().read(key: 'URL');
+    // keep the last one after a failed attempt, which stores no address
+    if (url != null) {
+      _previousServer = url;
+      // also covers a server configured before the list existed
+      await RecentServers.add(url);
+    }
     await PreferenceStorage.getInstance().delete(key: 'URL');
     await SecureStorage.getInstance().delete(key: 'TOKEN');
     await MemStorage.getInstance().clearAll();
@@ -282,6 +299,7 @@ class AuthCubit extends Cubit<AuthState> {
     if (storeData && ApiService.getInstance().isConnected()) {
       if (!kIsWeb) {
         await PreferenceStorage.getInstance().write(key: 'URL', value: url);
+        await RecentServers.add(url);
       }
       if (token != null && token.isNotEmpty) {
         await SecureStorage.getInstance().write(key: 'TOKEN', value: token);

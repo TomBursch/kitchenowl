@@ -594,5 +594,9 @@
   "yes": "Ja",
   "yesterday": "Gestern",
   "yields": "Portionen",
-  "you": "du"
+  "you": "du",
+  "serverOfficial": "Offizieller Server",
+  "serverOwn": "Eigener Server",
+  "serverRecent": "Zuletzt benutzt",
+  "serverSelect": "Server auswählen"
 }

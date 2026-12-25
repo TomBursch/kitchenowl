@@ -41,7 +41,8 @@ class SecureStorage extends Storage {
 }
 
 class PreferenceStorage extends Storage {
-  final _storage = SharedPreferences.getInstance();
+  // not cached, so tests can replace the mocked values
+  Future<SharedPreferences> get _storage => SharedPreferences.getInstance();
   static PreferenceStorage? _instance;
 
   PreferenceStorage._internal();

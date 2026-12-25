@@ -13,11 +13,15 @@ class RecipePlan extends Model {
   });
 
   factory RecipePlan.fromJson(Map<String, dynamic> map) {
-    final date =
-        DateTime.fromMillisecondsSinceEpoch(map["cooking_date"], isUtc: true);
+    DateTime? cookingDate;
+    if (map["cooking_date"] != null) {
+      final date =
+          DateTime.fromMillisecondsSinceEpoch(map["cooking_date"], isUtc: true);
+      cookingDate = DateTime.utc(date.year, date.month, date.day);
+    }
     return RecipePlan(
       recipe: Recipe.fromJson(map['recipe']),
-      cookingDate: DateTime.utc(date.year, date.month, date.day),
+      cookingDate: cookingDate,
       yields: map['yields'],
     );
   }
@@ -41,7 +45,7 @@ class RecipePlan extends Model {
   @override
   Map<String, dynamic> toJsonWithId() => toJson()
     ..addAll({
-      "recipe": recipe.toJson(),
+      "recipe": recipe.toJsonWithId(),
     });
 
   bool get isWithoutPlannedDay =>

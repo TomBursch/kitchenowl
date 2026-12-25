@@ -15,6 +15,16 @@ class TransactionStorage {
     return _instance!;
   }
 
+  Future<void> _lastWrite = Future.value();
+
+  /// Changes to the file run one after the other, so none overwrites another.
+  Future<void> _synchronized(Future<void> Function() change) {
+    final result = _lastWrite.then((_) => change());
+    _lastWrite = result.catchError((_) {});
+
+    return result;
+  }
+
   Future<String> get _localPath async {
     return pathProvider
         .getApplicationSupportDirectory()
@@ -51,23 +61,35 @@ class TransactionStorage {
     }
   }
 
-  Future<void> setTransaction(List<Transaction> transactions) async {
-    if (!kIsWeb) {
-      final file = await _localFile;
-      await file.writeAsString(
-        json.encode(transactions.map((t) => t.toJson()).toList()),
-      );
-    }
-  }
+  /// Removes [done] and keeps everything else, including transactions that
+  /// were added after [done] was read.
+  Future<void> removeTransactions(List<Transaction> done) =>
+      _synchronized(() async {
+        final transactions = await readTransactions();
+        final entries =
+            transactions.map((t) => json.encode(t.toJson())).toList();
+        final count = transactions.length;
+        for (final t in done) {
+          final i = entries.indexOf(json.encode(t.toJson()));
+          if (i < 0) continue;
+          entries.removeAt(i);
+          transactions.removeAt(i);
+        }
+        if (transactions.length < count) await _write(transactions);
+      });
 
-  Future<void> addTransaction(Transaction t) async {
-    if (!kIsWeb) {
-      final transactions = (await readTransactions());
-      transactions.add(t);
-      final file = await _localFile;
-      await file.writeAsString(
-        json.encode(transactions.map((t) => t.toJson()).toList()),
-      );
-    }
+  Future<void> addTransaction(Transaction t) => _synchronized(() async {
+        if (!kIsWeb) {
+          final transactions = (await readTransactions());
+          transactions.add(t);
+          await _write(transactions);
+        }
+      });
+
+  Future<void> _write(List<Transaction> transactions) async {
+    final file = await _localFile;
+    await file.writeAsString(
+      json.encode(transactions.map((t) => t.toJson()).toList()),
+    );
   }
 }

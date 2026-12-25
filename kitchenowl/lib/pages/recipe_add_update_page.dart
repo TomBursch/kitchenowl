@@ -75,6 +75,12 @@ class _AddUpdateRecipePageState extends State<AddUpdateRecipePage> {
     super.dispose();
   }
 
+  /// Keeps a segment label on one line, scaled down when its segment is narrow
+  Widget _oneLine(String text) => FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(text, maxLines: 1, softWrap: false),
+      );
+
   @override
   Widget build(BuildContext context) {
     final bool mobileLayout = getValueForScreenType<bool>(
@@ -280,13 +286,18 @@ class _AddUpdateRecipePageState extends State<AddUpdateRecipePage> {
                                   children: [
                                     Expanded(
                                       child: SegmentedButton(
+                                        showSelectedIcon: false,
+                                        style: SegmentedButton.styleFrom(
+                                          visualDensity: VisualDensity.compact,
+                                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                                        ),
                                         selected: {state.visibility},
                                         segments: [
                                           ButtonSegment(
                                             value: RecipeVisibility.private,
                                             icon:
                                                 const Icon(Icons.lock_rounded),
-                                            label: Text(
+                                            label: _oneLine(
                                                 AppLocalizations.of(context)!
                                                     .private),
                                           ),
@@ -294,7 +305,7 @@ class _AddUpdateRecipePageState extends State<AddUpdateRecipePage> {
                                             value: RecipeVisibility.link,
                                             icon:
                                                 const Icon(Icons.link_rounded),
-                                            label: Text(
+                                            label: _oneLine(
                                                 AppLocalizations.of(context)!
                                                     .linkNoun),
                                           ),
@@ -302,7 +313,7 @@ class _AddUpdateRecipePageState extends State<AddUpdateRecipePage> {
                                             value: RecipeVisibility.public,
                                             icon: const Icon(
                                                 Icons.public_rounded),
-                                            label: Text(
+                                            label: _oneLine(
                                                 AppLocalizations.of(context)!
                                                     .public),
                                           ),

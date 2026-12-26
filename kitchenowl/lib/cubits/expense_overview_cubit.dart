@@ -75,6 +75,18 @@ class ExpenseOverviewCubit extends Cubit<ExpenseOverviewState> {
     return _load();
   }
 
+  /// Reloads the member balances only, keeping the selected month and page.
+  Future<void> refreshBalances() async {
+    final updated = await TransactionHandler.getInstance()
+        .runTransaction(TransactionHouseholdGet(household: household));
+    if (updated == null || state is! ExpenseOverviewLoaded) return;
+
+    emit((state as ExpenseOverviewLoaded).copyWith(
+      household: updated,
+      owes: _calculateOwes(updated),
+    ));
+  }
+
   Future<void> _load() async {
     final sorting = state.sorting;
     final fHousehold = TransactionHandler.getInstance()

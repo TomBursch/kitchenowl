@@ -339,19 +339,23 @@ class _ExpenseOverviewPageState extends State<ExpenseOverviewPage> {
                                 ? Text(NumberFormat.percentPattern()
                                     .format(amountPercentage))
                                 : null,
-                            onTap: () => Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) => ExpenseMonthListPage(
-                                  household: widget.household,
-                                  filter: [category],
-                                  sorting: state.sorting,
-                                  startAfter: _offsetToMonthStart(
-                                      state.selectedMonthIndex - 1),
-                                  endBefore: _offsetToMonthStart(
-                                      state.selectedMonthIndex),
+                            onTap: () async {
+                              await Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (context) => ExpenseMonthListPage(
+                                    household: widget.household,
+                                    filter: [category],
+                                    sorting: state.sorting,
+                                    startAfter: _offsetToMonthStart(
+                                        state.selectedMonthIndex - 1),
+                                    endBefore: _offsetToMonthStart(
+                                        state.selectedMonthIndex),
+                                  ),
                                 ),
-                              ),
-                            ),
+                              );
+                              // Expenses might have been edited or deleted
+                              await cubit.refreshBalances();
+                            },
                           ),
                         );
                       },

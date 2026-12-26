@@ -107,6 +107,8 @@ class _HouseholdPageState extends State<HouseholdPage>
     }
     if (router.state.uri.path.contains("balances")) {
       expenseListCubit.refresh();
+      // The member balances change with every added, edited or deleted expense
+      householdCubit.refresh();
     }
   }
 

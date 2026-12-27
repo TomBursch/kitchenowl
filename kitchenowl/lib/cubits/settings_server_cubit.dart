@@ -11,8 +11,12 @@ class SettingsServerCubit extends Cubit<SettingsServerState> {
   Future<void> refresh() async {
     Future<List<User>?> users = ApiService.getInstance().getAllUsers();
 
+    final newUsers = await users;
+    if (isClosed) return;
+
+    // A failed request keeps the users that are already shown
     emit(SettingsServerState(
-      await users ?? [],
+      newUsers ?? state.users,
       state.filter,
     ));
   }

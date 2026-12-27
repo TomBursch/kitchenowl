@@ -61,13 +61,20 @@ class MemStorage {
 
   Map<int, List<ShoppingList>?> _shoppinglists = {};
 
+  /// Returns copies, so that changing them does not change lists that were
+  /// read or written before (e.g. the ones that are currently displayed).
   Future<List<ShoppingList>?> readShoppingLists(Household household) async {
     if (persistentStorage != null && _shoppinglists[household.id] == null) {
       _shoppinglists[household.id] =
           await persistentStorage!.readShoppingLists(household);
     }
     if (_shoppinglists[household.id] == null) return null;
-    return List.of(_shoppinglists[household.id]!);
+    return _shoppinglists[household.id]!
+        .map((e) => e.copyWith(
+              items: List.of(e.items),
+              recentItems: List.of(e.recentItems),
+            ))
+        .toList();
   }
 
   Future<void> clearShoppingLists(Household household) async {

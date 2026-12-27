@@ -142,16 +142,18 @@ class ShoppinglistCubit extends Cubit<ShoppinglistCubitState> {
   Future<void> search(String query) => refresh(query: query);
 
   Future<void> add(Item item) async {
-    final _state = state;
+    final shoppinglist = state.selectedShoppinglist;
     addLocally(ShoppinglistItem.fromItem(item: item));
+    // Read the state again, it now contains the added item
+    final _state = state;
     if (_state is SearchShoppinglistCubitState) {
       emit(_state.toStateWithoutSearch());
     }
-    if (_state.selectedShoppinglist == null) return;
+    if (shoppinglist == null) return;
     await TransactionHandler.getInstance()
         .runTransaction(TransactionShoppingListAddItem(
       household: household,
-      shoppinglist: _state.selectedShoppinglist!,
+      shoppinglist: shoppinglist,
       item: item,
     ));
     await refresh();
@@ -165,7 +167,9 @@ class ShoppinglistCubit extends Cubit<ShoppinglistCubitState> {
     if (shoppinglist == null) return;
 
     final l = List.of(shoppinglist.items);
-    l.removeWhere((e) => e.id == item.id || e.name == item.name);
+    // Items added by name have no id until the server created them
+    l.removeWhere(
+        (e) => (item.id != null && e.id == item.id) || e.name == item.name);
     l.add(item);
     ShoppinglistSorting.sortShoppinglistItems(l, state.sorting);
     final recent = List.of(shoppinglist.recentItems);
@@ -527,8 +531,9 @@ class ShoppinglistCubit extends Cubit<ShoppinglistCubitState> {
   ) {
     if (shoppinglist == null || shoppinglist.isEmpty) return;
     for (int i = 0; i < items.length; i++) {
-      final shoppinglistItem =
-          shoppinglist.firstWhereOrNull((e) => e.id == items[i].id);
+      final item = items[i];
+      final shoppinglistItem = shoppinglist.firstWhereOrNull(
+          (e) => item.id != null ? e.id == item.id : e.name == item.name);
       if (shoppinglistItem != null) {
         items.removeAt(i);
         items.insert(i, shoppinglistItem);

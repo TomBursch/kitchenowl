@@ -166,13 +166,21 @@ class _ShoppinglistPageState extends State<ShoppinglistPage>
             child: BlocBuilder<ShoppinglistCubit, ShoppinglistCubitState>(
               bloc: cubit,
               builder: (context, state) {
+                final shoppingLists = state.shoppinglists.values
+                    .sorted((a, b) => b.items.length.compareTo(a.items.length));
+                final selectedIndex = shoppingLists.indexWhere(
+                  (list) => list.id == state.selectedShoppinglistId,
+                );
                 final header = LeftRightWrap(
                   left: (state.shoppinglists.length < 2)
                       ? const SizedBox()
                       : ChoiceScroll(
-                          children: state.shoppinglists.values
-                              .sorted((a, b) =>
-                                  b.items.length.compareTo(a.items.length))
+                          // The header moves in the widget tree with the state
+                          // of the page: keep the scroll offset across this
+                          key: const PageStorageKey('shoppingListRow'),
+                          selectedIndex:
+                              selectedIndex < 0 ? null : selectedIndex,
+                          children: shoppingLists
                               .map(
                                 (shoppinglist) => ShoppingListChoiceChip(
                                   shoppingList: shoppinglist,

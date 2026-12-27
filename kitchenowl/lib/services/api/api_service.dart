@@ -38,6 +38,11 @@ class ApiService {
   // ignore: constant_identifier_names
   static const Duration _TIMEOUT_HEALTH = Duration(seconds: 4);
 
+  // The server can take longer to issue new tokens than to answer ordinary
+  // requests; a timeout here signs the app out until the next refresh.
+  // ignore: constant_identifier_names
+  static const Duration _TIMEOUT_REFRESH = Duration(seconds: 30);
+
   // ignore: constant_identifier_names
   static const Duration _TIMEOUT_FILE_UPLOAD = Duration(seconds: 10);
 
@@ -395,7 +400,7 @@ class ApiService {
             Uri.parse('$baseUrl/auth/refresh'),
             headers: _headers,
           )
-          .timeout(_TIMEOUT);
+          .timeout(_TIMEOUT_REFRESH);
 
       if (res.statusCode == 200) {
         final body = jsonDecode(res.body);

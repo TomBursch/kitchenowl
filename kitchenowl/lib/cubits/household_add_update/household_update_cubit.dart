@@ -30,7 +30,9 @@ class HouseholdUpdateCubit
     refresh();
     ApiService.getInstance()
         .getSupportedLanguages()
-        .then((value) => emit(state.copyWith(supportedLanguages: value)));
+        .then((value) {
+      if (!isClosed) emit(state.copyWith(supportedLanguages: value));
+    });
     ApiService.getInstance().onShoppinglistAdd(onShoppinglistAdd);
     ApiService.getInstance().onShoppinglistUpdate(onShoppinglistAdd);
     ApiService.getInstance().onShoppinglistDelete(onShoppinglistDelete);
@@ -52,7 +54,15 @@ class HouseholdUpdateCubit
     refresh();
   }
 
+  /// Counts the calls of [refresh] so that an older call that finishes last
+  /// cannot overwrite the result of a newer one
+  int _refreshGeneration = 0;
+
+  /// Reloads the household and its lists. A request that fails (for example
+  /// while the session token is refreshed) keeps the values that are already
+  /// shown instead of replacing them with empty lists.
   Future<void> refresh() async {
+    final generation = ++_refreshGeneration;
     Future<Household?> fHousehold = ApiService.getInstance()
         .getHousehold(this.household)
         .then((res) => res.household);
@@ -66,23 +76,36 @@ class HouseholdUpdateCubit
     Future<List<ExpenseCategory>?> expenseCategories =
         ApiService.getInstance().getExpenseCategories(this.household);
 
-    Household household = await fHousehold ?? this.household;
+    final household = await fHousehold;
+    final newShoppingLists = await shoppingLists;
+    final newTags = await tags;
+    final newCategories = await categories;
+    final newExpenseCategories = await expenseCategories;
+
+    if (isClosed || generation != _refreshGeneration) return;
 
     emit(HouseholdUpdateState(
-      name: household.name,
-      featureExpenses: household.featureExpenses ?? true,
-      featurePlanner: household.featurePlanner ?? true,
-      viewOrdering: household.viewOrdering ?? ViewsEnum.values,
-      language: household.language,
-      currency: household.currency,
-      image: household.image,
-      shoppingLists: await shoppingLists ?? const [],
-      tags: await tags ?? {},
-      categories: await categories ?? const [],
-      expenseCategories: await expenseCategories ?? const [],
+      name: household?.name ?? state.name,
+      featureExpenses: household == null
+          ? state.featureExpenses
+          : household.featureExpenses ?? true,
+      featurePlanner: household == null
+          ? state.featurePlanner
+          : household.featurePlanner ?? true,
+      viewOrdering: household == null
+          ? state.viewOrdering
+          : household.viewOrdering ?? ViewsEnum.values,
+      language: household == null ? state.language : household.language,
+      currency: household == null ? state.currency : household.currency,
+      image: household == null ? state.image : household.image,
+      shoppingLists: newShoppingLists ?? state.shoppingLists,
+      tags: newTags ?? state.tags,
+      categories: newCategories ?? state.categories,
+      expenseCategories: newExpenseCategories ?? state.expenseCategories,
       supportedLanguages: state.supportedLanguages,
-      link: household.link ?? "",
-      description: household.description ?? "",
+      link: household == null ? state.link : household.link ?? "",
+      description:
+          household == null ? state.description : household.description ?? "",
     ));
   }
 

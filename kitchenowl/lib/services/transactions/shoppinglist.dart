@@ -123,6 +123,9 @@ class TransactionShoppingListAddItem extends Transaction<bool> {
     final latestShoppingList =
         shoppingLists.where((e) => e.id == shoppinglist.id).firstOrNull;
     if (latestShoppingList == null) return false;
+    // The item might already be on the list, e.g. if a refresh was faster
+    latestShoppingList.items.removeWhere(
+        (e) => (item.id != null && e.id == item.id) || e.name == item.name);
     latestShoppingList.items.add(ShoppinglistItem.fromItem(item: item));
     latestShoppingList.recentItems
         .removeWhere((item) => item.name == this.item.name);

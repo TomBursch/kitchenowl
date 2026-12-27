@@ -63,6 +63,45 @@ class _RecipePageState extends State<RecipePage> {
     super.dispose();
   }
 
+  /// Heading of an ingredient section, optionally with the button which
+  /// selects or deselects all ingredients.
+  Widget _ingredientHeader(
+    RecipeState state,
+    String title, {
+    required bool selectAllButton,
+  }) {
+    final text = Text(
+      '$title:',
+      style: Theme.of(context).textTheme.titleLarge,
+    );
+
+    return SliverPadding(
+      padding: const EdgeInsets.all(16),
+      sliver: SliverToBoxAdapter(
+        // the selection is only used to add ingredients to a shopping list
+        child: selectAllButton &&
+                state.isOwningHousehold &&
+                state.household!.defaultShoppingList != null
+            ? Row(
+                children: [
+                  Expanded(child: text),
+                  IconButton(
+                    tooltip: state.allSelected
+                        ? AppLocalizations.of(context)!.deselectAll
+                        : AppLocalizations.of(context)!.selectAll,
+                    visualDensity: VisualDensity.compact,
+                    onPressed: cubit.toggleSelectAll,
+                    icon: Icon(
+                      state.allSelected ? Icons.deselect : Icons.select_all,
+                    ),
+                  ),
+                ],
+              )
+            : text,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -219,14 +258,10 @@ class _RecipePageState extends State<RecipePage> {
                     ),
                   ),
                 if (state.recipe.items.where((e) => !e.optional).isNotEmpty)
-                  SliverPadding(
-                    padding: const EdgeInsets.all(16),
-                    sliver: SliverToBoxAdapter(
-                      child: Text(
-                        '${AppLocalizations.of(context)!.ingredients}:',
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                    ),
+                  _ingredientHeader(
+                    state,
+                    AppLocalizations.of(context)!.ingredients,
+                    selectAllButton: true,
                   ),
                 if (state.recipe.items.where((e) => !e.optional).isNotEmpty)
                   SliverItemGridList(
@@ -239,14 +274,12 @@ class _RecipePageState extends State<RecipePage> {
                         const Nullable<void Function(RecipeItem)>.empty(),
                   ),
                 if (state.recipe.items.where((e) => e.optional).isNotEmpty)
-                  SliverPadding(
-                    padding: const EdgeInsets.all(16),
-                    sliver: SliverToBoxAdapter(
-                      child: Text(
-                        '${AppLocalizations.of(context)!.ingredientsOptional}:',
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                    ),
+                  _ingredientHeader(
+                    state,
+                    AppLocalizations.of(context)!.ingredientsOptional,
+                    // only if there is no other section to put the button on
+                    selectAllButton:
+                        state.recipe.items.every((e) => e.optional),
                   ),
                 if (state.recipe.items.where((e) => e.optional).isNotEmpty)
                   SliverItemGridList(
@@ -287,36 +320,41 @@ class _RecipePageState extends State<RecipePage> {
                               Padding(
                                 padding: const EdgeInsets.only(left: 8),
                                 child: LoadingElevatedButton(
-                                  onPressed: state.selectedItems.isEmpty
-                                      ? null
-                                      : () async {
-                                          ShoppingList? list =
-                                              await showDialog<ShoppingList>(
-                                            context: context,
-                                            builder: (context) => SelectDialog(
-                                              title:
-                                                  AppLocalizations.of(context)!
-                                                      .addNumberIngredients(
-                                                          state.selectedItems
-                                                              .length),
-                                              cancelText:
-                                                  AppLocalizations.of(context)!
-                                                      .cancel,
-                                              options: state.shoppingLists
-                                                  .map(
-                                                    (e) => SelectDialogOption(
-                                                      e,
-                                                      e.name,
-                                                    ),
-                                                  )
-                                                  .toList(),
-                                            ),
-                                          );
-                                          if (list != null) {
-                                            await cubit.addItemsToList(list);
-                                          }
-                                        },
-                                  child: const Icon(Icons.shopping_bag_rounded),
+                                  // only changes the target, the add button
+                                  // next to it adds to it
+                                  onPressed: () async {
+                                    final list = await showDialog<ShoppingList>(
+                                      context: context,
+                                      builder: (context) => SelectDialog(
+                                        title: AppLocalizations.of(context)!
+                                            .targetShoppingList,
+                                        cancelText:
+                                            AppLocalizations.of(context)!
+                                                .cancel,
+                                        options: state.shoppingLists
+                                            .map(
+                                              (e) => SelectDialogOption(
+                                                e,
+                                                e.name,
+                                                e.id ==
+                                                        state.targetShoppingList
+                                                            ?.id
+                                                    ? Icons.check_rounded
+                                                    : null,
+                                              ),
+                                            )
+                                            .toList(),
+                                      ),
+                                    );
+                                    if (list != null) {
+                                      cubit.setTargetShoppingList(list);
+                                    }
+                                  },
+                                  child: Icon(
+                                    Icons.shopping_bag_rounded,
+                                    semanticLabel: AppLocalizations.of(context)!
+                                        .targetShoppingList,
+                                  ),
                                 ),
                               ),
                           ],

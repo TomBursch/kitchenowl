@@ -41,6 +41,17 @@ class RecipeCubit extends Cubit<RecipeState> {
     emit(state.copyWith(selectedItems: selectedItems));
   }
 
+  /// Deselects all ingredients if [RecipeState.allSelected], otherwise selects
+  /// all of them. Optional ingredients are not selected by this, matching the
+  /// initial selection, but a selection made by hand is kept.
+  void toggleSelectAll() {
+    emit(state.copyWith(
+      selectedItems: state.allSelected
+          ? {}
+          : {...state.selectedItems, ...state._selectableByDefault},
+    ));
+  }
+
   void setSelectedYields(int selectedYields) {
     emit(state.copyWith(
       selectedYields: selectedYields,
@@ -94,11 +105,18 @@ class RecipeCubit extends Cubit<RecipeState> {
       shoppingLists: shoppingLists != null ? await shoppingLists : const [],
       household: (await household) ?? state.household,
       inHouseholdRecipe: inHouseholdRecipe,
+      targetShoppingListId: state.targetShoppingListId,
     ));
   }
 
-  Future<void> addItemsToList([ShoppingList? shoppingList]) async {
-    shoppingList ??= state.household?.defaultShoppingList;
+  /// Chooses the list [addItemsToList] adds to.
+  void setTargetShoppingList(ShoppingList shoppingList) {
+    emit(state.copyWith(targetShoppingListId: shoppingList.id));
+  }
+
+  /// Adds the selected ingredients to the target list and clears the selection.
+  Future<void> addItemsToList() async {
+    final shoppingList = state.targetShoppingList;
     if (shoppingList != null) {
       await _transactionHandler
           .runTransaction(TransactionShoppingListAddRecipeItems(
@@ -157,6 +175,9 @@ final class RecipeState extends Equatable {
   final Household? household;
   final Recipe? inHouseholdRecipe;
 
+  /// The list chosen as target, see [targetShoppingList].
+  final int? targetShoppingListId;
+
   RecipeState.custom({
     required this.recipe,
     required this.selectedItems,
@@ -165,6 +186,7 @@ final class RecipeState extends Equatable {
     this.shoppingLists = const [],
     this.household,
     this.inHouseholdRecipe,
+    this.targetShoppingListId,
   }) : dynamicRecipe = recipe.withYields(selectedYields);
 
   RecipeState({
@@ -174,6 +196,7 @@ final class RecipeState extends Equatable {
     this.shoppingLists = const [],
     this.household,
     this.inHouseholdRecipe,
+    this.targetShoppingListId,
   })  : selectedYields = selectedYields,
         dynamicRecipe = recipe.withYields(selectedYields),
         selectedItems =
@@ -187,6 +210,7 @@ final class RecipeState extends Equatable {
     List<ShoppingList>? shoppingLists,
     Household? household,
     Recipe? inHouseholdRecipe,
+    int? targetShoppingListId,
   }) =>
       RecipeState.custom(
         recipe: recipe ?? this.recipe,
@@ -196,6 +220,7 @@ final class RecipeState extends Equatable {
         updateState: updateState ?? this.updateState,
         household: household ?? this.household,
         inHouseholdRecipe: inHouseholdRecipe ?? this.inHouseholdRecipe,
+        targetShoppingListId: targetShoppingListId ?? this.targetShoppingListId,
       );
 
   @override
@@ -208,7 +233,23 @@ final class RecipeState extends Equatable {
         updateState,
         household,
         inHouseholdRecipe,
+        targetShoppingListId,
       ];
+
+  /// The chosen list if it still exists, otherwise the default list.
+  ShoppingList? get targetShoppingList =>
+      shoppingLists.firstWhereOrNull((e) => e.id == targetShoppingListId) ??
+      household?.defaultShoppingList;
+
+  /// The ingredients "select all" selects: the required ones, or all if the
+  /// recipe only has optional ingredients.
+  Iterable<String> get _selectableByDefault {
+    final required = recipe.items.where((e) => !e.optional);
+
+    return (required.isEmpty ? recipe.items : required).map((e) => e.name);
+  }
+
+  bool get allSelected => selectedItems.containsAll(_selectableByDefault);
 
   bool get isOwningHousehold =>
       household != null && recipe.householdId == household!.id;

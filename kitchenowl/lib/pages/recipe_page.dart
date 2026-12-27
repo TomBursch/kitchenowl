@@ -287,36 +287,42 @@ class _RecipePageState extends State<RecipePage> {
                               Padding(
                                 padding: const EdgeInsets.only(left: 8),
                                 child: LoadingElevatedButton(
-                                  onPressed: state.selectedItems.isEmpty
-                                      ? null
-                                      : () async {
-                                          ShoppingList? list =
-                                              await showDialog<ShoppingList>(
-                                            context: context,
-                                            builder: (context) => SelectDialog(
-                                              title:
-                                                  AppLocalizations.of(context)!
-                                                      .addNumberIngredients(
-                                                          state.selectedItems
-                                                              .length),
-                                              cancelText:
-                                                  AppLocalizations.of(context)!
-                                                      .cancel,
-                                              options: state.shoppingLists
-                                                  .map(
-                                                    (e) => SelectDialogOption(
-                                                      e,
-                                                      e.name,
-                                                    ),
-                                                  )
-                                                  .toList(),
-                                            ),
-                                          );
-                                          if (list != null) {
-                                            await cubit.addItemsToList(list);
-                                          }
-                                        },
-                                  child: const Icon(Icons.shopping_bag_rounded),
+                                  // only changes the target, the add button
+                                  // next to it adds to it
+                                  onPressed: () async {
+                                    final list = await showDialog<ShoppingList>(
+                                      context: context,
+                                      builder: (context) => SelectDialog(
+                                        title: AppLocalizations.of(context)!
+                                            .targetShoppingList,
+                                        cancelText:
+                                            AppLocalizations.of(context)!
+                                                .cancel,
+                                        options: state.shoppingLists
+                                            .map(
+                                              (e) => SelectDialogOption(
+                                                e,
+                                                e.name,
+                                                e.id ==
+                                                        state.targetShoppingList
+                                                            ?.id
+                                                    ? Icons.check_rounded
+                                                    : null,
+                                              ),
+                                            )
+                                            .toList(),
+                                      ),
+                                    );
+                                    if (list != null) {
+                                      cubit.setTargetShoppingList(list);
+                                    }
+                                  },
+                                  child: Icon(
+                                    Icons.shopping_bag_rounded,
+                                    semanticLabel: AppLocalizations.of(context)!
+                                        .targetShoppingList,
+                                  ),
+                                ),
                                 ),
                               ),
                           ],

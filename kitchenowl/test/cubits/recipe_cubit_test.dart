@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kitchenowl/cubits/recipe_cubit.dart';
 import 'package:kitchenowl/models/item.dart';
 import 'package:kitchenowl/models/recipe.dart';
+import 'package:kitchenowl/models/shoppinglist.dart';
 
 import 'local_only_transaction_handler.dart';
 
@@ -41,5 +42,14 @@ void main() {
 
     cubit.setSelectedYields(4);
     expect(cubit.state.selectedYields, 4);
+  });
+
+  test("Changing the target list keeps the selection", () {
+    final cubit = createSampleCubit();
+    cubit.itemSelected(salt);
+
+    cubit.setTargetShoppingList(const ShoppingList(id: 2, name: "Other"));
+    expect(cubit.state.targetShoppingListId, 2);
+    expect(cubit.state.selectedItems, {flour.name});
   });
 }

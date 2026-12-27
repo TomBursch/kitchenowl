@@ -176,7 +176,7 @@ class _ShoppinglistPageState extends State<ShoppinglistPage>
                       ? const SizedBox()
                       : ChoiceScroll(
                           // The header moves in the widget tree with the state
-                          // of the page: keep the scroll offset across this
+                          // of the page: keep the scroll offset when that happens.
                           key: const PageStorageKey('shoppingListRow'),
                           selectedIndex:
                               selectedIndex < 0 ? null : selectedIndex,

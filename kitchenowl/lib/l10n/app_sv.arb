@@ -124,6 +124,47 @@
       }
     }
   },
+  "@locationNotificationBody": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@locationNotificationBodyEmpty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@locationNotificationTitle": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "@locationSwitchConfirmContent": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@locationSwitched": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "@logoutName": {
     "placeholders": {
       "name": {
@@ -204,6 +245,13 @@
       "shoppingList": {
         "example": "Supermarket",
         "type": "String"
+      }
+    }
+  },
+  "@shoppingListLocationsCount": {
+    "placeholders": {
+      "count": {
+        "type": "num"
       }
     }
   },
@@ -377,6 +425,7 @@
   "languageSelect": "Välj ett språk",
   "larger": "Större",
   "lastUsed": "Senast använd",
+  "latitude": "Latitud",
   "link": "Länk",
   "linkNoun": "Länk",
   "linkRecipeDescription": "Den som har länken till detta recept kan se det.",
@@ -388,6 +437,34 @@
   "lltWarningContent": "Är du säker på att du vill skapa en långlivad token? Detta kan eventuellt vara en säkerhets risk. Tokenen har inget utgångsdatum och ger full access till ditt konto.",
   "lltWarningTitle": "Vet du vad du håller på med?",
   "llts": "Lång-livna tokens",
+  "locationArrivalNotificationsForList": "Ankomstaviseringar för den här listan",
+  "locationAutoSwitch": "Byt inköpslista automatiskt",
+  "locationAutoSwitchShort": "Byt automatiskt",
+  "locationBackgroundPermissionHint": "Tillåt alltid platsåtkomst för att få aviseringar när KitchenOwl är stängt.",
+  "locationBasedShoppingLists": "Platsbaserade inköpslistor",
+  "locationBasedShoppingListsDescription": "Använd platserna som tilldelats dina inköpslistor när du kommer till en butik",
+  "locationConfirmSwitch": "Fråga innan byte",
+  "locationIgnoreEmptyLists": "Ignorera tomma listor",
+  "locationListsHint": "Tryck på en inköpslista för att hantera dess platser.",
+  "locationListsHintNoAdmin": "Hushållets administratörer kan hantera platser.",
+  "locationListsMuteHint": "Använd reglaget för att tysta ankomstaviseringar för en lista på den här enheten.",
+  "locationNotificationBody": "{count, plural, =1{Du har 1 vara på listan {name}} other{Du har {count} varor på listan {name}}}",
+  "locationNotificationBodyEmpty": "Listan {name} är tom",
+  "locationNotificationChannel": "Påminnelser om inköpslistor",
+  "locationNotificationTitle": "Du har kommit till {location}",
+  "locationNotifications": "Aviseringar",
+  "locationNotifyOnArrival": "Avisera vid ankomst",
+  "locationNotifyOncePerVisit": "Avisera bara en gång per besök",
+  "locationOff": "Av",
+  "locationOn": "På",
+  "locationOnlyThisDevice": "Gäller bara den här enheten",
+  "locationShowOnMap": "Visa på kartan",
+  "locationSwitchConfirmContent": "Du är nära {location}. Vill du byta till inköpslistan {name}?",
+  "locationSwitchConfirmTitle": "Byta inköpslista?",
+  "locationSwitched": "Bytte till {name} utifrån din plats",
+  "locationUnavailable": "Din plats kunde inte fastställas. Kontrollera platsbehörigheten.",
+  "locationUseCurrent": "Använd aktuell plats",
+  "locationUseStoreLocations": "Använd butikernas platser",
   "login": "Login",
   "loginTo": "Logga in till",
   "loginToAddToShoppingList": "Logga in för att lägga till detta recept på din inköpslista",
@@ -395,6 +472,7 @@
   "logoutName": "Logga ut {name}",
   "longPressToReorder": "Tryck länge för att ändra ordning",
   "longerThanExpected": "Detta tar längre än förväntat",
+  "longitude": "Longitud",
   "markAsPaid": "Markera som betald",
   "mealPlanner": "Måltidsplanerare",
   "member": "Medlem",
@@ -445,6 +523,7 @@
   "profile": "Profil",
   "public": "Allmänt",
   "publicRecipeDescription": "Receptet är offentligt och kan föreslås för andra.",
+  "radius": "Radie",
   "reason": "Anledning",
   "recentItemsCategorize": "Kategorisera senaste objekt",
   "recipeAdd": "Lägg till recept",
@@ -508,6 +587,12 @@
   "shoppingListEdit": "Ändra Handlingslista",
   "shoppingListEmpty": "Shoppinglistan är tom. Lägg till en vara med hjälp av sökfunktionen ovan.",
   "shoppingListKeepAwake": "Behåll skärmen på medans du handlar",
+  "shoppingListLocationAdd": "Lägg till plats",
+  "shoppingListLocationEdit": "Redigera plats",
+  "shoppingListLocationNameHint": "Namn (t.ex. Lidl Storgatan)",
+  "shoppingListLocations": "Platser",
+  "shoppingListLocationsCount": "{count, plural, =0{Inga platser} =1{1 plats} other{{count} platser}}",
+  "shoppingListLocationsEmpty": "Inga platser ännu. Lägg till butikerna där du använder inköpslistan, till exempel varje filial av din mataffär.",
   "shoppingListStyle": "Handlingslista stil",
   "shoppingLists": "Handlingslistor",
   "showPastPlans": "Visa alla planer",

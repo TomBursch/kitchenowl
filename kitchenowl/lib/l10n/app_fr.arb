@@ -124,6 +124,47 @@
       }
     }
   },
+  "@locationNotificationBody": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@locationNotificationBodyEmpty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@locationNotificationTitle": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "@locationSwitchConfirmContent": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@locationSwitched": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "@logoutName": {
     "placeholders": {
       "name": {
@@ -176,6 +217,14 @@
       }
     }
   },
+  "@recipeGenerateTokens": {
+    "placeholders": {
+      "count": {
+        "example": "1250",
+        "type": "int"
+      }
+    }
+  },
   "@recipeGoToInHousehold": {
     "placeholders": {
       "householdName": {
@@ -196,6 +245,13 @@
       "shoppingList": {
         "example": "Supermarket",
         "type": "String"
+      }
+    }
+  },
+  "@shoppingListLocationsCount": {
+    "placeholders": {
+      "count": {
+        "type": "num"
       }
     }
   },
@@ -225,6 +281,14 @@
   },
   "@unlink": {
     "description": "As in remove link to social account (e.g. Google)"
+  },
+  "@unlinkConfirm": {
+    "placeholders": {
+      "provider": {
+        "example": "OIDC",
+        "type": "String"
+      }
+    }
   },
   "@userDeleteConfirmation": {
     "placeholders": {
@@ -275,12 +339,13 @@
   "categoryEdit": "Modifier la catégorie",
   "categoryExpenseDeleteConfirmation": "Êtes-vous sûr·e de vouloir supprimer {category} ? Ceci supprimera la catégorie de toutes les dépenses.",
   "changeIcon": "Changer l'icône",
-  "clear": "Supprimer",
+  "clear": "Effacer",
   "colorSelect": "Sélectionnez une couleur",
-  "compact": "Compact",
+  "compact": "Compacter",
   "confirm": "Confirmer",
   "cookingTime": "Temps de cuisson",
   "copied": "Copié",
+  "currency": "Devise",
   "daily": "Quotidien",
   "dangerZone": "Zone de danger",
   "darkmode": "Mode sombre",
@@ -289,9 +354,12 @@
   "defaultWord": "Par défaut",
   "delete": "Supprimer",
   "description": "Description",
+  "detectingIngredients": "Détection des ingrédients...",
+  "detectingIngredientsAi": "Détection des ingrédients avec l'IA...",
   "discover": "Découvrir",
   "done": "Terminé",
   "dynamicAccentColor": "Couleur d'accentuation dynamique",
+  "edit": "Modifier",
   "email": "Courriel",
   "emailInvalid": "Courriel invalide",
   "emailNotVerified": "Non vérifié",
@@ -317,6 +385,7 @@
   "expenseReceivedFor": "Reçu pour",
   "export": "Export",
   "features": "Fonctionnalités",
+  "fetchingWebsite": "Récupération du site web…",
   "fieldCannotBeEmpty": "{field} ne peut pas être vide.",
   "forceOfflineMode": "Forcer le mode hors ligne",
   "gallery": "Galerie",
@@ -325,6 +394,7 @@
   "grid": "Grille",
   "helpTranslate": "Aider pour traduire",
   "hi": "Bonjour {name} !",
+  "hidePastPlans": "Masquer les plans passés",
   "household": "Ménage",
   "householdDelete": "Supprimer le ménage",
   "householdDeleteConfirmation": "Êtes-vous sûr·e de vouloir supprimer {household} ? Ceci supprimera tous les article, les recettes et les dépenses associé à ce ménage.",
@@ -355,6 +425,7 @@
   "languageSelect": "Sélectionnez une langue",
   "larger": "Plus grand",
   "lastUsed": "Dernière utilisation",
+  "latitude": "Latitude",
   "link": "Lien",
   "linkNoun": "Lien",
   "linkRecipeDescription": "N'importe qui avec le lien à cette recette peut le voir.",
@@ -366,6 +437,34 @@
   "lltWarningContent": "Êtes-vous sûr·e de vouloir créer un jeton à longue durée de vie ? Ceci pourrait constituer un risque potentiel pour la sécurité. Le jeton n'expire pas et donne un accès complet à votre compte.",
   "lltWarningTitle": "Savez-vous ce que vous faites ?",
   "llts": "Jetons à longue durée de vie",
+  "locationArrivalNotificationsForList": "Notifications d'arrivée pour cette liste",
+  "locationAutoSwitch": "Changer automatiquement de liste de courses",
+  "locationAutoSwitchShort": "Changement auto",
+  "locationBackgroundPermissionHint": "Pour être notifié lorsque KitchenOwl est fermé, autorisez l'accès à la position en permanence.",
+  "locationBasedShoppingLists": "Listes de courses selon le lieu",
+  "locationBasedShoppingListsDescription": "Utilise les lieux associés à vos listes de courses lorsque vous arrivez dans un magasin",
+  "locationConfirmSwitch": "Demander avant de changer",
+  "locationIgnoreEmptyLists": "Ignorer les listes vides",
+  "locationListsHint": "Appuyez sur une liste de courses pour gérer ses lieux.",
+  "locationListsHintNoAdmin": "Les lieux peuvent être gérés par les administrateurs du ménage.",
+  "locationListsMuteHint": "Utilisez l'interrupteur pour couper les notifications d'arrivée d'une liste sur cet appareil.",
+  "locationNotificationBody": "{count, plural, =1{Vous avez 1 article sur votre liste {name}} other{Vous avez {count} articles sur votre liste {name}}}",
+  "locationNotificationBodyEmpty": "Votre liste {name} est vide",
+  "locationNotificationChannel": "Rappels de listes de courses",
+  "locationNotificationTitle": "Vous êtes arrivé à {location}",
+  "locationNotifications": "Notifications",
+  "locationNotifyOnArrival": "Notifier à l'arrivée",
+  "locationNotifyOncePerVisit": "Notifier une seule fois par visite",
+  "locationOff": "Désactivé",
+  "locationOn": "Activé",
+  "locationOnlyThisDevice": "S'applique uniquement à cet appareil",
+  "locationShowOnMap": "Afficher sur la carte",
+  "locationSwitchConfirmContent": "Vous êtes près de {location}. Voulez-vous passer à la liste de courses {name} ?",
+  "locationSwitchConfirmTitle": "Changer de liste de courses ?",
+  "locationSwitched": "Passage à {name} d'après votre position",
+  "locationUnavailable": "Votre position n'a pas pu être déterminée. Vérifiez l'autorisation d'accès à la position.",
+  "locationUseCurrent": "Utiliser la position actuelle",
+  "locationUseStoreLocations": "Utiliser la localisation des magasins",
   "login": "Se connecter",
   "loginTo": "Connexion à",
   "loginToAddToShoppingList": "Connectez-vous pour ajouter cette recette à votre liste de courses",
@@ -373,6 +472,7 @@
   "logoutName": "Déconnecter {name}",
   "longPressToReorder": "Appui long pour réorganiser",
   "longerThanExpected": "La procédure prend plus de temps que prévu",
+  "longitude": "Longitude",
   "markAsPaid": "Marqué comme payé",
   "mealPlanner": "Planificateur de repas",
   "member": "Membre",
@@ -394,6 +494,7 @@
   "onboardingLoading": "Importation de la langue. Ceci peut prendre un certain temps. Veuillez être patient·e :)",
   "onboardingSettingsTitle": "Salut {name}, configurons le serveur !",
   "onboardingTitle": "Créons un utilisateur",
+  "openUrl": "Ouvrir le lien",
   "optional": "Optionnel",
   "or": "ou",
   "ordering": "Commande",
@@ -422,6 +523,7 @@
   "profile": "Profil",
   "public": "Public",
   "publicRecipeDescription": "La recette est publique et peut être suggérée à d'autres personnes.",
+  "radius": "Rayon",
   "reason": "Raison",
   "recentItemsCategorize": "Catégoriser les articles récents",
   "recipeAdd": "Ajouter une recette",
@@ -432,6 +534,18 @@
   "recipeEdit": "Modifier la recette",
   "recipeEmpty": "Aucune recette. Commencez par en ajouter une !",
   "recipeEmptySearch": "Aucune recette trouvée :(",
+  "recipeGenerate": "Générer une recette avec l'IA",
+  "recipeGenerateFollowUpAnother": "Proposer une autre recette",
+  "recipeGenerateFollowUpDetailed": "Détailler davantage les étapes",
+  "recipeGenerateFollowUpVegetarian": "La rendre végétarienne",
+  "recipeGenerateHint": "Décrivez un plat ou listez vos ingrédients…",
+  "recipeGenerateQuestion": "Que voulez-vous cuisiner aujourd'hui ?",
+  "recipeGenerateSuggestionFewIngredients": "Propose un plat principal méditerranéen avec 5 ingrédients maximum (sans compter les basiques comme le sel, le poivre, l'huile, le bouillon).",
+  "recipeGenerateSuggestionFridge": "Je n'ai que des pommes de terre, des tomates, du fromage, du yaourt et des œufs dans mon frigo. Que puis-je cuisiner ?",
+  "recipeGenerateSuggestionMealPrep": "Un déjeuner riche en protéines que je peux préparer à l'avance pour toute la semaine de travail.",
+  "recipeGenerateSuggestionQuick": "Un dîner végétarien en semaine pour 2, prêt en moins de 30 minutes.",
+  "recipeGenerateSuggestions": "Suggestions de requêtes",
+  "recipeGenerateTokens": "{count} jetons",
   "recipeGoToInHousehold": "Déjà ajouté, aller à la recette dans le foyer {householdName}",
   "recipeImageSelect": "Sélectionnez une image de recette",
   "recipeNew": "Nouvelle recette",
@@ -455,6 +569,7 @@
   "reportUser": "Signaler un utilisateur",
   "reset": "Réinitialiser",
   "save": "Enregistrer",
+  "scrapingUsingAi": "Extraction de la recette avec l'IA…",
   "search": "Rechercher",
   "searchHint": "Vous cherchez quelque chose ?",
   "send": "Envoyer",
@@ -471,8 +586,16 @@
   "shoppingListDeleteConfirmation": "Êtes-vous sûr·e de vouloir supprimer {shoppingList} ?",
   "shoppingListEdit": "Modifier la liste de courses",
   "shoppingListEmpty": "La liste d'achat est vide. Ajoute un article à l'aide de la function de recherche ci-dessus.",
+  "shoppingListKeepAwake": "Garder l'écran allumé pendant les courses",
+  "shoppingListLocationAdd": "Ajouter un lieu",
+  "shoppingListLocationEdit": "Modifier le lieu",
+  "shoppingListLocationNameHint": "Nom (ex. : Lidl Rue Principale)",
+  "shoppingListLocations": "Lieux",
+  "shoppingListLocationsCount": "{count, plural, =0{Aucun lieu} =1{1 lieu} other{{count} lieux}}",
+  "shoppingListLocationsEmpty": "Aucun lieu pour l'instant. Ajoutez les magasins où vous utilisez cette liste de courses, par exemple chaque enseigne de votre supermarché.",
   "shoppingListStyle": "Style de liste de courses",
   "shoppingLists": "Listes de courses",
+  "showPastPlans": "Afficher tous les plans",
   "signInWith": "Se connecter avec {provider}",
   "signup": "S'inscrire",
   "skip": "Passer",
@@ -507,6 +630,8 @@
   "underConstruction": "En cours de construction",
   "undo": "Annuler",
   "unlink": "Délier",
+  "unlinkConfirm": "Voulez-vous vraiment dissocier votre compte {provider} ? Vous ne pourrez plus vous connecter avec.",
+  "unlinkLastLoginMethod": "C'est votre seul moyen de connexion. Définissez d'abord un mot de passe ou liez un autre compte.",
   "unreachableMessage": "Hmmmm… Impossible de joindre le serveur",
   "unsavedChangesBody": "Êtes-vous sûr·e de vouloir revenir en arrière ?",
   "unsavedChangesTitle": "Vous avez des changements non enregistrés",

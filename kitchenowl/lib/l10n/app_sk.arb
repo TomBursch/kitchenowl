@@ -127,6 +127,47 @@
       }
     }
   },
+  "@locationNotificationBody": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@locationNotificationBodyEmpty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@locationNotificationTitle": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "@locationSwitchConfirmContent": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@locationSwitched": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "@logoutName": {
     "placeholders": {
       "name": {
@@ -179,6 +220,14 @@
       }
     }
   },
+  "@recipeGenerateTokens": {
+    "placeholders": {
+      "count": {
+        "example": "1250",
+        "type": "int"
+      }
+    }
+  },
   "@recipeGoToInHousehold": {
     "placeholders": {
       "householdName": {
@@ -199,6 +248,13 @@
       "shoppingList": {
         "example": "Supermarket",
         "type": "String"
+      }
+    }
+  },
+  "@shoppingListLocationsCount": {
+    "placeholders": {
+      "count": {
+        "type": "num"
       }
     }
   },
@@ -228,6 +284,14 @@
   },
   "@unlink": {
     "description": "As in remove link to social account (e.g. Google)"
+  },
+  "@unlinkConfirm": {
+    "placeholders": {
+      "provider": {
+        "example": "OIDC",
+        "type": "String"
+      }
+    }
   },
   "@userDeleteConfirmation": {
     "placeholders": {
@@ -364,6 +428,7 @@
   "languageSelect": "Zvoľte jazyk",
   "larger": "Väčší",
   "lastUsed": "Naposledy použité",
+  "latitude": "Zemepisná šírka",
   "link": "Prepojiť",
   "linkNoun": "Odkaz",
   "linkRecipeDescription": "Každý s odkazom na tento recept ho môže vidieť.",
@@ -375,6 +440,34 @@
   "lltWarningContent": "Ste si istý, že chcete vytvoriť token s dlhodobou životnosťou? Mohlo by to byť potenciálne bezpečnostné riziko. Tento token nemá konečnú platnosť a dáva plný prístup k Vášmu účtu.",
   "lltWarningTitle": "Ste si istý, že viete čo robíte?",
   "llts": "Dlhodobé tokeny",
+  "locationArrivalNotificationsForList": "Upozornenia na príchod pre tento zoznam",
+  "locationAutoSwitch": "Automaticky prepínať nákupný zoznam",
+  "locationAutoSwitchShort": "Automatické prepnutie",
+  "locationBackgroundPermissionHint": "Ak chcete dostávať upozornenia aj vtedy, keď je aplikácia KitchenOwl zatvorená, povoľte prístup k polohe Vždy.",
+  "locationBasedShoppingLists": "Nákupné zoznamy založené na polohe",
+  "locationBasedShoppingListsDescription": "Použiť priradené polohy nákupných zoznamov pri príchode do predajne",
+  "locationConfirmSwitch": "Opýtať sa pred prepnutím",
+  "locationIgnoreEmptyLists": "Ignorovať prázdne zoznamy",
+  "locationListsHint": "Ťuknutím na nákupný zoznam môžete spravovať jeho priradené predajne.",
+  "locationListsHintNoAdmin": "Polohy možu spravovať iba administrátori.",
+  "locationListsMuteHint": "Pomocou prepínača vypnete upozornenia na príchod pre daný zoznam na tomto zariadení.",
+  "locationNotificationBody": "{count, plural, =1{Máte 1 položku na zozname {name}} other{Máte {count} položky na zozname {name}}}",
+  "locationNotificationBodyEmpty": "Zoznam {name} je prázdny",
+  "locationNotificationChannel": "Pripomienky nákupného zoznamu",
+  "locationNotificationTitle": "Prišli ste do {location}",
+  "locationNotifications": "Notifikácie",
+  "locationNotifyOnArrival": "Upozorniť pri príchode",
+  "locationNotifyOncePerVisit": "Upozorniť iba raz počas jednej návštevy",
+  "locationOff": "Vypnúť",
+  "locationOn": "Zapnúť",
+  "locationOnlyThisDevice": "Platí iba pre toto zariadenie",
+  "locationShowOnMap": "Zobraziť na mape",
+  "locationSwitchConfirmContent": "Nachádzate sa blízko {location}. Chcete prepnúť na nákupný zoznam {name}?",
+  "locationSwitchConfirmTitle": "Prepnúť nákupný zoznam?",
+  "locationSwitched": "Prepnuté na {name} na základe polohy",
+  "locationUnavailable": "Nepodarilo sa určiť vašu polohu. Skontrolujte povolenia na prístup k polohe.",
+  "locationUseCurrent": "Použiť aktuálnu polohu",
+  "locationUseStoreLocations": "Použiť polohy obchodov",
   "login": "Prihlásenie",
   "loginTo": "Prihlásiť sa do",
   "loginToAddToShoppingList": "Prihláste sa a pridajte recept do nákupného zoznamu",
@@ -382,6 +475,7 @@
   "logoutName": "Odhlásiť {name}",
   "longPressToReorder": "Dlhým podržaním zmeníte pozadie",
   "longerThanExpected": "Trvá to dlhšie než sa čakalo",
+  "longitude": "Zemepisná dĺžka",
   "markAsPaid": "Označiť ako zaplatené",
   "mealPlanner": "Plánovač jedál",
   "member": "Člen",
@@ -403,6 +497,7 @@
   "onboardingLoading": "Import jazyka, toto môže chvíľu trvať. Prosím, buďte trpezlivý :)",
   "onboardingSettingsTitle": "Ahoj {name}, poďme nastaviť server!",
   "onboardingTitle": "Poďme vytvoriť uživateľa",
+  "openUrl": "Otvoriť URL",
   "optional": "Voliteľné",
   "or": "alebo",
   "ordering": "Radenie",
@@ -431,6 +526,7 @@
   "profile": "Profil",
   "public": "Verejné",
   "publicRecipeDescription": "Recept je verejný a môže byť odporučený druhým.",
+  "radius": "Rádius",
   "reason": "Príčina",
   "recentItemsCategorize": "Kategorizovať nedávne položky",
   "recipeAdd": "Pridať recept",
@@ -441,6 +537,18 @@
   "recipeEdit": "Upraviť recept",
   "recipeEmpty": "Žiadne recepty, začnite pridaním jedného!",
   "recipeEmptySearch": "Nenašli sa žiadne recepty :(",
+  "recipeGenerate": "Vytvoriť recept s pomocou AI",
+  "recipeGenerateFollowUpAnother": "Navrhnúť iný recept",
+  "recipeGenerateFollowUpDetailed": "Podrobnejšie vysvetliť jednotlivé kroky",
+  "recipeGenerateFollowUpVegetarian": "Upraviť na vegetariánsku verziu",
+  "recipeGenerateHint": "Opíšte jedlo alebo uveďte zoznam surovín…",
+  "recipeGenerateQuestion": "Čo chcete dnes navariť?",
+  "recipeGenerateSuggestionFewIngredients": "Navrhnúť hlavné jedlo v stredomorskom štýle s maximálne 5 ingredienciami (nepočítajúc základné suroviny, ako sú soľ, korenie, olej a vývar).",
+  "recipeGenerateSuggestionFridge": "V chladničke mám iba zemiaky, paradajky, syr, jogurt a vajcia. Čo si môžem uvariť?",
+  "recipeGenerateSuggestionMealPrep": "Obed s vysokým obsahom bielkovín, ktorý si môžem pripraviť vopred na celý pracovný týždeň.",
+  "recipeGenerateSuggestionQuick": "Vegetariánska večera pre 2 osoby, ktorú pripravíte za menej ako 30 minút počas pracovného týždňa.",
+  "recipeGenerateSuggestions": "Navrhované otázky",
+  "recipeGenerateTokens": "{count} tokenov",
   "recipeGoToInHousehold": "Už pridané, choďte do receptu na {householdName}",
   "recipeImageSelect": "Vyberte obrázok receptu",
   "recipeNew": "Nový recept",
@@ -464,6 +572,7 @@
   "reportUser": "Nahlásiť užívateľa",
   "reset": "Resetovať",
   "save": "Uložiť",
+  "scrapingUsingAi": "Vytváranie receptu pomocou AI...",
   "search": "Hľadať",
   "searchHint": "Hľadáte niečo?",
   "send": "Odoslať",
@@ -481,6 +590,12 @@
   "shoppingListEdit": "Upraviť nákupný zoznam",
   "shoppingListEmpty": "Nákupný zoznam je prázdny. Pridajte položku s využitím funkcie hľadania vyššie.",
   "shoppingListKeepAwake": "Nevypínať displej počas nakupovania",
+  "shoppingListLocationAdd": "Pridať polohu",
+  "shoppingListLocationEdit": "Upraviť polohu",
+  "shoppingListLocationNameHint": "Názov (napr. Lidl Ružinovská)",
+  "shoppingListLocations": "Polohy",
+  "shoppingListLocationsCount": "{count, plural, =0{Žiadne polohy} =1{1 poloha} other{{count} polohy}}",
+  "shoppingListLocationsEmpty": "Nemáte pridané žiadne predajne. Pridajte predajne, v ktorých používate tento nákupný zoznam, napríklad všetky pobočky vášho supermarketu.",
   "shoppingListStyle": "Štýl nákupného zoznamu",
   "shoppingLists": "Nákupné zoznamy",
   "showPastPlans": "Ukázať všetky plány",
@@ -518,6 +633,8 @@
   "underConstruction": "Vo vývoji",
   "undo": "Späť",
   "unlink": "Zrušiť prepojenie",
+  "unlinkConfirm": "Naozaj chcete zrušiť prepojenie svojho účtu {provider}? Už sa pomocou neho nebudete môcť prihlasovať.",
+  "unlinkLastLoginMethod": "Toto je váš jediný spôsob prihlasovania. Najskôr si nastavte heslo alebo prepojte iný účet.",
   "unreachableMessage": "Hmmmm. . . nedá sa spojiť so serverom",
   "unsavedChangesBody": "Ste si istý, že sa chcete vrátiť?",
   "unsavedChangesTitle": "Máte neuložené zmeny",

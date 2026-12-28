@@ -124,6 +124,13 @@
       }
     }
   },
+  "@locationNotificationTitle": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      }
+    }
+  },
   "@logoutName": {
     "placeholders": {
       "name": {
@@ -377,6 +384,7 @@
   "languageSelect": "Selecteer een taal",
   "larger": "Groter",
   "lastUsed": "Laatst gebruikt",
+  "latitude": "Breedte",
   "link": "Koppelen",
   "linkNoun": "Link",
   "linkRecipeDescription": "Iedereen met de link naar dit recept kunnen het bekijken.",
@@ -388,6 +396,18 @@
   "lltWarningContent": "Weet u zeker dat u een langlevend token wilt aanmaken? Dit kan een veiligheidsrisico zijn. Het token verloopt niet en geeft volledige toegang tot uw account.",
   "lltWarningTitle": "Weet je wat je doet?",
   "llts": "Punten met een lange levensduur",
+  "locationAutoSwitch": "Wissel automatisch van boodschappenlijst",
+  "locationAutoSwitchShort": "Automatisch wisselen",
+  "locationBackgroundPermissionHint": "Om notificaties te krijgen wanneer KitchenOwl gesloten is, sta toegang tot locatie altijd toe.",
+  "locationBasedShoppingLists": "Locatie-gebaseerde boodschappenlijstjes",
+  "locationBasedShoppingListsDescription": "Gebruik de locaties, die aan je boodschappenlijsten zijn toegewezen, wanneer je aankomt bij een winkel",
+  "locationConfirmSwitch": "Vraag voor wisselen",
+  "locationIgnoreEmptyLists": "Negeer lege lijsten",
+  "locationListsHint": "Druk op een boodschappenlijst om de locaties te beheren.",
+  "locationNotificationTitle": "Je bent aangekomen op {location}",
+  "locationNotifications": "Meldingen",
+  "locationOff": "Uit",
+  "locationOn": "Aan",
   "login": "Inloggen",
   "loginTo": "Inloggen op",
   "loginToAddToShoppingList": "Log in om dit recept aan je boodschappenlijst toe te voegen",

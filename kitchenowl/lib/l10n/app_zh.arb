@@ -127,6 +127,16 @@
       }
     }
   },
+  "@locationNotificationBody": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "@logoutName": {
     "placeholders": {
       "name": {
@@ -284,6 +294,7 @@
   "confirm": "确定",
   "cookingTime": "烹饪时间",
   "copied": "已复制",
+  "currency": "币种",
   "daily": "每天",
   "dangerZone": "危险区域",
   "darkmode": "深色模式",
@@ -292,6 +303,8 @@
   "defaultWord": "默认",
   "delete": "删除",
   "description": "注",
+  "detectingIngredients": "正在检测配料…",
+  "detectingIngredientsAi": "正在用AI检测配料…",
   "discover": "发现",
   "done": "已完成",
   "dynamicAccentColor": "动态主题颜色",
@@ -321,6 +334,7 @@
   "expenseReceivedFor": "签收",
   "export": "导出",
   "features": "特征",
+  "fetchingWebsite": "正在拉取网站…",
   "fieldCannotBeEmpty": "{field} 不能为空。",
   "forceOfflineMode": "强制使用离线模式",
   "gallery": "画廊",
@@ -360,6 +374,7 @@
   "languageSelect": "选择语言",
   "larger": "更大",
   "lastUsed": "最后使用",
+  "latitude": "纬度",
   "link": "链接",
   "linkNoun": "链接",
   "linkRecipeDescription": "所有人均可通过链接查看此菜谱。",
@@ -371,6 +386,18 @@
   "lltWarningContent": "您确定要创建长期有效的令牌吗？这可能存在安全风险。该令牌不会过期，并可让您完全访问您的帐户。",
   "lltWarningTitle": "你知道你在做什么吗？",
   "llts": "长期令牌",
+  "locationArrivalNotificationsForList": "此列表的到货通知",
+  "locationAutoSwitch": "自动切换购物列表",
+  "locationAutoSwitchShort": "自动切换",
+  "locationBackgroundPermissionHint": "如需在 KitchenOwl 关闭时收到通知，请始终允许位置访问。",
+  "locationBasedShoppingLists": "基于位置的购物列表",
+  "locationBasedShoppingListsDescription": "当你到达一个商店时，使用购物列表绑定的位置",
+  "locationConfirmSwitch": "切换前询问",
+  "locationIgnoreEmptyLists": "忽略空列表",
+  "locationListsHint": "点击一个购物列表来管理它的位置。",
+  "locationListsHintNoAdmin": "位置可以由家庭管理员管理。",
+  "locationListsMuteHint": "使用这个开关来静音这个设备上的清单到货通知。",
+  "locationNotificationBody": "{count, plural, =1{你的 {name} 清单有 1 件商品} other{你的 {name} 清单有 {count} 件商品}}",
   "login": "登录",
   "loginTo": "登录到",
   "loginToAddToShoppingList": "登陆以将这个食谱添加到你的购物清单",

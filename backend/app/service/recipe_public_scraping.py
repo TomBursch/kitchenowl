@@ -1,6 +1,7 @@
 import json
 import re
 import os
+from collections import Counter
 from collections.abc import Generator
 from typing import Any, cast
 from urllib.parse import urljoin, urlparse
@@ -170,16 +171,22 @@ def scrapeHTMLStream(
     parsed_ingredients = yield from parseIngredientsStream(
         scraper.ingredients(), household.language, sourceLanguageCode, household
     )
+    lines: Counter[str] = Counter()
     for ingredient in parsed_ingredients:
         name = ingredient.name if ingredient.name else ingredient.originalText or ""
         item = Item.find_name_starts_with(household.id, name)
+        # the same line can occur more than once, like butter for the dough and the topping
+        line = ingredient.originalText or name
+        lines[line] += 1
+        if lines[line] > 1:
+            line = f"{line} ({lines[line]})"
         if item:
-            items[ingredient.originalText] = item.obj_to_dict() | {
+            items[line] = item.obj_to_dict() | {
                 "description": ingredient.description,
                 "optional": ingredient.optional,
             }
         else:
-            items[ingredient.originalText] = None
+            items[line] = None
     return {
         "recipe": recipe.obj_to_dict(),
         "items": items,

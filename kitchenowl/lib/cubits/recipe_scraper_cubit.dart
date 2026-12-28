@@ -51,19 +51,8 @@ class RecipeScraperCubit extends Cubit<RecipeScraperState> {
 
   Recipe? getRecipe() {
     if (!hasValidRecipe()) return null;
-    final items = (state as RecipeScraperLoadedState)
-        .items
-        .values
-        .where((e) => e != null)
-        .cast<RecipeItem>()
-        .fold<List<RecipeItem>>(
-      [],
-      (l, e) => l.map((o) => o.name).contains(e.name) ? l : l + [e],
-    ).toList();
 
-    return (state as RecipeScraperLoadedState).recipe.copyWith(
-          items: items,
-        );
+    return (state as RecipeScraperLoadedState).getRecipe();
   }
 }
 
@@ -120,6 +109,26 @@ class RecipeScraperLoadedState extends RecipeScraperState {
       );
 
   bool isValid() => true;
+
+  /// The recipe with every item once. An item can be used for more than one
+  /// ingredient, like butter for the dough and the topping.
+  Recipe getRecipe() {
+    final merged = <String, RecipeItem>{};
+    for (final item in items.values.nonNulls) {
+      merged.update(
+        item.name.toLowerCase(),
+        (other) => other.copyWith(
+          description: [other.description, item.description]
+              .where((description) => description.isNotEmpty)
+              .join(', '),
+          optional: other.optional && item.optional,
+        ),
+        ifAbsent: () => item,
+      );
+    }
+
+    return recipe.copyWith(items: merged.values.toList());
+  }
 
   @override
   List<Object?> get props => [recipe, items];

@@ -46,3 +46,31 @@ def test_scrape_keeps_recipe_when_optional_field_is_missing(monkeypatch):
 
     assert result["recipe"]["name"] == "Plum cake"
     assert result["recipe"]["description"] == "A cake\n\nBake it"
+
+
+def test_scrape_keeps_repeated_lines(monkeypatch):
+    lines = ["200 g butter", "2 eggs", "200 g butter"]
+
+    class Scraper(_Scraper):
+        def ingredients(self):
+            return lines
+
+    class Item(SimpleNamespace):
+        def obj_to_dict(self):
+            return {"name": self.name}
+
+    monkeypatch.setattr(
+        recipe_public_scraping, "scrape_html", lambda *args, **kwargs: Scraper()
+    )
+    monkeypatch.setattr(
+        recipe_public_scraping.Item,
+        "find_name_starts_with",
+        lambda household_id, name: Item(name=name),
+    )
+
+    result = recipe_public_scraping.scrapeHTML(
+        "https://example.com/cake", "", SimpleNamespace(id=1, language="en")
+    )
+
+    assert result
+    assert list(result["items"]) == ["200 g butter", "2 eggs", "200 g butter (2)"]

@@ -278,7 +278,8 @@ def scrapeRecipe(args, household_id):
                 if res
                 else {"status": "error", "msg": "Unsupported website"}
             )
-            payload = current_app.json.dumps(final_event)
+            # keep the order of the ingredients
+            payload = current_app.json.dumps(final_event, sort_keys=False)
             yield f"{payload}\n" if is_ndjson else f"data: {payload}\n\n"
 
         return Response(
@@ -293,7 +294,9 @@ def scrapeRecipe(args, household_id):
 
     res = scrape(args["url"], household)
     if res:
-        return jsonify(res)
+        return Response(
+            current_app.json.dumps(res, sort_keys=False), mimetype="application/json"
+        )
     return "Unsupported website", 400
 
 

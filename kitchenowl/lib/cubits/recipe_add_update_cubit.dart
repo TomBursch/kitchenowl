@@ -210,34 +210,12 @@ class AddUpdateRecipeCubit extends ReplayCubit<AddUpdateRecipeState> {
   void detectIngridientsInDescription() {
     if (!state.canMatchIngredients()) return;
 
-    final String description = state.description.replaceAllMapped(
-        RegExp(
-          "(?<!#.*)\\b(?<!@)(" +
-              state.items
-                  // sort long to short names
-                  .sorted((a, b) => b.name.length.compareTo(a.name.length))
-                  .where((e) => e.name.isNotEmpty)
-                  .map((e) => e.name)
-                  .map((e) => RegExp.escape(e))
-                  .fold("", (a, b) => a.isEmpty ? "$b" : "$a|$b") +
-              ")\\b",
-          caseSensitive: false,
-        ), (match) {
-      final name = match[1]!.toLowerCase();
-      if (name.isEmpty ||
-          !recipe.items.map((e) => e.name.toLowerCase()).contains(name)) {
-        return match[0]!;
-      }
-      return "@" +
-          name.replaceAll(" ", "_").replaceAll(
-              RegExp(
-                  r"""\n|\.|\(|\)|\\|\/|\?|\*|\+|,|!|%|$|#|@|^|;|:|"|=|~|{"""),
-              "");
-    });
-    emit(state.copyWith(
-      description: description,
-      hasChanges: true,
-    ));
+    emit(
+      state.copyWith(
+        description: state.descriptionWithIngredients(),
+        hasChanges: true,
+      ),
+    );
   }
 }
 
@@ -328,19 +306,39 @@ class AddUpdateRecipeState extends Equatable {
       ];
 
   bool canMatchIngredients() {
-    if (items.isEmpty) return false;
+    if (items.every((e) => e.name.isEmpty)) return false;
 
-    return description.contains(RegExp(
-      "(?<!#.*)\\b(?<!@)(" +
-          items
-              // sort long to short names
-              .sorted((a, b) => b.name.length.compareTo(a.name.length))
-              .where((e) => e.name.isNotEmpty)
-              .map((e) => e.name)
-              .map((e) => RegExp.escape(e))
-              .fold("", (a, b) => a.isEmpty ? "$b" : "$a|$b") +
-          ")\\b",
-      caseSensitive: false,
-    ));
+    return description.contains(_ingredientPattern);
   }
+
+  /// The description with all ingredients marked, e.g. @olive_oil
+  String descriptionWithIngredients() => description.replaceAllMapped(
+    _ingredientPattern,
+    (match) =>
+        "@" +
+        match[1]!
+            .toLowerCase()
+            .replaceAll(" ", "_")
+            .replaceAll(
+              RegExp(
+                r"""\n|\.|\(|\)|\\|\/|\?|\*|\+|,|!|%|$|#|@|^|;|:|"|=|~|{""",
+              ),
+              "",
+            ),
+  );
+
+  /// Matches the names of all items that are not marked and not in a heading.
+  /// \b only knows ASCII letters, it does not find the start of Öl.
+  RegExp get _ingredientPattern => RegExp(
+    r"(?<!#.*)(?<![\p{L}\p{N}_@])(" +
+        items
+            // sort long to short names
+            .sorted((a, b) => b.name.length.compareTo(a.name.length))
+            .where((e) => e.name.isNotEmpty)
+            .map((e) => RegExp.escape(e.name))
+            .join("|") +
+        r")(?![\p{L}\p{N}_])",
+    caseSensitive: false,
+    unicode: true,
+  );
 }

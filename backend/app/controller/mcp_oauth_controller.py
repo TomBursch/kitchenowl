@@ -381,6 +381,8 @@ def post_authorize() -> tuple[Response, int]:
     query_params: dict[str, str] = {}
     if approve:
         user = cast(User, current_user)
+        validated.client.authorized_at = datetime.now(UTC)
+        validated.client.save()
         raw_code, _ = OAuthAuthorizationCode.issue(
             client=validated.client,
             user=user,
@@ -543,6 +545,7 @@ def _handle_authorization_code_grant(
     oauth_claims: dict[str, object] = {
         "scope": code_model.scope,
         "mcp_oauth": True,
+        "client_id": client.client_id,
     }
     refresh_token, refresh_model = Token.create_refresh_token(
         user, device=f"MCP: {client.client_name}", additional_claims=oauth_claims
@@ -589,11 +592,20 @@ def _handle_refresh_token_grant(
     if decoded.get("type") != "refresh" or decoded.get("mcp_oauth") is not True:
         return _token_error("invalid_grant", "Token is not an OAuth refresh token.")
 
+    client_id = params.get("client_id")
+    if not isinstance(client_id, str) or not client_id:
+        return _token_error("invalid_request", "client_id is required.")
+    if decoded.get("client_id") != client_id:
+        return _token_error(
+            "invalid_grant", "Refresh token was not issued to this client."
+        )
+
     scope_raw = decoded.get("scope")
     scope = scope_raw if isinstance(scope_raw, str) and scope_raw else "mcp"
     oauth_claims: dict[str, object] = {
         "scope": scope,
         "mcp_oauth": True,
+        "client_id": client_id,
     }
 
     jti = decoded.get("jti")
@@ -609,6 +621,10 @@ def _handle_refresh_token_grant(
     user = User.find_by_id(user_id)
     if refresh_model is None or user is None or refresh_model.user_id != user.id:
         return _token_error("invalid_grant", "Refresh token not found or revoked.")
+
+    # decode_token skips the blocklist callback that normally records usage, and
+    # create_refresh_token needs it to detect reuse of an older refresh token.
+    refresh_model.last_used_at = datetime.now(UTC)
 
     try:
         new_refresh_token, new_refresh_model = Token.create_refresh_token(

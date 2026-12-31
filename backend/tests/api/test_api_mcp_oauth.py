@@ -537,6 +537,7 @@ def test_full_oauth_pkce_flow_refresh_and_revoke(
         data={
             "grant_type": "refresh_token",
             "refresh_token": refresh_token,
+            "client_id": client_id,
             "resource": "https://kitchenowl.example.org/mcp",
         },
     )
@@ -861,7 +862,11 @@ def test_oauth_tokens_are_restricted_to_mcp_routes(
     # OAuth refresh via /mcp/oauth/token succeeds and preserves restriction
     rotated = user_client_with_household.post(
         "/mcp/oauth/token",
-        data={"grant_type": "refresh_token", "refresh_token": tokens["refresh_token"]},
+        data={
+            "grant_type": "refresh_token",
+            "refresh_token": tokens["refresh_token"],
+            "client_id": reg["client_id"],
+        },
     ).get_json()
     assert (
         user_client_with_household.post(
@@ -890,3 +895,140 @@ def test_oauth_tokens_are_restricted_to_mcp_routes(
     )
     assert bad_ref.status_code == 400
     assert bad_ref.get_json()["error"] == "invalid_grant"
+
+
+VERIFIER = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
+CHALLENGE = "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"
+
+
+def _connect(client, registered_uri, redirect_uri=None):
+    redirect_uri = redirect_uri or registered_uri
+    client_id = client.post(
+        "/mcp/oauth/register",
+        json={"client_name": "Test", "redirect_uris": [registered_uri]},
+    ).get_json()["client_id"]
+    approved = client.post(
+        "/api/mcp/oauth/authorize",
+        json={
+            "response_type": "code",
+            "client_id": client_id,
+            "redirect_uri": redirect_uri,
+            "code_challenge": CHALLENGE,
+            "code_challenge_method": "S256",
+            "approve": True,
+        },
+    )
+    assert approved.status_code == 200
+    code = approved.get_json()["redirect_uri"].split("code=")[1]
+    tokens = client.post(
+        "/mcp/oauth/token",
+        data={
+            "grant_type": "authorization_code",
+            "code": code,
+            "client_id": client_id,
+            "redirect_uri": redirect_uri,
+            "code_verifier": VERIFIER,
+        },
+    )
+    assert tokens.status_code == 200
+    return client_id, tokens.get_json()
+
+
+def _refresh(client, refresh_token, client_id=None):
+    data = {"grant_type": "refresh_token", "refresh_token": refresh_token}
+    if client_id is not None:
+        data["client_id"] = client_id
+    return client.post("/mcp/oauth/token", data=data)
+
+
+@pytest.mark.parametrize(
+    "registered,requested,expected",
+    [
+        ("http://localhost:3118/callback", "http://localhost:45999/callback", True),
+        ("http://127.0.0.1/callback", "http://127.0.0.1:45999/callback", True),
+        ("http://[::1]:3118/callback", "http://[::1]:45999/callback", True),
+        ("http://localhost:3118/callback", "http://127.0.0.1:3118/callback", False),
+        ("http://localhost:3118/callback", "http://localhost:3118/other", False),
+        ("http://localhost:3118/callback", "http://localhost:3118/callback?a=b", False),
+        ("http://localhost:3118/callback", "http://localhost:99999/callback", False),
+        ("http://localhost:3118/callback", "http://x@localhost:3118/callback", False),
+        ("http://localhost:3118/callback", "http://localhost:1@evil.com/callback", False),
+        ("http://localhost:3118/callback", "https://localhost:3118/callback", False),
+        ("https://claude.ai/callback", "https://claude.ai:8443/callback", False),
+    ],
+)
+def test_redirect_uri_ignores_port_only_for_loopback(
+    client, registered, requested, expected
+):
+    oauth_client = OAuthClient.create_client("Test", [registered])
+    assert oauth_client.has_redirect_uri(registered)
+    assert oauth_client.has_redirect_uri(requested) is expected
+
+
+def test_loopback_flow_with_different_port(user_client):
+    _connect(
+        user_client, "http://localhost:3118/callback", "http://localhost:45999/callback"
+    )
+
+
+def test_refresh_token_is_bound_to_client(user_client):
+    client_id, tokens = _connect(user_client, "https://claude.ai/callback")
+    other_id, _ = _connect(user_client, "https://other.example/callback")
+
+    missing = _refresh(user_client, tokens["refresh_token"])
+    assert missing.status_code == 400
+    assert missing.get_json()["error"] == "invalid_request"
+
+    wrong = _refresh(user_client, tokens["refresh_token"], other_id)
+    assert wrong.status_code == 400
+    assert wrong.get_json()["error"] == "invalid_grant"
+
+    # The failed attempts do not affect the rightful client, also after rotation
+    rotated = _refresh(user_client, tokens["refresh_token"], client_id)
+    assert rotated.status_code == 200
+    rotated_token = rotated.get_json()["refresh_token"]
+    assert _refresh(user_client, rotated_token, other_id).status_code == 400
+    assert _refresh(user_client, rotated_token, client_id).status_code == 200
+
+
+def test_refresh_token_retry_allowed_but_reuse_revokes_family(user_client):
+    client_id, tokens = _connect(user_client, "https://claude.ai/callback")
+    first = tokens["refresh_token"]
+
+    # The response got lost: retrying is fine while the new token is unused
+    assert _refresh(user_client, first, client_id).status_code == 200
+    second = _refresh(user_client, first, client_id).get_json()["refresh_token"]
+
+    # Once the new token was used, even just to refresh, the old one is dead
+    third = _refresh(user_client, second, client_id).get_json()["refresh_token"]
+    reuse = _refresh(user_client, first, client_id)
+    assert reuse.status_code == 400
+    assert reuse.get_json()["error"] == "invalid_grant"
+    assert _refresh(user_client, third, client_id).status_code == 400
+
+
+def test_invalid_token_returns_401_on_mcp_only(client):
+    headers = {"Authorization": "Bearer not-a-valid-jwt"}
+    res = client.post("/mcp", json={}, headers=headers)
+    assert res.status_code == 401
+    assert "resource_metadata=" in res.headers["WWW-Authenticate"]
+    assert client.get("/api/user", headers=headers).status_code == 422
+
+
+def test_half_hourly_deletes_only_stale_unauthorized_clients(user_client):
+    authorized_id, _ = _connect(user_client, "https://claude.ai/callback")
+    stale = OAuthClient.create_client("Stale", ["https://a.example/cb"])
+    recent = OAuthClient.create_client("Recent", ["https://b.example/cb"])
+    stale_id, recent_id = stale.client_id, recent.client_id
+
+    authorized = OAuthClient.find_by_client_id(authorized_id)
+    assert authorized is not None
+    for oauth_client in (authorized, stale):
+        oauth_client.created_at = datetime.now(UTC) - timedelta(hours=25)
+        oauth_client.save()
+
+    halfHourly()
+
+    assert OAuthClient.find_by_client_id(stale_id) is None
+    assert OAuthClient.find_by_client_id(recent_id) is not None
+    assert OAuthClient.find_by_client_id(authorized_id) is not None

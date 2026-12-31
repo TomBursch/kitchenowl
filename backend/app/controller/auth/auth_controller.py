@@ -41,6 +41,13 @@ def check_if_token_revoked(jwt_header, jwt_payload: dict) -> bool:
     return token is None
 
 
+# MCP clients only start a new authorization on 401, so malformed or wrongly signed
+# tokens must not get the default 422 there.
+@jwt.invalid_token_loader
+def invalid_token_callback(error: str):
+    return jsonify({"msg": error}), 401 if request.blueprint == "mcp" else 422
+
+
 # Register a callback function that takes whatever object is passed in as the
 # identity when creating JWTs and converts it to a JSON serializable format.
 @jwt.user_identity_loader

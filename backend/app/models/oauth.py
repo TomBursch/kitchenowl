@@ -20,6 +20,7 @@ if TYPE_CHECKING:
     Model = DbModelBase
 
 OAUTH_CODE_EXPIRES = timedelta(minutes=5)
+OAUTH_UNAUTHORIZED_CLIENT_EXPIRES = timedelta(hours=24)
 
 _DISALLOWED_REDIRECT_SCHEMES = frozenset({"javascript", "data", "vbscript", "file"})
 _LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
@@ -52,6 +53,23 @@ def is_valid_redirect_uri(uri: str) -> bool:
     return bool(_CUSTOM_SCHEME_RE.match(scheme))
 
 
+def _is_same_loopback_uri(registered: str, requested: str) -> bool:
+    """Compares loopback redirect URIs ignoring the port (RFC 8252, section 7.3)."""
+    if not is_valid_redirect_uri(registered) or not is_valid_redirect_uri(requested):
+        return False
+    a, b = urlparse(registered), urlparse(requested)
+    try:
+        _ = b.port  # raises ValueError if the port is malformed
+    except ValueError:
+        return False
+    return (
+        a.scheme.lower() == b.scheme.lower() == "http"
+        and "@" not in a.netloc + b.netloc
+        and a.hostname == b.hostname
+        and (a.path, a.params, a.query) == (b.path, b.params, b.query)
+    )
+
+
 class OAuthClient(Model):
     __tablename__ = "oauth_client"
 
@@ -64,6 +82,9 @@ class OAuthClient(Model):
         db.String(32), nullable=False, default="none"
     )
     scope: Mapped[str] = db.Column(db.String(256), nullable=False, default="mcp")
+    # Set once a user approves the client. Registration is unauthenticated, so
+    # clients that never get this far are removed by delete_unauthorized.
+    authorized_at: Mapped[datetime | None] = db.Column(db.DateTime, nullable=True)
 
     def get_redirect_uris(self) -> list[str]:
         raw: object = json.loads(self.redirect_uris)
@@ -72,7 +93,10 @@ class OAuthClient(Model):
         return [u for u in cast(list[object], raw) if isinstance(u, str)]
 
     def has_redirect_uri(self, uri: str) -> bool:
-        return uri in self.get_redirect_uris()
+        return any(
+            uri == registered or _is_same_loopback_uri(registered, uri)
+            for registered in self.get_redirect_uris()
+        )
 
     @classmethod
     def find_by_client_id(cls, client_id: str) -> Self | None:
@@ -96,6 +120,14 @@ class OAuthClient(Model):
         model.scope = scope
         model.save()
         return model
+
+    @classmethod
+    def delete_unauthorized(cls) -> None:
+        filter_before = datetime.now(UTC) - OAUTH_UNAUTHORIZED_CLIENT_EXPIRES
+        db.session.query(cls).filter(
+            cls.authorized_at.is_(None), cls.created_at <= filter_before
+        ).delete()
+        db.session.commit()
 
 
 class OAuthAuthorizationCode(Model):

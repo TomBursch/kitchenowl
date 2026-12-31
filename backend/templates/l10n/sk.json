@@ -1,5 +1,6 @@
 {
   "categories": {
+    "baking": "🧁 Pečenie",
     "bread": "🍞 Pečivo",
     "canned": "🥫 Konzervované výrobky",
     "dairy": "🥛 Mliečne výrobky",
@@ -7,9 +8,15 @@
     "freezer": "❄️ Mraznička",
     "fruits_vegetables": "🥬 Ovocie a zelenina",
     "grain": "🥟 Cestoviny a obilniny",
+    "household": "🧽 Domácnosť",
     "hygiene": "🧼 Drogéria",
+    "meat_alternatives": "🌱 Alternatívy mäsa",
+    "meat_fish": "🥩 Mäso a ryby",
+    "pets": "🐾 Domáce zvieratá",
     "refrigerated": "💧 Chladené",
-    "snacks": "🥜 Občerstvenie"
+    "snacks": "🥜 Občerstvenie",
+    "spices_sauces": "🧂 Korenie a omáčky",
+    "spreads": "🍯 Nátierky"
   },
   "items": {
     "agave_syrup": "Agávový sirup",

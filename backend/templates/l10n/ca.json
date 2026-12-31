@@ -1,5 +1,6 @@
 {
   "categories": {
+    "baking": "🧁 Rebosteria",
     "bread": "🍞 Productes fornejats",
     "canned": "🥫 Conserves",
     "dairy": "🥛 Làctics",
@@ -7,9 +8,15 @@
     "freezer": "❄️ Congelats",
     "fruits_vegetables": "🥬 Fruites i verdures",
     "grain": "🥟 Pasta i cereals",
+    "household": "🧽 Llar",
     "hygiene": "🧼 Higiene",
+    "meat_alternatives": "🌱 Alternatives a la carn",
+    "meat_fish": "🥩 Carn i peix",
+    "pets": "🐾 Mascotes",
     "refrigerated": "💧 Refrigerats",
-    "snacks": "🥜 Aperitius"
+    "snacks": "🥜 Aperitius",
+    "spices_sauces": "🧂 Espècies i salses",
+    "spreads": "🍯 Untables"
   },
   "items": {
     "agave_syrup": "Xarop d'agave",

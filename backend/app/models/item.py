@@ -103,7 +103,7 @@ class Item(Model, DbModelAuthorizeMixin):
         if self.icon:
             res["icon"] = self.icon
         if self.category:
-            res["category"] = self.category.name
+            res["category"] = self.category.full_name
         return res
 
     def save(self, keepDefault: bool = False) -> Self:

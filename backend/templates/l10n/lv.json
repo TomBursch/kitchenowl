@@ -1,5 +1,6 @@
 {
   "categories": {
+    "baking": "🧁 Cepšana",
     "bread": "🍞 Maizes izstrādājumi",
     "canned": "🥫 Konservi",
     "dairy": "🥛 Piena produkti",
@@ -7,9 +8,15 @@
     "freezer": "❄️ Saldēti produkti",
     "fruits_vegetables": "🥬 Augļi un dārzeni",
     "grain": "🥟 Makaroni un graudaugi",
+    "household": "🧽 Mājsaimniecība",
     "hygiene": "🧼 Higiēna",
+    "meat_alternatives": "🌱 Gaļas aizstājēji",
+    "meat_fish": "🥩 Gaļa un zivis",
+    "pets": "🐾 Mājdzīvnieki",
     "refrigerated": "💧 Ledusskapī",
-    "snacks": "🥜 Uzkodas"
+    "snacks": "🥜 Uzkodas",
+    "spices_sauces": "🧂 Garšvielas un mērces",
+    "spreads": "🍯 Ziežamie produkti"
   },
   "items": {
     "agave_syrup": "Agaves sīrups",

@@ -1,14 +1,21 @@
 {
   "categories": {
+    "baking": "🧁 বেকিং উপকরণ",
     "bread": "🍞 বেকারি সামগ্রী",
     "canned": "🥫 সংরক্ষিত খাদ্য",
     "dairy": "🥛 দুগ্ধজাতীয়",
     "drinks": "🍹 পানিয়",
     "fruits_vegetables": "🥬 ফল ও শাকসবজি",
     "grain": "🥟 পাস্তা ও নুডলস",
+    "household": "🧽 গৃহস্থালি",
     "hygiene": "🧼 পরিষ্কার-পরিচ্ছন্নতা",
+    "meat_alternatives": "🌱 মাংসের বিকল্প",
+    "meat_fish": "🥩 মাংস ও মাছ",
+    "pets": "🐾 পোষা প্রাণী",
     "refrigerated": "💧 হিমায়িত",
-    "snacks": "🥜 জলখাবার"
+    "snacks": "🥜 জলখাবার",
+    "spices_sauces": "🧂 মসলা ও সস",
+    "spreads": "🍯 স্প্রেড"
   },
   "items": {
     "apple": "আপেল",

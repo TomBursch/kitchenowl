@@ -1,5 +1,6 @@
 {
   "categories": {
+    "baking": "🧁 אפייה",
     "bread": "🍞 מוצרי מאפה",
     "canned": "🥫 שימורים",
     "dairy": "🥛 מוצרי חלב",
@@ -7,9 +8,15 @@
     "freezer": "❄️ קפואים",
     "fruits_vegetables": "🥬 פירות וירקות",
     "grain": "🥟 פסטה ופתיתים",
+    "household": "🧽 משק בית",
     "hygiene": "🧼 הגיינה",
+    "meat_alternatives": "🌱 תחליפי בשר",
+    "meat_fish": "🥩 בשר ודגים",
+    "pets": "🐾 חיות מחמד",
     "refrigerated": "💧 מקורר",
-    "snacks": "🥜 חטיפים"
+    "snacks": "🥜 חטיפים",
+    "spices_sauces": "🧂 תבלינים ורטבים",
+    "spreads": "🍯 ממרחים"
   },
   "items": {
     "agave_syrup": "סירופ אגבה",

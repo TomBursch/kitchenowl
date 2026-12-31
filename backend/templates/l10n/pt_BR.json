@@ -1,5 +1,6 @@
 {
   "categories": {
+    "baking": "🧁 Confeitaria",
     "bread": "🍞 Produtos de Padaria",
     "canned": "🥫 Comida em Conserva",
     "dairy": "🥛 Laticínios",
@@ -7,9 +8,15 @@
     "freezer": "❄️ Congelados",
     "fruits_vegetables": "🥬 Frutas e Vegetais",
     "grain": "🥟 Massas e grãos",
+    "household": "🧽 Casa",
     "hygiene": "🧼 Higiene",
+    "meat_alternatives": "🌱 Alternativas à carne",
+    "meat_fish": "🥩 Carnes e peixes",
+    "pets": "🐾 Animais de estimação",
     "refrigerated": "💧 Refrigerados",
-    "snacks": "🥜 Lanches"
+    "snacks": "🥜 Lanches",
+    "spices_sauces": "🧂 Temperos e molhos",
+    "spreads": "🍯 Pastas e geleias"
   },
   "items": {
     "agave_syrup": "Xarope de Agave",

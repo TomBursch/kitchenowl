@@ -1,5 +1,6 @@
 {
   "categories": {
+    "baking": "🧁 Küpsetamine",
     "bread": "🍞 Küpsetised",
     "canned": "🥫Konservid",
     "dairy": "🥛Piimatooted",
@@ -7,9 +8,15 @@
     "freezer": "❄️ Sügavkülmutatud",
     "fruits_vegetables": "🥬 Puu ja juurviljad",
     "grain": "🥟 Pasta ja teraviljad",
+    "household": "🧽 Majapidamine",
     "hygiene": "🧼 Hügieen",
+    "meat_alternatives": "🌱 Lihaasendajad",
+    "meat_fish": "🥩 Liha ja kala",
+    "pets": "🐾 Lemmikloomad",
     "refrigerated": "💧Külmutatud",
-    "snacks": "🥜Snäkkid"
+    "snacks": "🥜Snäkkid",
+    "spices_sauces": "🧂 Maitseained ja kastmed",
+    "spreads": "🍯 Määrded"
   },
   "items": {
     "agave_syrup": "Agaavisiirup",

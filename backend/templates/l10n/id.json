@@ -1,5 +1,6 @@
 {
   "categories": {
+    "baking": "🧁 Bahan kue",
     "bread": "🍞 Barang Roti",
     "canned": "🥫 Makanan Kaleng",
     "dairy": "🥛 Susu",
@@ -7,9 +8,15 @@
     "freezer": "❄️ Freezer",
     "fruits_vegetables": "🥬 Buah dan sayur",
     "grain": "🥟 Pasta dan biji-bijian",
+    "household": "🧽 Rumah tangga",
     "hygiene": "🧼 Kebersihan",
+    "meat_alternatives": "🌱 Pengganti daging",
+    "meat_fish": "🥩 Daging dan ikan",
+    "pets": "🐾 Hewan peliharaan",
     "refrigerated": "💧 Didinginkan",
-    "snacks": "🥜 Camilan"
+    "snacks": "🥜 Camilan",
+    "spices_sauces": "🧂 Bumbu dan saus",
+    "spreads": "🍯 Selai dan olesan"
   },
   "items": {
     "agave_syrup": "Sirup agave",

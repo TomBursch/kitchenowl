@@ -1,11 +1,18 @@
 {
   "categories": {
+    "baking": "🧁 제과 재료",
     "dairy": "🥛 유제품",
     "drinks": "🍹 음료",
     "freezer": "❄️ 냉동",
     "fruits_vegetables": "🥬 과일 및 채소",
     "grain": "🥟 파스타 및 국수",
-    "refrigerated": "💧 냉장"
+    "household": "🧽 생활용품",
+    "meat_alternatives": "🌱 대체육",
+    "meat_fish": "🥩 육류 및 생선",
+    "pets": "🐾 반려동물",
+    "refrigerated": "💧 냉장",
+    "spices_sauces": "🧂 향신료 및 소스",
+    "spreads": "🍯 스프레드"
   },
   "items": {
     "agave_syrup": "아가베 시럽",

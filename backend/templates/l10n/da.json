@@ -1,5 +1,6 @@
 {
   "categories": {
+    "baking": "🧁 Bagning",
     "bread": "🍞 Brød",
     "canned": "🥫 Konserves",
     "dairy": "🥛 Mejeri",
@@ -7,9 +8,15 @@
     "freezer": "❄️ Frost",
     "fruits_vegetables": "🥬 Frugt og grønt",
     "grain": "🥟 Pasta og gryn",
+    "household": "🧽 Husholdning",
     "hygiene": "🧼 Hygiejne",
+    "meat_alternatives": "🌱 Kødalternativer",
+    "meat_fish": "🥩 Kød og fisk",
+    "pets": "🐾 Kæledyr",
     "refrigerated": "💧 Køl",
-    "snacks": "🥜 Snacks"
+    "snacks": "🥜 Snacks",
+    "spices_sauces": "🧂 Krydderier og saucer",
+    "spreads": "🍯 Smørepålæg"
   },
   "items": {
     "agave_syrup": "Agavesirup",

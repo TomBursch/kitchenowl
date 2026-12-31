@@ -12,6 +12,11 @@ if __name__ == "__main__":
             desc="Upgrading households",
         ):
             try:
-                importLanguage(household.id, household.language, bulkSave=True)
+                importLanguage(
+                    household.id,
+                    household.language,
+                    bulkSave=True,
+                    createCategories=False,
+                )
             except NotFoundRequest:
                 pass

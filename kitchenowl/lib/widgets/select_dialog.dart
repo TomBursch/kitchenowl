@@ -18,6 +18,7 @@ class SelectDialog<T> extends StatelessWidget {
     return KitchenOwlAlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       title: Text(title),
+      scrollable: true,
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: options

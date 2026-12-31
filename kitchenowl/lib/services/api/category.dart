@@ -19,7 +19,20 @@ extension CategoryApi on ApiService {
   Future<bool> addCategory(Household household, Category category) async {
     final res = await post(
       householdPath(household) + baseRoute,
-      jsonEncode(category.toJson()),
+      jsonEncode({
+        ...category.toJson(),
+        if (category.parentId != null) "parent_id": category.parentId,
+      }),
+    );
+
+    return res.statusCode == 200;
+  }
+
+  /// Makes this a subcategory of [parent] or moves it to the top level
+  Future<bool> setCategoryParent(Category category, Category? parent) async {
+    final res = await post(
+      '$baseRoute/${category.id}',
+      jsonEncode({"parent_id": parent?.id}),
     );
 
     return res.statusCode == 200;

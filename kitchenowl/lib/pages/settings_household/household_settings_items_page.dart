@@ -67,16 +67,21 @@ class _HouseholdSettingsItemsPageState
             } else {
               List<Widget> grids = [];
               // add items from categories
-              for (int i = 0; i < state.categories.length + 1; i++) {
+              final categories = state.categories.topLevel;
+              for (int i = 0; i < categories.length + 1; i++) {
                 Category? category =
-                    i < state.categories.length ? state.categories[i] : null;
-                final List<Item> items =
-                    state.items.where((e) => e.category == category).toList();
+                    i < categories.length ? categories[i] : null;
+                final List<Item> items = state.items
+                    .where((e) =>
+                        e.category == category ||
+                        (e.category?.isSubcategoryOf(category) ?? false))
+                    .toList();
                 if (items.isEmpty) continue;
 
                 grids.add(SliverCategoryItemGridList(
                   name: category?.name ??
                       AppLocalizations.of(context)!.uncategorized,
+                  category: category,
                   isLoading: state is LoadingHouseholdSettingsItemsState,
                   categories: state.categories,
                   onRefresh: cubit.refresh,

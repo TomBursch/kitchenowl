@@ -228,7 +228,9 @@ class _ShoppinglistPageState extends State<ShoppinglistPage>
                       previous.shoppingListListView !=
                           current.shoppingListListView ||
                       previous.listStyle != current.listStyle ||
-                      previous.gridSize != current.gridSize,
+                      previous.gridSize != current.gridSize ||
+                      previous.shoppingListSubcategories !=
+                          current.shoppingListSubcategories,
                   builder: (context, settingsState) => PageTransitionSwitcher(
                     transitionBuilder: (
                       Widget child,

@@ -54,15 +54,20 @@ class SliverShopinglistItemView extends StatelessWidget {
     } else {
       List<Widget> grids = [];
       // add items from categories
-      for (int i = 0; i < categories.length + 1; i++) {
-        Category? category = i < categories.length ? categories[i] : null;
-        final List<ShoppinglistItem> items =
-            shoppingList?.items.where((e) => e.category == category).toList() ??
-                [];
+      final topLevel = categories.topLevel;
+      for (int i = 0; i < topLevel.length + 1; i++) {
+        Category? category = i < topLevel.length ? topLevel[i] : null;
+        final List<ShoppinglistItem> items = shoppingList?.items
+                .where((e) =>
+                    e.category == category ||
+                    (e.category?.isSubcategoryOf(category) ?? false))
+                .toList() ??
+            [];
         if (items.isEmpty) continue;
 
         grids.add(SliverCategoryItemGridList<ShoppinglistItem>(
           name: category?.name ?? AppLocalizations.of(context)!.uncategorized,
+          category: App.settings.shoppingListSubcategories ? category : null,
           items: items,
           categories: categories,
           shoppingList: shoppingList,

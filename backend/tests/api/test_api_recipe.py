@@ -168,3 +168,124 @@ def test_import_overwrites_an_existing_recipe(
         "items"
     ]
     assert [(i["name"], i["description"]) for i in items] == [("flour", "500 g")]
+
+
+def test_recipe_creation_merges_duplicate_items_same_case(
+    user_client_with_household, household_id
+):
+    """Adding a recipe with exact duplicate items merges them instead of failing."""
+    recipe_data = {
+        "name": "Duplicate Item Recipe",
+        "description": "Mix everything",
+        "items": [
+            {"name": "Milk", "description": "200ml", "optional": True},
+            {"name": "Milk", "description": "100ml", "optional": False},
+        ],
+    }
+
+    response = user_client_with_household.post(
+        f"/api/household/{household_id}/recipe", json=recipe_data
+    )
+    assert response.status_code == 200
+    recipe = response.get_json()
+    assert len(recipe["items"]) == 1
+    assert recipe["items"][0]["name"] == "Milk"
+    assert recipe["items"][0]["description"] == "300ml"
+    assert recipe["items"][0]["optional"] is False
+
+    persisted = user_client_with_household.get(f"/api/recipe/{recipe['id']}").get_json()
+    assert len(persisted["items"]) == 1
+    assert persisted["items"][0]["description"] == "300ml"
+    assert persisted["items"][0]["optional"] is False
+
+
+def test_recipe_creation_merges_duplicate_items_different_case(
+    user_client_with_household, household_id
+):
+    """Adding a recipe with case/whitespace-variant duplicate items merges them."""
+    from app.models import Item
+
+    recipe_data = {
+        "name": "Case Variant Recipe",
+        "description": "Stir together",
+        "items": [
+            {"name": "Milk", "description": "100g", "optional": True},
+            {"name": "milk", "description": "250g", "optional": False},
+            {"name": "  MILK  ", "description": "50g", "optional": True},
+        ],
+    }
+
+    response = user_client_with_household.post(
+        f"/api/household/{household_id}/recipe", json=recipe_data
+    )
+    assert response.status_code == 200
+    recipe = response.get_json()
+    assert len(recipe["items"]) == 1
+    assert recipe["items"][0]["name"] == "Milk"
+    assert recipe["items"][0]["description"] == "400g"
+    assert recipe["items"][0]["optional"] is False
+    assert Item.query.filter_by(household_id=household_id).count() == 1
+
+
+def test_recipe_creation_deduplicates_tags(user_client_with_household, household_id):
+    """Exact duplicate tags collapse to one; case-variant tags follow Tag.find_by_name."""
+    from app.models import RecipeTags
+
+    recipe_data = {
+        "name": "Tagged Recipe",
+        "description": "Cook",
+        "tags": ["Dinner", "Dinner", "Quick", "quick"],
+    }
+
+    response = user_client_with_household.post(
+        f"/api/household/{household_id}/recipe", json=recipe_data
+    )
+    assert response.status_code == 200
+    recipe = response.get_json()
+    assert [t["name"] for t in recipe["tags"]] == ["Dinner", "Quick", "quick"]
+    assert RecipeTags.query.filter_by(recipe_id=recipe["id"]).count() == 3
+
+
+def test_recipe_creation_rolls_back_on_recipe_item_insert_error(
+    user_client_with_household, household_id
+):
+    """A failure inserting RecipeItems rolls back the recipe and new items/tags."""
+    from sqlalchemy import event
+    from sqlalchemy.exc import IntegrityError
+
+    from app.models import Item, Recipe, RecipeItems, RecipeTags, Tag
+
+    inserts = 0
+
+    def fail_on_second_item_insert(mapper, connection, target):
+        nonlocal inserts
+        inserts += 1
+        if inserts == 2:
+            raise IntegrityError(
+                "INSERT INTO recipe_items", {}, Exception("forced failure")
+            )
+
+    recipe_data = {
+        "name": "Atomic Test Recipe",
+        "description": "Should roll back completely",
+        "items": [
+            {"name": "Flour", "description": "100g", "optional": False},
+            {"name": "Milk", "description": "200ml", "optional": False},
+        ],
+        "tags": ["Dinner"],
+    }
+
+    event.listen(RecipeItems, "before_insert", fail_on_second_item_insert)
+    try:
+        response = user_client_with_household.post(
+            f"/api/household/{household_id}/recipe", json=recipe_data
+        )
+    finally:
+        event.remove(RecipeItems, "before_insert", fail_on_second_item_insert)
+
+    assert response.status_code == 500
+    assert Recipe.query.filter_by(household_id=household_id).count() == 0
+    assert Item.query.filter_by(household_id=household_id).count() == 0
+    assert RecipeItems.query.count() == 0
+    assert Tag.query.filter_by(household_id=household_id).count() == 0
+    assert RecipeTags.query.count() == 0

@@ -19,6 +19,7 @@ from app.models.recipe import RecipeVisibility
 from app.service.file_has_access_or_download import file_has_access_or_download
 from app.service.recipe_scraping import scrape, scrapeStream
 from app.service.recipe_generation import LLM_RECIPE_GENERATION, generateRecipe
+from app.util import description_merger
 from .schemas import (
     SearchByNameRequest,
     AddRecipe,
@@ -95,6 +96,7 @@ def addRecipe(args, household_id):
         recipe.prep_time = args["prep_time"]
     if "yields" in args:
         recipe.yields = args["yields"]
+    sourceRecipe = None
     if "source" in args:
         recipe.source = args["source"]
         localMatch = re.match(
@@ -106,36 +108,68 @@ def addRecipe(args, household_id):
         if localMatch:
             # Local recipe
             sourceRecipe = Recipe.find_by_id(int(localMatch.group(2)))
-            if sourceRecipe:
-                sourceRecipe.server_scrapes = sourceRecipe.server_scrapes + 1
-                sourceRecipe.save()
     if "visibility" in args:
         recipe.visibility = RecipeVisibility(args["visibility"])
     if "photo" in args and args["photo"] != recipe.photo:
         recipe.photo = file_has_access_or_download(args["photo"], recipe.photo)
     if "server_curated" in args and current_user.admin:
         recipe.server_curated = args["server_curated"]
-    recipe.save()
-    if "items" in args:
-        for recipeItem in args["items"]:
-            item = Item.find_by_name(household_id, recipeItem["name"])
-            if not item:
-                item = Item.create_by_name(household_id, recipeItem["name"])
-            con = RecipeItems(
-                description=recipeItem["description"], optional=recipeItem["optional"]
-            )
-            con.item = item
-            con.recipe = recipe
-            con.save()
-    if "tags" in args:
-        for tagName in args["tags"]:
-            tag = Tag.find_by_name(household_id, tagName)
-            if not tag:
-                tag = Tag.create_by_name(household_id, tagName)
-            con = RecipeTags()
-            con.tag = tag
-            con.recipe = recipe
-            con.save()
+
+    try:
+        if sourceRecipe:
+            sourceRecipe.server_scrapes = sourceRecipe.server_scrapes + 1
+            db.session.add(sourceRecipe)
+        db.session.add(recipe)
+        if "items" in args:
+            recipe_items_by_id: dict[int, RecipeItems] = {}
+            for recipeItem in args["items"]:
+                item_name = recipeItem["name"].strip()[:128]
+                item = Item.find_by_name(household_id, item_name)
+                if not item:
+                    item = Item(
+                        name=item_name,
+                        default=False,
+                        household_id=household_id,
+                    )
+                    db.session.add(item)
+                    db.session.flush()
+                existing = recipe_items_by_id.get(item.id)
+                if existing:
+                    existing.description = description_merger.merge(
+                        existing.description, recipeItem["description"]
+                    )
+                    existing.optional = existing.optional and recipeItem["optional"]
+                else:
+                    con = RecipeItems(
+                        description=recipeItem["description"],
+                        optional=recipeItem["optional"],
+                    )
+                    con.item = item
+                    con.recipe = recipe
+                    db.session.add(con)
+                    recipe_items_by_id[item.id] = con
+        if "tags" in args:
+            seen_tag_ids: set[int] = set()
+            for tagName in args["tags"]:
+                tag = Tag.find_by_name(household_id, tagName)
+                if not tag:
+                    tag = Tag(
+                        name=tagName,
+                        household_id=household_id,
+                    )
+                    db.session.add(tag)
+                    db.session.flush()
+                if tag.id in seen_tag_ids:
+                    continue
+                con = RecipeTags()
+                con.tag = tag
+                con.recipe = recipe
+                db.session.add(con)
+                seen_tag_ids.add(tag.id)
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        raise
     return jsonify(recipe.obj_to_full_dict())
 
 

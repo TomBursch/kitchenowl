@@ -168,3 +168,95 @@ def test_import_overwrites_an_existing_recipe(
         "items"
     ]
     assert [(i["name"], i["description"]) for i in items] == [("flour", "500 g")]
+
+
+def test_recipe_list_and_filter_sorted_case_insensitively(
+    user_client_with_household, household_id
+):
+    """Recipes are ordered case-insensitively across list, filter, and all_by_name"""
+    from app.models import Recipe
+
+    names = ["apple", "Banana", "apricot", "Cherry"]
+    expected = ["apple", "apricot", "Banana", "Cherry"]
+
+    for name in names:
+        response = user_client_with_household.post(
+            f"/api/household/{household_id}/recipe",
+            json={"name": name, "description": "", "tags": ["Main"]},
+        )
+        assert response.status_code == 200
+
+    response = user_client_with_household.get(f"/api/household/{household_id}/recipe")
+    assert response.status_code == 200
+    assert [r["name"] for r in response.get_json()] == expected
+
+    response = user_client_with_household.post(
+        f"/api/household/{household_id}/recipe/filter",
+        json={"filter": ["Main"]},
+    )
+    assert response.status_code == 200
+    assert [r["name"] for r in response.get_json()] == expected
+
+    assert [r.name for r in Recipe.all_by_name()] == expected
+
+
+def test_recipe_items_and_tags_sorted_case_insensitively(
+    user_client_with_household, household_id
+):
+    """Recipe ingredients, recipe tags, and household lists ignore ASCII case"""
+    item_names = ["apple", "Banana", "apricot", "Cherry"]
+    expected_items = ["apple", "apricot", "Banana", "Cherry"]
+    tag_names = ["dinner", "Breakfast", "dessert", "Lunch"]
+    expected_tags = ["Breakfast", "dessert", "dinner", "Lunch"]
+
+    response = user_client_with_household.post(
+        f"/api/household/{household_id}/recipe",
+        json={
+            "name": "Mixed Case Salad",
+            "description": "",
+            "items": [
+                {"name": name, "description": "", "optional": False}
+                for name in item_names
+            ],
+            "tags": tag_names,
+        },
+    )
+    assert response.status_code == 200
+    recipe_id = response.get_json()["id"]
+
+    # Second recipe exercises selectin ORDER BY across multiple parent rows
+    response = user_client_with_household.post(
+        f"/api/household/{household_id}/recipe",
+        json={
+            "name": "Another Salad",
+            "description": "",
+            "items": [
+                {"name": name, "description": "", "optional": False}
+                for name in reversed(item_names)
+            ],
+            "tags": list(reversed(tag_names)),
+        },
+    )
+    assert response.status_code == 200
+
+    recipe = user_client_with_household.get(f"/api/recipe/{recipe_id}").get_json()
+    assert [i["name"] for i in recipe["items"]] == expected_items
+    assert [t["name"] for t in recipe["tags"]] == expected_tags
+
+    listed_recipes = user_client_with_household.get(
+        f"/api/household/{household_id}/recipe"
+    ).get_json()
+    assert len(listed_recipes) == 2
+    for listed in listed_recipes:
+        assert [i["name"] for i in listed["items"]] == expected_items
+        assert [t["name"] for t in listed["tags"]] == expected_tags
+
+    items = user_client_with_household.get(
+        f"/api/household/{household_id}/item"
+    ).get_json()
+    assert [i["name"] for i in items] == expected_items
+
+    tags = user_client_with_household.get(
+        f"/api/household/{household_id}/tag"
+    ).get_json()
+    assert [t["name"] for t in tags] == expected_tags

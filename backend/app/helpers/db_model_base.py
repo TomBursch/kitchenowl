@@ -1,7 +1,7 @@
 from dataclasses import field
 from typing import TYPE_CHECKING, Any, Self
 from sqlalchemy.orm import DeclarativeBase
-from sqlalchemy import MetaData
+from sqlalchemy import MetaData, func
 from sqlalchemy.orm import Query
 
 from app.helpers.db_model_timestamp_mixin import DbModelTimestampMixin
@@ -102,7 +102,7 @@ class DbModelBase(DeclarativeBase, DbModelTimestampMixin):
         IMPORTANT: requires name column
         """
         assert hasattr(cls, "name")
-        return cls.query.order_by(cls.name).all()
+        return cls.query.order_by(func.lower(cls.name)).all()
 
     @classmethod
     def all_from_household(cls, household_id: int) -> list[Self]:
@@ -121,7 +121,9 @@ class DbModelBase(DeclarativeBase, DbModelTimestampMixin):
         """
         assert hasattr(cls, "household_id") and hasattr(cls, "name")
         return (
-            cls.query.filter(cls.household_id == household_id).order_by(cls.name).all()
+            cls.query.filter(cls.household_id == household_id)
+            .order_by(func.lower(cls.name))
+            .all()
         )
 
     @classmethod

@@ -92,7 +92,7 @@ class Recipe(Model, DbModelAuthorizeMixin):
             back_populates="recipe",
             cascade="all, delete-orphan",
             lazy="selectin",
-            order_by="RecipeItems._name",
+            order_by="func.lower(RecipeItems._name)",
         ),
     )
     tags: Mapped[List["RecipeTags"]] = cast(
@@ -102,7 +102,7 @@ class Recipe(Model, DbModelAuthorizeMixin):
             back_populates="recipe",
             cascade="all, delete-orphan",
             lazy="selectin",
-            order_by="RecipeTags._name",
+            order_by="func.lower(RecipeTags._name)",
         ),
     )
     plans: Mapped[List["Planner"]] = cast(
@@ -351,7 +351,7 @@ class Recipe(Model, DbModelAuthorizeMixin):
         return (
             db.session.query(cls)
             .filter(cls.household_id == household_id, cls.id.in_(sq))
-            .order_by(cls.name)
+            .order_by(func.lower(cls.name))
             .all()
         )
 

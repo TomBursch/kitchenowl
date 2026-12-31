@@ -222,9 +222,17 @@ class HouseholdUpdateCubit
     return res;
   }
 
-  Future<bool> addCategory(String name) async {
+  Future<bool> addCategory(String name, {Category? parent}) async {
     final res = await ApiService.getInstance()
-        .addCategory(household, Category(name: name));
+        .addCategory(household, Category(name: name, parentId: parent?.id));
+    refresh();
+
+    return res;
+  }
+
+  Future<bool> setCategoryParent(Category category, Category? parent) async {
+    final res =
+        await ApiService.getInstance().setCategoryParent(category, parent);
     refresh();
 
     return res;
@@ -241,7 +249,7 @@ class HouseholdUpdateCubit
     final l = List<Category>.of(state.categories);
     final category = l.removeAt(oldIndex);
     l.insert(newIndex, category);
-    emit(state.copyWith(categories: l));
+    emit(state.copyWith(categories: l.asTree));
 
     final res = await ApiService.getInstance()
         .updateCategory(category.copyWith(ordering: newIndex));

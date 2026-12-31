@@ -1,12 +1,23 @@
 from app.helpers import validate_args, authorize_household
 from flask import jsonify, Blueprint
-from app.errors import NotFoundRequest
+from app.errors import InvalidUsage, NotFoundRequest
 from flask_jwt_extended import jwt_required
+from app.config import db
 from app.models import Category
 from .schemas import AddCategory, DeleteCategory, UpdateCategory
 
 category = Blueprint("category", __name__)
 categoryHousehold = Blueprint("category", __name__)
+
+
+def _setParent(category: Category, parent_id: int | None) -> None:
+    if parent_id is None:
+        category.parent = None
+        return
+    parent = Category.find_by_id(parent_id)
+    if not parent or not category.canHaveParent(parent):
+        raise InvalidUsage("Invalid parent category")
+    category.parent = parent
 
 
 @categoryHousehold.route("", methods=["GET"])
@@ -34,6 +45,9 @@ def addCategory(args, household_id):
     category = Category()
     category.name = args["name"]
     category.household_id = household_id
+    category.ordering = Category.next_ordering(household_id)
+    if args.get("parent_id"):
+        _setParent(category, args["parent_id"])
     category.save()
     return jsonify(category.obj_to_dict())
 
@@ -48,7 +62,10 @@ def updateCategory(args, id):
     category.checkAuthorized()
 
     if "name" in args:
-        category.name = args["name"]
+        category.rename(args["name"])
+    if "parent_id" in args and args["parent_id"] != category.parent_id:
+        _setParent(category, args["parent_id"])
+        db.session.flush()
     if "ordering" in args and category.ordering != args["ordering"]:
         category.reorder(args["ordering"])
     category.save()

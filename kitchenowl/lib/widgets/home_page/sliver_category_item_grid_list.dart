@@ -21,6 +21,10 @@ class SliverCategoryItemGridList<T extends Item> extends StatefulWidget {
   final Widget Function(T)? extraOption;
   final bool isSubTitle;
   final bool splitByCategories;
+
+  /// If set, the items of its subcategories are shown below their own titles
+  final Category? category;
+  final bool isSubcategory;
   final ShoppingListStyle shoppingListStyle;
 
   const SliverCategoryItemGridList({
@@ -37,6 +41,8 @@ class SliverCategoryItemGridList<T extends Item> extends StatefulWidget {
     this.extraOption,
     this.isSubTitle = false,
     this.splitByCategories = false,
+    this.category,
+    this.isSubcategory = false,
     this.shoppingListStyle = const ShoppingListStyle(),
   });
 
@@ -53,15 +59,23 @@ class _SliverCategoryItemGridListState<T extends Item>
     if (widget.isSubTitle)
       titleTextStyle = titleTextStyle?.apply(
           fontStyle: FontStyle.italic, fontWeightDelta: -1);
+    if (widget.isSubcategory)
+      titleTextStyle = Theme.of(context).textTheme.titleMedium;
 
     List<Widget> list = [];
-    final categoryLength = widget.categories?.length ?? 0;
+    final categories = widget.categories?.topLevel ?? const <Category>[];
+    final subcategories = widget.category != null
+        ? widget.categories?.subcategoriesOf(widget.category!) ?? const []
+        : const <Category>[];
 
     if (widget.splitByCategories) {
-      for (int i = 0; i < categoryLength + 1; i++) {
-        Category? category = i < categoryLength ? widget.categories![i] : null;
-        final List<T> items =
-            widget.items.where((e) => e.category == category).toList();
+      for (int i = 0; i < categories.length + 1; i++) {
+        Category? category = i < categories.length ? categories[i] : null;
+        final List<T> items = widget.items
+            .where((e) =>
+                e.category == category ||
+                (e.category?.isSubcategoryOf(category) ?? false))
+            .toList();
         if (items.isEmpty) continue;
 
         list.add(SliverCategoryItemGridList(
@@ -78,19 +92,45 @@ class _SliverCategoryItemGridListState<T extends Item>
           shoppingListStyle: widget.shoppingListStyle,
         ));
       }
-    } else
-      list.add(SliverItemGridList<T>(
-        onRefresh: widget.onRefresh,
-        onPressed: widget.onPressed,
-        onLongPressed: widget.onLongPressed,
-        items: widget.items,
-        categories: widget.categories,
-        shoppingList: widget.shoppingList,
-        selected: widget.selected,
-        isLoading: widget.isLoading,
-        extraOption: widget.extraOption,
-        shoppingListStyle: widget.shoppingListStyle,
-      ));
+    } else {
+      final items = widget.items
+          .where((e) => !subcategories.contains(e.category))
+          .toList();
+      if (items.isNotEmpty || widget.items.isEmpty)
+        list.add(SliverItemGridList<T>(
+          onRefresh: widget.onRefresh,
+          onPressed: widget.onPressed,
+          onLongPressed: widget.onLongPressed,
+          items: items,
+          categories: widget.categories,
+          shoppingList: widget.shoppingList,
+          selected: widget.selected,
+          isLoading: widget.isLoading,
+          extraOption: widget.extraOption,
+          shoppingListStyle: widget.shoppingListStyle,
+        ));
+      for (final subcategory in subcategories) {
+        final items =
+            widget.items.where((e) => e.category == subcategory).toList();
+        if (items.isEmpty) continue;
+
+        list.add(SliverCategoryItemGridList<T>(
+          key: ValueKey(subcategory.id),
+          name: subcategory.shortName,
+          items: items,
+          categories: widget.categories,
+          shoppingList: widget.shoppingList,
+          selected: widget.selected,
+          isLoading: widget.isLoading,
+          onRefresh: widget.onRefresh,
+          onPressed: widget.onPressed,
+          onLongPressed: widget.onLongPressed,
+          isSubcategory: true,
+          extraOption: widget.extraOption,
+          shoppingListStyle: widget.shoppingListStyle,
+        ));
+      }
+    }
 
     return SliverExpansionTile(
       title: Padding(

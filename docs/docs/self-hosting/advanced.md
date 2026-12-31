@@ -149,6 +149,12 @@ See [AI & Ingredient Parsing](./ingredient_parsing.md) for OpenAI, Ollama, and O
 `LLM_RECIPE_GENERATION` — default: `true` *(when `LLM_MODEL` is set)*
 :   Enable the AI recipe generator ("AI" button when adding recipes). Requires `LLM_MODEL`.
 
+`LLM_CATEGORIZATION_MODEL`
+:   LLM model used to pick a category for new items (e.g. `ollama/llama3.1`). Disabled when empty. A small, cheap model is sufficient.
+
+`LLM_CATEGORIZATION_API_URL` — default: `LLM_API_URL`
+:   Custom API base URL if `LLM_CATEGORIZATION_MODEL` uses a different provider than `LLM_MODEL`.
+
 `NLP_IF_EN`
 :   When set to any non-empty value, use the fast local NLP parser instead of the LLM for English recipes.
 

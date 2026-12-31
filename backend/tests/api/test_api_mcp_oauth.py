@@ -1,10 +1,13 @@
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
+from threading import Event
 from unittest.mock import patch
 
 import pytest
 
+from app import app, db
 from app.jobs.jobs import halfHourly
-from app.models import OAuthAuthorizationCode, OAuthClient, User
+from app.models import OAuthAuthorizationCode, OAuthClient, Token, User
 from app.models.oauth import (
     OAUTH_CODE_EXPIRES,
     hash_oauth_code,
@@ -1018,13 +1021,14 @@ def test_invalid_token_returns_401_on_mcp_only(client):
 def test_half_hourly_deletes_only_stale_unauthorized_clients(user_client):
     authorized_id, _ = _connect(user_client, "https://claude.ai/callback")
     stale = OAuthClient.create_client("Stale", ["https://a.example/cb"])
+    # Clients keep their client_id, so a login abandoned days ago must still work
     recent = OAuthClient.create_client("Recent", ["https://b.example/cb"])
     stale_id, recent_id = stale.client_id, recent.client_id
 
     authorized = OAuthClient.find_by_client_id(authorized_id)
     assert authorized is not None
-    for oauth_client in (authorized, stale):
-        oauth_client.created_at = datetime.now(UTC) - timedelta(hours=25)
+    for oauth_client, age in ((authorized, 31), (stale, 31), (recent, 29)):
+        oauth_client.created_at = datetime.now(UTC) - timedelta(days=age)
         oauth_client.save()
 
     halfHourly()
@@ -1032,3 +1036,211 @@ def test_half_hourly_deletes_only_stale_unauthorized_clients(user_client):
     assert OAuthClient.find_by_client_id(stale_id) is None
     assert OAuthClient.find_by_client_id(recent_id) is not None
     assert OAuthClient.find_by_client_id(authorized_id) is not None
+
+
+def test_delete_unauthorized_with_client_loaded_in_session(client):
+    stale = OAuthClient.create_client("Stale", ["https://a.example/cb"])
+    client_id = stale.client_id
+    stale.created_at = datetime.now(UTC) - timedelta(days=31)
+    stale.save()
+    db.session.refresh(stale)
+
+    OAuthClient.delete_unauthorized()
+
+    assert OAuthClient.find_by_client_id(client_id) is None
+
+
+def _authorize(client, client_id, redirect_uri, approve):
+    return client.post(
+        "/api/mcp/oauth/authorize",
+        json={
+            "response_type": "code",
+            "client_id": client_id,
+            "redirect_uri": redirect_uri,
+            "code_challenge": CHALLENGE,
+            "code_challenge_method": "S256",
+            "approve": approve,
+        },
+    )
+
+
+def test_approving_client_deleted_after_validation(user_client, monkeypatch):
+    from app.controller import mcp_oauth_controller
+
+    redirect_uri = "https://claude.ai/callback"
+    client_id = OAuthClient.create_client("Test", [redirect_uri]).client_id
+    real_validate = mcp_oauth_controller._validate_authorize_params
+
+    def validate_then_delete(params):
+        result = real_validate(params)
+        with db.engine.begin() as connection:
+            connection.execute(
+                db.delete(OAuthClient).where(OAuthClient.client_id == client_id)
+            )
+        return result
+
+    monkeypatch.setattr(
+        mcp_oauth_controller, "_validate_authorize_params", validate_then_delete
+    )
+
+    res = _authorize(user_client, client_id, redirect_uri, approve=True)
+    assert res.status_code == 400
+    assert res.get_json()["error"] == "invalid_client"
+    assert OAuthAuthorizationCode.query.count() == 0
+
+
+def test_only_approval_marks_client_as_authorized(user_client):
+    redirect_uri = "https://claude.ai/callback"
+    client_id = OAuthClient.create_client("Test", [redirect_uri]).client_id
+
+    assert _authorize(user_client, client_id, redirect_uri, False).status_code == 200
+    assert OAuthClient.find_by_client_id(client_id).authorized_at is None
+
+    assert _authorize(user_client, client_id, redirect_uri, True).status_code == 200
+    assert OAuthClient.find_by_client_id(client_id).authorized_at is not None
+
+
+def test_refresh_token_reuse_detected_after_access_token_purge(user_client):
+    client_id, tokens = _connect(user_client, "https://claude.ai/callback")
+    first = tokens["refresh_token"]
+    rotated = _refresh(user_client, first, client_id).get_json()
+
+    ping = user_client.post(
+        "/mcp",
+        json={"jsonrpc": "2.0", "id": 1, "method": "ping"},
+        headers={"Authorization": f"Bearer {rotated['access_token']}"},
+    )
+    assert ping.status_code == 200
+
+    for access_token in Token.query.filter(Token.type == "access").all():
+        access_token.created_at = datetime.now(UTC) - timedelta(days=1)
+        access_token.save()
+    Token.delete_expired_access()
+    assert Token.query.filter(Token.type == "access").count() == 0
+
+    assert _refresh(user_client, first, client_id).status_code == 400
+    assert (
+        _refresh(user_client, rotated["refresh_token"], client_id).status_code == 400
+    )
+
+
+@pytest.mark.parametrize("is_oauth", [True, False])
+def test_concurrent_refreshes_leave_one_valid_refresh_token(
+    user_client, username, password, monkeypatch, is_oauth
+):
+    if is_oauth:
+        client_id, tokens = _connect(user_client, "https://claude.ai/callback")
+    else:
+        tokens = user_client.post(
+            "/api/auth", json={"username": username, "password": password}
+        ).get_json()
+    db.session.rollback()
+
+    first_checked, second_done = Event(), Event()
+    real_check = Token.has_created_refresh_token
+
+    def check_then_wait(self):
+        result = real_check(self)
+        if not first_checked.is_set():
+            first_checked.set()
+            # Times out if the second request has to wait for the first one
+            second_done.wait(1)
+        return result
+
+    monkeypatch.setattr(Token, "has_created_refresh_token", check_then_wait)
+
+    def refresh():
+        if is_oauth:
+            return _refresh(app.test_client(), tokens["refresh_token"], client_id)
+        return app.test_client().get(
+            "/api/auth/refresh",
+            headers={"Authorization": f"Bearer {tokens['refresh_token']}"},
+        )
+
+    with ThreadPoolExecutor(2) as pool:
+        first = pool.submit(refresh)
+        assert first_checked.wait(5)
+        second = pool.submit(refresh)
+        second.add_done_callback(lambda _: second_done.set())
+
+    assert first.result().status_code == 200
+    assert second.result().status_code == 200
+    assert (
+        Token.query.filter(
+            Token.type == "refresh", Token.refresh_token_id.is_not(None)
+        ).count()
+        == 1
+    )
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        db.update(Token).where(Token.type == "refresh").values(type="revoked_refresh"),
+        db.delete(Token),
+    ],
+    ids=["revoked", "deleted"],
+)
+def test_refresh_token_invalidated_during_refresh(user_client, monkeypatch, change):
+    client_id, tokens = _connect(user_client, "https://claude.ai/callback")
+    real_create = Token.create_refresh_token
+
+    def invalidate_then_create(*args, **kwargs):
+        with db.engine.begin() as connection:
+            connection.execute(change)
+        return real_create(*args, **kwargs)
+
+    monkeypatch.setattr(
+        Token, "create_refresh_token", staticmethod(invalidate_then_create)
+    )
+
+    res = _refresh(user_client, tokens["refresh_token"], client_id)
+    assert res.status_code == 400
+    assert res.get_json()["error"] == "invalid_grant"
+    assert Token.query.filter(Token.type == "refresh").count() == 0
+
+
+def test_refresh_token_without_client_id_claim_is_rejected(user_client):
+    client_id, _ = _connect(user_client, "https://claude.ai/callback")
+    user = User.find_by_username("testuser")
+    legacy_token, _ = Token.create_refresh_token(
+        user,
+        device="MCP: Legacy",
+        additional_claims={"scope": "mcp", "mcp_oauth": True},
+    )
+
+    res = _refresh(user_client, legacy_token, client_id)
+    assert res.status_code == 400
+    assert res.get_json()["error"] == "invalid_grant"
+
+
+def test_token_exchange_requires_authorized_loopback_port(user_client):
+    registered = "http://localhost:3118/callback"
+    client_id = OAuthClient.create_client("Test", [registered]).client_id
+    approved = _authorize(
+        user_client, client_id, "http://localhost:45999/callback", approve=True
+    )
+    code = approved.get_json()["redirect_uri"].split("code=")[1]
+
+    res = user_client.post(
+        "/mcp/oauth/token",
+        data={
+            "grant_type": "authorization_code",
+            "code": code,
+            "client_id": client_id,
+            "redirect_uri": registered,
+            "code_verifier": VERIFIER,
+        },
+    )
+    assert res.status_code == 400
+    assert res.get_json()["error"] == "invalid_grant"
+
+
+def test_mcp_returns_401_for_refresh_token_and_malformed_header(user_client):
+    _, tokens = _connect(user_client, "https://claude.ai/callback")
+    for authorization in (f"Bearer {tokens['refresh_token']}", "Bearer", "Bearer a b"):
+        res = user_client.post(
+            "/mcp", json={}, headers={"Authorization": authorization}
+        )
+        assert res.status_code == 401
+        assert "resource_metadata=" in res.headers["WWW-Authenticate"]

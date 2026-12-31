@@ -32,6 +32,9 @@ Modern MCP clients (Claude, ChatGPT, Cursor, Antigravity, `mcp-remote`, …) aut
 
 You can view and revoke connected MCP clients at any time under **User Settings → Devices/Sessions**.
 
+!!! note "`Unknown client_id` when connecting"
+    Clients that were never approved are removed after 30 days. Some MCP clients keep using their removed registration, and the browser then shows `Unknown client_id`. Clear the stored authentication for KitchenOwl in your MCP client (or remove and re-add the server) and connect again.
+
 !!! note "HTTPS requirement"
     MCP OAuth 2.1 requires HTTPS in production. Set `FRONT_URL` to your `https://` URL on the backend container (loopback `http://localhost` and `http://127.0.0.1` are allowed for local development only). If `FRONT_URL` is unset or not HTTPS in production, backend startup logs a warning.
 

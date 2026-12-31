@@ -20,7 +20,9 @@ if TYPE_CHECKING:
     Model = DbModelBase
 
 OAUTH_CODE_EXPIRES = timedelta(minutes=5)
-OAUTH_UNAUTHORIZED_CLIENT_EXPIRES = timedelta(hours=24)
+# Clients store their client_id and may not register again once it is gone, so an
+# abandoned login must stay retryable for a while.
+OAUTH_UNAUTHORIZED_CLIENT_EXPIRES = timedelta(days=30)
 
 _DISALLOWED_REDIRECT_SCHEMES = frozenset({"javascript", "data", "vbscript", "file"})
 _LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
@@ -126,7 +128,7 @@ class OAuthClient(Model):
         filter_before = datetime.now(UTC) - OAUTH_UNAUTHORIZED_CLIENT_EXPIRES
         db.session.query(cls).filter(
             cls.authorized_at.is_(None), cls.created_at <= filter_before
-        ).delete()
+        ).delete(synchronize_session=False)
         db.session.commit()
 
 

@@ -381,8 +381,15 @@ def post_authorize() -> tuple[Response, int]:
     query_params: dict[str, str] = {}
     if approve:
         user = cast(User, current_user)
-        validated.client.authorized_at = datetime.now(UTC)
-        validated.client.save()
+        # The cleanup job may have deleted the client since it was validated
+        authorized = (
+            db.session.query(OAuthClient)
+            .filter(OAuthClient.client_id == validated.client.client_id)
+            .update({"authorized_at": datetime.now(UTC)}, synchronize_session=False)
+        )
+        db.session.commit()
+        if authorized != 1:
+            return _oauth_error("invalid_client", "Unknown client_id.")
         raw_code, _ = OAuthAuthorizationCode.issue(
             client=validated.client,
             user=user,
@@ -621,10 +628,6 @@ def _handle_refresh_token_grant(
     user = User.find_by_id(user_id)
     if refresh_model is None or user is None or refresh_model.user_id != user.id:
         return _token_error("invalid_grant", "Refresh token not found or revoked.")
-
-    # decode_token skips the blocklist callback that normally records usage, and
-    # create_refresh_token needs it to detect reuse of an older refresh token.
-    refresh_model.last_used_at = datetime.now(UTC)
 
     try:
         new_refresh_token, new_refresh_model = Token.create_refresh_token(

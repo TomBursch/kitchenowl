@@ -73,6 +73,18 @@ def fixRelativeUrl(url: str, baseUrl: str) -> str:
     return urljoin(baseUrl, url)
 
 
+def _unique_line(line: str, items: dict[str, Any]) -> str:
+    """
+    The same line can occur more than once, like butter for the dough and the topping,
+    or contain more than one ingredient, like salt and pepper
+    """
+    unique, number = line, 2
+    while unique in items:
+        unique = f"{line} ({number})"
+        number += 1
+    return unique
+
+
 def scrapeHTMLStream(
     url: str, html: str, household: Household
 ) -> Generator[dict[str, Any], None, dict[str, Any] | None]:
@@ -173,13 +185,14 @@ def scrapeHTMLStream(
     for ingredient in parsed_ingredients:
         name = ingredient.name if ingredient.name else ingredient.originalText or ""
         item = Item.find_name_starts_with(household.id, name)
+        line = _unique_line(ingredient.originalText or name, items)
         if item:
-            items[ingredient.originalText] = item.obj_to_dict() | {
+            items[line] = item.obj_to_dict() | {
                 "description": ingredient.description,
                 "optional": ingredient.optional,
             }
         else:
-            items[ingredient.originalText] = None
+            items[line] = None
     return {
         "recipe": recipe.obj_to_dict(),
         "items": items,
@@ -272,10 +285,10 @@ Return only JSON and nothing else.
     items: dict[str, dict[str, Any]] = {}
     for ingredient in data.get("items") or []:
         name = str(ingredient.get("name") or "").strip()[:128]
-        if not name or (ingredient.get("original_text") or name) in items:
+        if not name:
             continue
         item = Item.find_by_name(household.id, name)
-        items[ingredient.get("original_text") or name] = (
+        items[_unique_line(ingredient.get("original_text") or name, items)] = (
             item.obj_to_dict() if item else {"name": name}
         ) | {
             "description": str(ingredient.get("description") or ""),

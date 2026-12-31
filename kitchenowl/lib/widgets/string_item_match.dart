@@ -114,11 +114,11 @@ class StringItemMatch extends StatelessWidget {
         )) ??
         [];
     if (items.length == 1) {
+      final selected = RecipeItem.fromItem(item: items[0], optional: optional);
       itemSelected(
-        RecipeItem.fromItem(
-          item: items[0],
-          optional: optional,
-        ),
+        selected.description.isEmpty
+            ? selected.copyWith(description: item?.description)
+            : selected,
       );
     }
   }

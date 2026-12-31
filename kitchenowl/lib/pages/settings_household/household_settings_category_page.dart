@@ -2,8 +2,10 @@ import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kitchenowl/cubits/household_add_update/household_update_cubit.dart';
+import 'package:kitchenowl/cubits/server_info_cubit.dart';
 import 'package:kitchenowl/kitchenowl.dart';
 import 'package:kitchenowl/models/category.dart';
+import 'package:kitchenowl/pages/settings_household/household_settings_recategorize_page.dart';
 import 'package:kitchenowl/widgets/dismissible_card.dart';
 import 'package:reorderables/reorderables.dart';
 import 'package:sliver_tools/sliver_tools.dart';
@@ -27,6 +29,25 @@ class HouseholdSettingsCategoryPage extends StatelessWidget {
           SliverAppBar(
             title: Text(AppLocalizations.of(context)!.categories),
             actions: [
+              BlocBuilder<ServerInfoCubit, ServerInfoState>(
+                builder: (context, state) => state
+                            is ConnectedServerInfoState &&
+                        state.llmCategorization
+                    ? IconButton(
+                        icon: const Icon(Icons.auto_awesome_rounded),
+                        tooltip: AppLocalizations.of(context)!.recategorize,
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => HouseholdSettingsRecategorizePage(
+                              household: BlocProvider.of<HouseholdUpdateCubit>(
+                                context,
+                              ).household,
+                            ),
+                          ),
+                        ),
+                      )
+                    : const SizedBox(),
+              ),
               IconButton(
                 icon: const Icon(Icons.add),
                 tooltip: AppLocalizations.of(context)!.addCategory,

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:kitchenowl/models/category.dart';
 import 'package:kitchenowl/models/household.dart';
+import 'package:kitchenowl/models/item.dart';
 import 'package:kitchenowl/services/api/api_service.dart';
 
 extension CategoryApi on ApiService {
@@ -60,6 +61,41 @@ extension CategoryApi on ApiService {
 
   Future<bool> deleteCategory(Category category) async {
     final res = await delete('$baseRoute/${category.id}');
+
+    return res.statusCode == 200;
+  }
+
+  /// Returns the suggested category id by item id for items that should be moved
+  Future<Map<int, int>?> suggestCategories(
+    Household household,
+    List<Item> items,
+  ) async {
+    final res = await post(
+      '${householdPath(household)}$baseRoute/suggest',
+      jsonEncode({"items": items.map((e) => e.id).toList()}),
+      timeout: const Duration(seconds: 90),
+    );
+    if (res.statusCode != 200) return null;
+
+    return {
+      for (final e in List.from(jsonDecode(res.body)))
+        e["id"] as int: e["category_id"] as int,
+    };
+  }
+
+  Future<bool> setItemCategories(
+    Household household,
+    Map<Item, Category> categories,
+  ) async {
+    final res = await post(
+      '${householdPath(household)}$baseRoute/items',
+      jsonEncode({
+        "items": [
+          for (final e in categories.entries)
+            {"id": e.key.id, "category_id": e.value.id},
+        ],
+      }),
+    );
 
     return res.statusCode == 200;
   }

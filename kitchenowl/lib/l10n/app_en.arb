@@ -406,6 +406,17 @@
   "@categoryMove": {},
   "@categoryMoveNone": {},
   "@shoppingListSubcategories": {},
+  "@recategorize": {},
+  "@recategorizeApply": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@recategorizeEmpty": {},
+  "@recategorizeIncomplete": {},
+  "@recategorizeLoading": {},
   "@shoppingListKeepAwake": {},
   "@recipeAdd": {},
   "@recipeAddToHousehold": {
@@ -855,6 +866,11 @@
   "publicRecipeDescription": "The recipe is public and might be suggested to others.",
   "radius": "Radius",
   "reason": "Reason",
+  "recategorize": "Re-sort with AI",
+  "recategorizeApply": "{count, plural, =1{Move 1 item} other{Move {count} items}}",
+  "recategorizeEmpty": "All items are already in the right category",
+  "recategorizeIncomplete": "Some items couldn't be checked",
+  "recategorizeLoading": "Looking for better categories...",
   "recentItemsCategorize": "Categorize recent items",
   "recipeAdd": "Add recipe",
   "recipeAddToHousehold": "Add to {householdName}",

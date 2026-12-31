@@ -1,5 +1,5 @@
-import 'package:collection/collection.dart';
 import 'package:fraction/fraction.dart';
+import 'package:kitchenowl/helpers/recipe_item_markdown_extension.dart';
 import 'package:kitchenowl/helpers/string_scaler.dart';
 import 'package:kitchenowl/models/item.dart';
 import 'package:kitchenowl/models/recipe.dart';
@@ -22,9 +22,7 @@ class ExtractItemVisitor extends md.NodeVisitor {
   bool visitElementBefore(md.Element element) {
     if (element.tag != 'recipeItem') return true;
 
-    RecipeItem? item = recipe.items.firstWhereOrNull(
-      (e) => e.name.toLowerCase() == element.textContent,
-    );
+    RecipeItem? item = findReferencedItem(recipe.items, element.textContent);
     if (item != null && element.attributes["description"] != null) {
       String? overridenDescription = element.attributes["description"];
       if (overridenDescription != null && itemScaledFactor != null) {

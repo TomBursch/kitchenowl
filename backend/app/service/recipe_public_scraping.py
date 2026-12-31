@@ -1,7 +1,6 @@
 import json
 import re
 import os
-from collections import Counter
 from collections.abc import Generator
 from typing import Any, cast
 from urllib.parse import urljoin, urlparse
@@ -72,6 +71,18 @@ def fixRelativeUrl(url: str, baseUrl: str) -> str:
         return url
 
     return urljoin(baseUrl, url)
+
+
+def _unique_line(line: str, items: dict[str, Any]) -> str:
+    """
+    The same line can occur more than once, like butter for the dough and the topping,
+    or contain more than one ingredient, like salt and pepper
+    """
+    unique, number = line, 2
+    while unique in items:
+        unique = f"{line} ({number})"
+        number += 1
+    return unique
 
 
 def scrapeHTMLStream(
@@ -171,15 +182,10 @@ def scrapeHTMLStream(
     parsed_ingredients = yield from parseIngredientsStream(
         scraper.ingredients(), household.language, sourceLanguageCode, household
     )
-    lines: Counter[str] = Counter()
     for ingredient in parsed_ingredients:
         name = ingredient.name if ingredient.name else ingredient.originalText or ""
         item = Item.find_name_starts_with(household.id, name)
-        # the same line can occur more than once, like butter for the dough and the topping
-        line = ingredient.originalText or name
-        lines[line] += 1
-        if lines[line] > 1:
-            line = f"{line} ({lines[line]})"
+        line = _unique_line(ingredient.originalText or name, items)
         if item:
             items[line] = item.obj_to_dict() | {
                 "description": ingredient.description,
@@ -279,10 +285,10 @@ Return only JSON and nothing else.
     items: dict[str, dict[str, Any]] = {}
     for ingredient in data.get("items") or []:
         name = str(ingredient.get("name") or "").strip()[:128]
-        if not name or (ingredient.get("original_text") or name) in items:
+        if not name:
             continue
         item = Item.find_by_name(household.id, name)
-        items[ingredient.get("original_text") or name] = (
+        items[_unique_line(ingredient.get("original_text") or name, items)] = (
             item.obj_to_dict() if item else {"name": name}
         ) | {
             "description": str(ingredient.get("description") or ""),

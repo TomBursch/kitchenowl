@@ -1,5 +1,6 @@
 {
   "categories": {
+    "baking": "Pečenje kolača",
     "bread": "Peciva",
     "canned": "Konzervirana roba",
     "dairy": "Mlečni proizvodi",
@@ -7,9 +8,15 @@
     "freezer": "Zamrzivač",
     "fruits_vegetables": "Voće i povrće",
     "grain": "Testenine i žitarice",
+    "household": "Domaćinstvo",
     "hygiene": "Higijena",
+    "meat_alternatives": "Zamene za meso",
+    "meat_fish": "Meso i riba",
+    "pets": "Kućni ljubimci",
     "refrigerated": "Rashlađeno",
-    "snacks": "Grickalice"
+    "snacks": "Grickalice",
+    "spices_sauces": "Začini i sosovi",
+    "spreads": "Namazi"
   },
   "items": {
     "agave_syrup": "Agava sirup",

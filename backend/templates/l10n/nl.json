@@ -1,5 +1,6 @@
 {
   "categories": {
+    "baking": "🧁 Bakken",
     "bread": "🍞 Gebakken artikelen",
     "canned": "🥫 Ingeblikt eten",
     "dairy": "🥛 Zuivel",
@@ -7,9 +8,15 @@
     "freezer": "❄️ Vriezer",
     "fruits_vegetables": "🥬 Fruit en Groenten",
     "grain": "🥟 Pasta en granen",
+    "household": "🧽 Huishouden",
     "hygiene": "🧼 Hygiëne",
+    "meat_alternatives": "🌱 Vleesvervangers",
+    "meat_fish": "🥩 Vlees en vis",
+    "pets": "🐾 Huisdieren",
     "refrigerated": "💧 Gekoeld",
-    "snacks": "🥜 Snacks"
+    "snacks": "🥜 Snacks",
+    "spices_sauces": "🧂 Kruiden en sauzen",
+    "spreads": "🍯 Broodbeleg"
   },
   "items": {
     "agave_syrup": "Agave siroop",

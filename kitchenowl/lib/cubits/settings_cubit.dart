@@ -30,6 +30,8 @@ class SettingsCubit extends Cubit<SettingsState> {
         .readBool(key: 'shoppingListTapToRemove');
     final recentItemsCategorize =
         PreferenceStorage.getInstance().readBool(key: 'recentItemsCategorize');
+    final shoppingListSubcategories = PreferenceStorage.getInstance()
+        .readBool(key: 'shoppingListSubcategories');
     final restoreLastShoppingList = PreferenceStorage.getInstance()
         .readBool(key: 'restoreLastShoppingList');
     final shoppingListKeepAwake =
@@ -62,6 +64,7 @@ class SettingsCubit extends Cubit<SettingsState> {
       shoppingListListView: await shoppingListListView ?? false,
       shoppingListTapToRemove: await shoppingListTapToRemove ?? true,
       recentItemsCategorize: await recentItemsCategorize ?? false,
+      shoppingListSubcategories: await shoppingListSubcategories ?? true,
       restoreLastShoppingList: await restoreLastShoppingList ?? false,
       shoppingListKeepAwake: await shoppingListKeepAwake ?? false,
       advancedRecipesControl: await advancedRecipesControl ?? false,
@@ -132,6 +135,14 @@ class SettingsCubit extends Cubit<SettingsState> {
       value: recentItemsCategorize,
     );
     emit(state.copyWith(recentItemsCategorize: recentItemsCategorize));
+  }
+
+  void setShoppingListSubcategories(bool shoppingListSubcategories) {
+    PreferenceStorage.getInstance().writeBool(
+      key: 'shoppingListSubcategories',
+      value: shoppingListSubcategories,
+    );
+    emit(state.copyWith(shoppingListSubcategories: shoppingListSubcategories));
   }
 
   void setRestoreLastShoppinglist(bool restoreLastShoppingList) {
@@ -244,6 +255,7 @@ class SettingsState extends Equatable {
   final bool shoppingListListView;
   final bool shoppingListTapToRemove;
   final bool recentItemsCategorize;
+  final bool shoppingListSubcategories;
   final bool restoreLastShoppingList;
   final bool shoppingListKeepAwake;
   final bool advancedRecipesControl;
@@ -259,6 +271,7 @@ class SettingsState extends Equatable {
     this.shoppingListListView = false,
     this.shoppingListTapToRemove = true,
     this.recentItemsCategorize = false,
+    this.shoppingListSubcategories = true,
     this.restoreLastShoppingList = false,
     this.shoppingListKeepAwake = false,
     this.advancedRecipesControl = false,
@@ -275,6 +288,7 @@ class SettingsState extends Equatable {
     bool? shoppingListListView,
     bool? shoppingListTapToRemove,
     bool? recentItemsCategorize,
+    bool? shoppingListSubcategories,
     bool? restoreLastShoppingList,
     bool? shoppingListKeepAwake,
     bool? advancedRecipesControl,
@@ -292,6 +306,8 @@ class SettingsState extends Equatable {
             shoppingListTapToRemove ?? this.shoppingListTapToRemove,
         recentItemsCategorize:
             recentItemsCategorize ?? this.recentItemsCategorize,
+        shoppingListSubcategories:
+            shoppingListSubcategories ?? this.shoppingListSubcategories,
         restoreLastShoppingList:
             restoreLastShoppingList ?? this.restoreLastShoppingList,
         shoppingListKeepAwake:
@@ -312,6 +328,7 @@ class SettingsState extends Equatable {
         shoppingListListView,
         shoppingListTapToRemove,
         recentItemsCategorize,
+        shoppingListSubcategories,
         restoreLastShoppingList,
         shoppingListKeepAwake,
         advancedRecipesControl,

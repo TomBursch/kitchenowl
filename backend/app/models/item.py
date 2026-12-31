@@ -103,7 +103,7 @@ class Item(Model, DbModelAuthorizeMixin):
         if self.icon:
             res["icon"] = self.icon
         if self.category:
-            res["category"] = self.category.name
+            res["category"] = self.category.full_name
         return res
 
     def save(self, keepDefault: bool = False) -> Self:
@@ -172,11 +172,15 @@ class Item(Model, DbModelAuthorizeMixin):
     def create_by_name(
         cls, household_id: int, name: str, default: bool = False
     ) -> Self:
-        return cls(
+        from app.service.item_categorization import queueCategorization
+
+        item = cls(
             name=name.strip()[:128],
             default=default,
             household_id=household_id,
         ).save()
+        queueCategorization(item)
+        return item
 
     @classmethod
     def find_by_name(cls, household_id: int, name: str) -> Self | None:

@@ -49,6 +49,20 @@ environment:
   OPENAI_API_KEY: your-api-key # Use a placeholder like "not-needed" if auth is disabled
 ```
 
+## Automatic Item Categories
+
+KitchenOwl knows the categories of many common items. For all other new items it can ask an LLM to pick one of the categories of your household:
+
+```yml
+environment:
+  LLM_CATEGORIZATION_MODEL: gpt-4o-mini
+  OPENAI_API_KEY: your-api-key
+```
+
+This works independently of `LLM_MODEL`, so you can use a smaller and cheaper model. The names of the new items and of your categories are sent to the provider. Items are categorized in the background shortly after they were created. Items the LLM is unsure about stay uncategorized, and existing categories are never changed.
+
+If you changed your categories, use "Re-sort with AI" in the category settings of your household. It lists all items the LLM would move, so you can check them before anything is changed.
+
 ## Other Providers
 
 KitchenOwl uses [LiteLLM](https://github.com/BerriAI/litellm), so any provider supported by LiteLLM (such as Anthropic, Google Gemini, Mistral, Groq, Azure, AWS Bedrock, and more) can be configured by setting `LLM_MODEL` and the provider's corresponding API key environment variable.

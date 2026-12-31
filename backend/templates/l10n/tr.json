@@ -1,5 +1,6 @@
 {
   "categories": {
+    "baking": "🧁 Pastacılık",
     "bread": "🍞 Unlu Mamüller",
     "canned": "🥫 Konserve",
     "dairy": "🥛 Süt Ürünleri",
@@ -7,9 +8,15 @@
     "freezer": "❄️ Dondurulmuş",
     "fruits_vegetables": "🥬 Meyve ve Sebzeler",
     "grain": "🥟 Tahıl Ürünleri",
+    "household": "🧽 Ev gereçleri",
     "hygiene": "🧼 Temizlik",
+    "meat_alternatives": "🌱 Et alternatifleri",
+    "meat_fish": "🥩 Et ve balık",
+    "pets": "🐾 Evcil hayvanlar",
     "refrigerated": "💧 Soğuk Muhafaza",
-    "snacks": "🥜 Atıştırmalıklar"
+    "snacks": "🥜 Atıştırmalıklar",
+    "spices_sauces": "🧂 Baharatlar ve soslar",
+    "spreads": "🍯 Sürülebilir ürünler"
   },
   "items": {
     "agave_syrup": "Agave şurubu",

@@ -1,5 +1,6 @@
 {
   "categories": {
+    "baking": "🧁 Leivonta",
     "bread": "🍞 Paistotuotteet",
     "canned": "🥫 Säilykkeet",
     "dairy": "🥛 Maitotuotteet",
@@ -7,9 +8,15 @@
     "freezer": "❄️ Pakasteet",
     "fruits_vegetables": "🥬 Hedelmät ja vihannekset",
     "grain": "🥟 Pasta- ja viljatuotteet",
+    "household": "🧽 Kotitalous",
     "hygiene": "🧼 Hygienia",
+    "meat_alternatives": "🌱 Lihankorvikkeet",
+    "meat_fish": "🥩 Liha ja kala",
+    "pets": "🐾 Lemmikit",
     "refrigerated": "💧 Jääkaappi",
-    "snacks": "🥜 Herkut"
+    "snacks": "🥜 Herkut",
+    "spices_sauces": "🧂 Mausteet ja kastikkeet",
+    "spreads": "🍯 Levitteet"
   },
   "items": {
     "agave_syrup": "Agavesiirappi",

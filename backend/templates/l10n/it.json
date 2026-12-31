@@ -1,5 +1,6 @@
 {
   "categories": {
+    "baking": "🧁 Preparazione dolci",
     "bread": "🍞 Panetteria",
     "canned": "🥫 Cibi in scatola",
     "dairy": "🥛 Latticini",
@@ -7,9 +8,15 @@
     "freezer": "❄️ Surgelati",
     "fruits_vegetables": "🥬 Frutta e verdura",
     "grain": "🥟 Pasta e cereali",
+    "household": "🧽 Casa",
     "hygiene": "🧼 Igiene",
+    "meat_alternatives": "🌱 Alternative alla carne",
+    "meat_fish": "🥩 Carne e pesce",
+    "pets": "🐾 Animali domestici",
     "refrigerated": "💧 Refrigerati",
-    "snacks": "🥜 Spuntini"
+    "snacks": "🥜 Spuntini",
+    "spices_sauces": "🧂 Spezie e salse",
+    "spreads": "🍯 Creme spalmabili"
   },
   "items": {
     "agave_syrup": "Sciroppo d'agave",

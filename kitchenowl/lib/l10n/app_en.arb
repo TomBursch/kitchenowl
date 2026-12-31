@@ -401,6 +401,22 @@
   "@radius": {},
   "@reason": {},
   "@recentItemsCategorize": {},
+  "@addSubcategory": {},
+  "@categoryDeleteKeepsSubcategories": {},
+  "@categoryMove": {},
+  "@categoryMoveNone": {},
+  "@shoppingListSubcategories": {},
+  "@recategorize": {},
+  "@recategorizeApply": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@recategorizeEmpty": {},
+  "@recategorizeIncomplete": {},
+  "@recategorizeLoading": {},
   "@shoppingListKeepAwake": {},
   "@recipeAdd": {},
   "@recipeAddToHousehold": {
@@ -637,6 +653,7 @@
   "addRecipeToPlanner": "Add to meal plan ({number} serves)",
   "addRecipeToPlannerShort": "Add to meal plan",
   "addShoppingList": "Add shopping list",
+  "addSubcategory": "Add subcategory",
   "addTag": "Add tag",
   "addedBy": "Added by {name}",
   "address": "Address",
@@ -657,8 +674,11 @@
   "category": "Category",
   "categoryDelete": "Delete category",
   "categoryDeleteConfirmation": "Are you sure you want to delete {category}? This will remove the category from all items.",
+  "categoryDeleteKeepsSubcategories": "Its subcategories will be kept.",
   "categoryEdit": "Edit category",
   "categoryExpenseDeleteConfirmation": "Are you sure you want to delete {category}? This will remove the category from all expenses.",
+  "categoryMove": "Move to category",
+  "categoryMoveNone": "None (main category)",
   "changeIcon": "Change icon",
   "clear": "Clear",
   "colorSelect": "Select a color",
@@ -846,6 +866,11 @@
   "publicRecipeDescription": "The recipe is public and might be suggested to others.",
   "radius": "Radius",
   "reason": "Reason",
+  "recategorize": "Re-sort with AI",
+  "recategorizeApply": "{count, plural, =1{Move 1 item} other{Move {count} items}}",
+  "recategorizeEmpty": "All items are already in the right category",
+  "recategorizeIncomplete": "Some items couldn't be checked",
+  "recategorizeLoading": "Looking for better categories...",
   "recentItemsCategorize": "Categorize recent items",
   "recipeAdd": "Add recipe",
   "recipeAddToHousehold": "Add to {householdName}",
@@ -916,6 +941,7 @@
   "shoppingListLocationsEmpty": "No locations yet. Add the stores where you use this shopping list, e.g. every branch of your supermarket.",
   "shoppingListStyle": "Shopping list style",
   "shoppingLists": "Shopping lists",
+  "shoppingListSubcategories": "Show subcategories in shopping lists",
   "showPastPlans": "Show all plans",
   "signInWith": "Sign in with {provider}",
   "signup": "Sign up",

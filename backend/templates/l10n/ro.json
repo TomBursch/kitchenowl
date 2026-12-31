@@ -1,5 +1,6 @@
 {
   "categories": {
+    "baking": "🧁 Patiserie",
     "bread": "🍞 Produse de patiserie",
     "canned": "🥫 Conserve",
     "dairy": "🥛 Lactate",
@@ -7,9 +8,15 @@
     "freezer": "❄️ Congelate",
     "fruits_vegetables": "🥬Fructe și legume",
     "grain": "🥟 Paste și făinoase",
+    "household": "🧽 Menaj",
     "hygiene": "🧼 Igienă",
+    "meat_alternatives": "🌱 Alternative la carne",
+    "meat_fish": "🥩 Carne și pește",
+    "pets": "🐾 Animale de companie",
     "refrigerated": "💧Refrigerate",
-    "snacks": "🥜 Gustări"
+    "snacks": "🥜 Gustări",
+    "spices_sauces": "🧂 Condimente și sosuri",
+    "spreads": "🍯 Creme tartinabile"
   },
   "items": {
     "agave_syrup": "Sirop de agave",

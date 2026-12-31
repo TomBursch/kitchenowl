@@ -1,5 +1,6 @@
 {
   "categories": {
+    "baking": "🧁 Pâtisserie",
     "bread": "🍞 Produits de boulangerie",
     "canned": "🥫 Conserves",
     "dairy": "🥛 Crémerie",
@@ -7,9 +8,15 @@
     "freezer": "❄️ Surgelé",
     "fruits_vegetables": "🥬 Fruits et légumes",
     "grain": "🥟 Pâtes et céréales",
+    "household": "🧽 Entretien et maison",
     "hygiene": "🧼 Hygiène",
+    "meat_alternatives": "🌱 Alternatives à la viande",
+    "meat_fish": "🥩 Viande et poisson",
+    "pets": "🐾 Animaux",
     "refrigerated": "💧 Réfrigéré",
-    "snacks": "🥜 Collations"
+    "snacks": "🥜 Collations",
+    "spices_sauces": "🧂 Épices et sauces",
+    "spreads": "🍯 Tartinades"
   },
   "items": {
     "agave_syrup": "Sirop d'agave",

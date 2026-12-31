@@ -1,5 +1,6 @@
 {
   "categories": {
+    "baking": "🧁 مواد شیرینی‌پزی",
     "bread": "🍞 محصولات نانوایی",
     "canned": "🥫 محصولات کنسرو",
     "dairy": "🥛 لبنیات",
@@ -7,9 +8,15 @@
     "freezer": "❄️ یخچال منجمد",
     "fruits_vegetables": "🥬 میوه و سبزیجات",
     "grain": "🥟 پاستا و غلات",
+    "household": "🧽 لوازم خانه",
     "hygiene": "🧼 بهداشت",
+    "meat_alternatives": "🌱 جایگزین‌های گوشت",
+    "meat_fish": "🥩 گوشت و ماهی",
+    "pets": "🐾 حیوانات خانگی",
     "refrigerated": "💧 یخچالی",
-    "snacks": "🥜 تنقلات"
+    "snacks": "🥜 تنقلات",
+    "spices_sauces": "🧂 ادویه و سس",
+    "spreads": "🍯 مرباها و خمیرهای مالیدنی"
   },
   "items": {
     "agave_syrup": "شربت آگاو",

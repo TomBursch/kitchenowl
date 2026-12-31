@@ -4,6 +4,7 @@ from app.errors import InvalidUsage, NotFoundRequest
 import app.util.description_splitter as description_splitter
 from flask_jwt_extended import jwt_required
 from app.models import Item, RecipeItems, Recipe, Category
+from app.service.item_categorization import queueCategorization
 from .schemas import SearchByNameRequest, UpdateItem, AddItem
 
 item = Blueprint("item", __name__)
@@ -93,6 +94,8 @@ def addItem(args, household_id):
     if "icon" in args:
         item.icon = args["icon"]
     item.save()
+    if "category" not in args:
+        queueCategorization(item)
 
     return jsonify(item.obj_to_dict())
 

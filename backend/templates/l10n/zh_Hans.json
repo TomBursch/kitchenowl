@@ -1,5 +1,6 @@
 {
   "categories": {
+    "baking": "🧁 烘焙",
     "bread": "🍞 面包商品",
     "canned": "🥫 罐头食品",
     "dairy": "🥛 牛乳",
@@ -7,9 +8,15 @@
     "freezer": "❄️ 冷冻商品",
     "fruits_vegetables": "🥬 水果和蔬菜",
     "grain": "🥟 面食和谷物",
+    "household": "🧽 家居用品",
     "hygiene": "🧼 卫生用品",
+    "meat_alternatives": "🌱 肉类替代品",
+    "meat_fish": "🥩 肉类和鱼类",
+    "pets": "🐾 宠物",
     "refrigerated": "💧 冷藏商品",
-    "snacks": "🥜 零食"
+    "snacks": "🥜 零食",
+    "spices_sauces": "🧂 香料和酱料",
+    "spreads": "🍯 涂抹酱"
   },
   "items": {
     "agave_syrup": "龙舌兰糖浆",

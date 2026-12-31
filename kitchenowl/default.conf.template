@@ -1,3 +1,12 @@
+map $http_x_forwarded_proto $forwarded_proto {
+    default $http_x_forwarded_proto;
+    "" $scheme;
+}
+map $http_x_forwarded_host $forwarded_host {
+    default $http_x_forwarded_host;
+    "" $http_host;
+}
+
 server {
     listen 8080 default_server;
     listen [::]:8080 default_server;
@@ -24,13 +33,23 @@ server {
     }
     location /api/ {
         include uwsgi_params;
+        uwsgi_param HTTP_X_FORWARDED_PROTO $forwarded_proto;
+        uwsgi_param HTTP_X_FORWARDED_HOST $forwarded_host;
         uwsgi_pass ${BACK_URL};
         client_max_body_size 32M;
     }
     location /mcp {
         include uwsgi_params;
+        uwsgi_param HTTP_X_FORWARDED_PROTO $forwarded_proto;
+        uwsgi_param HTTP_X_FORWARDED_HOST $forwarded_host;
         proxy_buffering off;
         uwsgi_buffering off;
+        uwsgi_pass ${BACK_URL};
+    }
+    location /.well-known/oauth- {
+        include uwsgi_params;
+        uwsgi_param HTTP_X_FORWARDED_PROTO $forwarded_proto;
+        uwsgi_param HTTP_X_FORWARDED_HOST $forwarded_host;
         uwsgi_pass ${BACK_URL};
     }
     location /socket.io/ {

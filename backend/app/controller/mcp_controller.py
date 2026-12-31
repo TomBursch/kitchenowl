@@ -8,11 +8,15 @@ from datetime import datetime
 from queue import Empty, Queue
 from typing import Any
 
-from flask import Blueprint, Response, jsonify, request, url_for
+from flask import Blueprint, Response, abort, jsonify, request, url_for
 from flask_jwt_extended import current_user, jwt_required
 
 from app import db
 from app.config import BACKEND_VERSION
+from app.controller.mcp_oauth_controller import (
+    get_public_base_url,
+    is_mcp_enabled,
+)
 from app.errors import NotFoundRequest
 from app.models import (
     Expense,
@@ -37,6 +41,22 @@ from app.models.recipe import (
 from app.service.recipe_scraping import scrape
 
 mcp = Blueprint("mcp", __name__)
+
+
+@mcp.before_request
+def _require_mcp_enabled() -> None:
+    if not is_mcp_enabled():
+        abort(404)
+
+
+@mcp.after_request
+def _add_www_authenticate_header(response: Response) -> Response:
+    if response.status_code == 401 and "WWW-Authenticate" not in response.headers:
+        base = get_public_base_url()
+        response.headers["WWW-Authenticate"] = (
+            f'Bearer resource_metadata="{base}/.well-known/oauth-protected-resource/mcp"'
+        )
+    return response
 
 RECIPE_ADDITIONAL_FIELDS = (
     "description",

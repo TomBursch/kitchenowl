@@ -103,6 +103,26 @@ class Token(Model):
     @classmethod
     def delete_expired_access(cls):
         filter_before = datetime.now(timezone.utc) - JWT_ACCESS_TOKEN_EXPIRES
+
+        # Keep the usage on the refresh token, it is needed to detect reuse of an
+        # older refresh token
+        used_access = db.aliased(cls)
+        last_used_at = (
+            db.select(db.func.max(used_access.last_used_at))
+            .where(
+                used_access.refresh_token_id == cls.id,
+                used_access.type == "access",
+                used_access.created_at <= filter_before,
+            )
+            .correlate(cls)
+            .scalar_subquery()
+        )
+        db.session.query(cls).filter(
+            cls.type == "refresh",
+            cls.last_used_at.is_(None),
+            last_used_at.is_not(None),
+        ).update({"last_used_at": last_used_at}, synchronize_session=False)
+
         db.session.query(cls).filter(
             cls.created_at <= filter_before, cls.type == "access"
         ).delete()
@@ -143,9 +163,14 @@ class Token(Model):
 
     @classmethod
     def create_access_token(
-        cls, user: User, refreshTokenModel: Self
+        cls,
+        user: User,
+        refreshTokenModel: Self,
+        additional_claims: dict[str, Any] | None = None,
     ) -> Tuple[str, Self]:
-        accesssToken = create_access_token(identity=user)
+        accesssToken = create_access_token(
+            identity=user, additional_claims=additional_claims
+        )
         model = cls()
         model.jti = cast(str, get_jti(accesssToken))
         model.type = "access"
@@ -157,9 +182,32 @@ class Token(Model):
 
     @classmethod
     def create_refresh_token(
-        cls, user: User, device: str | None = None, oldRefreshToken: Self | None = None
+        cls,
+        user: User,
+        device: str | None = None,
+        oldRefreshToken: Self | None = None,
+        additional_claims: dict[str, Any] | None = None,
     ) -> Tuple[str, Self]:
         assert device or oldRefreshToken
+        if oldRefreshToken:
+            # Records the usage and locks the row until the new token is committed,
+            # so parallel refreshes with the same token run one after another
+            claimed = (
+                db.session.query(cls)
+                .filter(cls.id == oldRefreshToken.id)
+                .update(
+                    {"last_used_at": datetime.now(timezone.utc)},
+                    synchronize_session=False,
+                )
+            )
+            if claimed != 1:
+                raise UnauthorizedRequest(
+                    message="Unauthorized: IP {} used a deleted refresh token".format(
+                        getClientIp()
+                    )
+                )
+            db.session.refresh(oldRefreshToken)
+
         if oldRefreshToken and oldRefreshToken.type != "refresh":
             oldRefreshToken.delete_token_familiy()
             raise UnauthorizedRequest(
@@ -200,7 +248,9 @@ class Token(Model):
                     newer_token.type = "revoked_refresh"
                     db.session.add(newer_token)
 
-        refreshToken = create_refresh_token(identity=user)
+        refreshToken = create_refresh_token(
+            identity=user, additional_claims=additional_claims
+        )
         model = cls()
         model.jti = cast(str, get_jti(refreshToken))
         model.type = "refresh"

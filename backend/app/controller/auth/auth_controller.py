@@ -7,7 +7,7 @@ from oic import rndstr
 from oic.oic.message import AuthorizationResponse, UserInfoErrorResponse
 from oic.oauth2.message import ErrorResponse
 from app.helpers import validate_args
-from flask import jsonify, Blueprint
+from flask import jsonify, Blueprint, request
 from flask_jwt_extended import current_user, jwt_required, get_jwt
 from app.models import User, Token, OIDCLink, OIDCRequest, ChallengeMailVerify
 from app.errors import NotFoundRequest, UnauthorizedRequest, getClientIp
@@ -30,6 +30,8 @@ auth = Blueprint("auth", __name__)
 # Callback function to check if a JWT exists in the database blocklist
 @jwt.token_in_blocklist_loader
 def check_if_token_revoked(jwt_header, jwt_payload: dict) -> bool:
+    if jwt_payload.get("mcp_oauth") is True and request.blueprint != "mcp":
+        return True
     jti = jwt_payload["jti"]
     token = Token.find_by_jti(jti)
     if token is not None:
@@ -37,6 +39,13 @@ def check_if_token_revoked(jwt_header, jwt_payload: dict) -> bool:
         token.user.last_seen = token.last_used_at
         token.save()
     return token is None
+
+
+# MCP clients only start a new authorization on 401, so malformed or wrongly signed
+# tokens must not get the default 422 there.
+@jwt.invalid_token_loader
+def invalid_token_callback(error: str):
+    return jsonify({"msg": error}), 401 if request.blueprint == "mcp" else 422
 
 
 # Register a callback function that takes whatever object is passed in as the

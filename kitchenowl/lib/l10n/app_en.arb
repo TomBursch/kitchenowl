@@ -320,6 +320,20 @@
   "@longerThanExpected": {},
   "@longitude": {},
   "@markAsPaid": {},
+  "@mcpOAuthApprove": {},
+  "@mcpOAuthDeny": {},
+  "@mcpOAuthInvalidRequest": {},
+  "@mcpOAuthPermissionsSummary": {},
+  "@mcpOAuthRedirecting": {},
+  "@mcpOAuthRequestMessage": {
+    "placeholders": {
+      "clientName": {
+        "example": "Cursor",
+        "type": "String"
+      }
+    }
+  },
+  "@mcpOAuthTitle": {},
   "@mealPlanner": {},
   "@member": {},
   "@memberAdd": {},
@@ -795,6 +809,13 @@
   "longerThanExpected": "This is taking longer than expected",
   "longitude": "Longitude",
   "markAsPaid": "Mark as paid",
+  "mcpOAuthApprove": "Authorize",
+  "mcpOAuthDeny": "Deny",
+  "mcpOAuthInvalidRequest": "Invalid or expired authorization request.",
+  "mcpOAuthPermissionsSummary": "This will allow reading and modifying your households, shopping lists, items, recipes, tags, meal plans, and expenses. You can revoke access anytime in User Settings.",
+  "mcpOAuthRedirecting": "Redirecting back to client...",
+  "mcpOAuthRequestMessage": "{clientName} wants to access your KitchenOwl account.",
+  "mcpOAuthTitle": "Authorize MCP Client",
   "mealPlanner": "Meal planner",
   "member": "Member",
   "memberAdd": "Add member",

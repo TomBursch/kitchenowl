@@ -1,5 +1,6 @@
 {
   "categories": {
+    "baking": "🧁 Kepimas",
     "bread": "🍞 Kepiniai",
     "canned": "🥫 Konservuotos prekės",
     "dairy": "🥛 Pieniški",
@@ -7,9 +8,15 @@
     "freezer": "❄️Šaldyti",
     "fruits_vegetables": "🥬 Vaisiai ir daržovės",
     "grain": "🥟 Makaronai",
+    "household": "🧽 Namų ūkis",
     "hygiene": "🧼 Higiena",
+    "meat_alternatives": "🌱 Mėsos pakaitalai",
+    "meat_fish": "🥩 Mėsa ir žuvis",
+    "pets": "🐾 Augintiniai",
     "refrigerated": "💧 Atšaldyti",
-    "snacks": "🥜 Užkandžai"
+    "snacks": "🥜 Užkandžai",
+    "spices_sauces": "🧂 Prieskoniai ir padažai",
+    "spreads": "🍯 Užtepėlės"
   },
   "items": {
     "agave_syrup": "Agavos syrupas",

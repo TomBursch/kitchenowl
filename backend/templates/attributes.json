@@ -1,7 +1,168 @@
 {
+  "categories": {
+    "alcohol": {
+      "ordering": 34,
+      "parent": "drinks"
+    },
+    "baking": {
+      "ordering": 25
+    },
+    "body_care": {
+      "ordering": 37,
+      "parent": "hygiene"
+    },
+    "bread": {
+      "ordering": 4
+    },
+    "canned": {
+      "ordering": 20
+    },
+    "cereal": {
+      "ordering": 19,
+      "parent": "grain"
+    },
+    "cheese": {
+      "ordering": 12,
+      "parent": "dairy"
+    },
+    "cleaning": {
+      "ordering": 40,
+      "parent": "household"
+    },
+    "coffee_tea": {
+      "ordering": 33,
+      "parent": "drinks"
+    },
+    "cold_cuts": {
+      "ordering": 7,
+      "parent": "meat_fish"
+    },
+    "dairy": {
+      "ordering": 10
+    },
+    "drinks": {
+      "ordering": 31
+    },
+    "eggs": {
+      "ordering": 14,
+      "parent": "dairy"
+    },
+    "fish": {
+      "ordering": 8,
+      "parent": "meat_fish"
+    },
+    "freezer": {
+      "ordering": 35
+    },
+    "fresh_herbs": {
+      "ordering": 3,
+      "parent": "fruits_vegetables"
+    },
+    "fruit": {
+      "ordering": 1,
+      "parent": "fruits_vegetables"
+    },
+    "fruits_vegetables": {
+      "ordering": 0
+    },
+    "grain": {
+      "ordering": 16
+    },
+    "household": {
+      "ordering": 39
+    },
+    "hygiene": {
+      "ordering": 36
+    },
+    "meat": {
+      "ordering": 6,
+      "parent": "meat_fish"
+    },
+    "meat_alternatives": {
+      "ordering": 9
+    },
+    "meat_fish": {
+      "ordering": 5
+    },
+    "medicine": {
+      "ordering": 38,
+      "parent": "hygiene"
+    },
+    "milk_cream": {
+      "ordering": 11,
+      "parent": "dairy"
+    },
+    "nuts": {
+      "ordering": 30,
+      "parent": "snacks"
+    },
+    "oil_vinegar": {
+      "ordering": 23,
+      "parent": "spices_sauces"
+    },
+    "other_household": {
+      "ordering": 42,
+      "parent": "household"
+    },
+    "paper_bags": {
+      "ordering": 41,
+      "parent": "household"
+    },
+    "pasta": {
+      "ordering": 17,
+      "parent": "grain"
+    },
+    "pets": {
+      "ordering": 43
+    },
+    "refrigerated": {
+      "ordering": 15
+    },
+    "rice_grains": {
+      "ordering": 18,
+      "parent": "grain"
+    },
+    "salty_snacks": {
+      "ordering": 29,
+      "parent": "snacks"
+    },
+    "sauces": {
+      "ordering": 24,
+      "parent": "spices_sauces"
+    },
+    "snacks": {
+      "ordering": 27
+    },
+    "soft_drinks": {
+      "ordering": 32,
+      "parent": "drinks"
+    },
+    "spices": {
+      "ordering": 22,
+      "parent": "spices_sauces"
+    },
+    "spices_sauces": {
+      "ordering": 21
+    },
+    "spreads": {
+      "ordering": 26
+    },
+    "sweets": {
+      "ordering": 28,
+      "parent": "snacks"
+    },
+    "vegetables": {
+      "ordering": 2,
+      "parent": "fruits_vegetables"
+    },
+    "yogurt": {
+      "ordering": 13,
+      "parent": "dairy"
+    }
+  },
   "items": {
     "agave_syrup": {
-      "category": "canned",
+      "category": "baking",
       "icon": "honey"
     },
     "aioli": {
@@ -9,11 +170,11 @@
       "icon": "garlic"
     },
     "amaretto": {
-      "category": "drinks",
+      "category": "alcohol",
       "icon": "wine_bottle"
     },
     "apple": {
-      "category": "fruits_vegetables",
+      "category": "fruit",
       "icon": "apple"
     },
     "apple_pulp": {
@@ -25,47 +186,47 @@
       "icon": "apple"
     },
     "apricots": {
-      "category": "fruits_vegetables",
+      "category": "fruit",
       "icon": "apricot"
     },
     "apérol": {
-      "category": "drinks",
+      "category": "alcohol",
       "icon": "wine_bottle"
     },
     "arugula": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "lettuce"
     },
     "asian_egg_noodles": {
-      "category": "grain",
+      "category": "pasta",
       "icon": "noodles"
     },
     "asian_noodles": {
-      "category": "grain",
+      "category": "pasta",
       "icon": "noodles"
     },
     "asparagus": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "asparagus"
     },
     "aspirin": {
-      "category": "hygiene",
+      "category": "medicine",
       "icon": "pills"
     },
     "avocado": {
-      "category": "fruits_vegetables",
+      "category": "fruit",
       "icon": "avocado"
     },
     "baby_potatoes": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "potato"
     },
     "baby_spinach": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "spinach"
     },
     "bacon": {
-      "category": "refrigerated",
+      "category": "cold_cuts",
       "icon": "bacon"
     },
     "baguette": {
@@ -77,54 +238,55 @@
       "icon": "fish_food"
     },
     "baking_cocoa": {
-      "category": "dairy",
+      "category": "baking",
       "icon": "chocolate_bar"
     },
     "baking_mix": {
-      "category": "grain",
+      "category": "baking",
       "icon": "penne"
     },
     "baking_paper": {
-      "category": "hygiene",
+      "category": "paper_bags",
       "icon": "sheets"
     },
     "baking_powder": {
-      "category": "dairy",
+      "category": "baking",
       "icon": "flour"
     },
     "baking_soda": {
-      "category": "canned",
+      "category": "baking",
       "icon": "flour"
     },
     "baking_yeast": {
-      "category": "refrigerated",
+      "category": "baking",
       "icon": "bread"
     },
     "balsamic_vinegar": {
-      "category": "canned",
+      "category": "oil_vinegar",
       "icon": "rice_vinegar"
     },
     "bananas": {
-      "category": "fruits_vegetables",
+      "category": "fruit",
       "icon": "banana"
     },
     "basil": {
-      "category": "fruits_vegetables",
+      "category": "fresh_herbs",
       "icon": "basil"
     },
     "basmati_rice": {
-      "category": "grain",
+      "category": "rice_grains",
       "icon": "grains_of_rice"
     },
     "bathroom_cleaner": {
-      "category": "hygiene",
+      "category": "cleaning",
       "icon": "spray"
     },
     "batteries": {
+      "category": "other_household",
       "icon": "flat_alkaline_battery"
     },
     "bay_leaf": {
-      "category": "canned",
+      "category": "spices",
       "icon": "natural_food"
     },
     "beans": {
@@ -132,23 +294,23 @@
       "icon": "peas"
     },
     "beef": {
-      "category": "refrigerated",
+      "category": "meat",
       "icon": "beef"
     },
     "beef_broth": {
-      "category": "canned",
+      "category": "spices",
       "icon": "mayonnaise"
     },
     "beer": {
-      "category": "drinks",
+      "category": "alcohol",
       "icon": "beer_bottle"
     },
     "beetroot": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "beet"
     },
     "birthday_card": {
-      "category": "hygiene",
+      "category": "other_household",
       "icon": "paper"
     },
     "black_beans": {
@@ -156,15 +318,15 @@
       "icon": "can_soup"
     },
     "blister_plaster": {
-      "category": "hygiene",
+      "category": "medicine",
       "icon": "bandage"
     },
     "bockwurst": {
-      "category": "refrigerated",
+      "category": "cold_cuts",
       "icon": "sausage"
     },
     "bodywash": {
-      "category": "hygiene",
+      "category": "body_care",
       "icon": "shampoo"
     },
     "bread": {
@@ -172,23 +334,23 @@
       "icon": "bread"
     },
     "breadcrumbs": {
-      "category": "bread",
+      "category": "baking",
       "icon": "bread"
     },
     "broccoli": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "broccoli"
     },
     "brown_sugar": {
-      "category": "dairy",
+      "category": "baking",
       "icon": "sugar"
     },
     "brussels_sprouts": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "cabbage"
     },
     "buffalo_mozzarella": {
-      "category": "dairy",
+      "category": "cheese",
       "icon": "mozzarella"
     },
     "buns": {
@@ -200,170 +362,219 @@
       "icon": "bread"
     },
     "burger_patties": {
-      "category": "freezer",
+      "category": "meat",
       "icon": "beef"
     },
     "burger_sauces": {
+      "category": "sauces",
       "icon": "ketchup"
     },
     "butter": {
-      "category": "dairy",
+      "category": "milk_cream",
       "icon": "butter"
     },
     "butter_cookies": {
-      "category": "snacks",
+      "category": "sweets",
       "icon": "cookies"
     },
     "butternut_squash": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "pumpkin"
     },
     "button_cells": {
+      "category": "other_household",
       "icon": "car_battery"
     },
     "börek_cheese": {
-      "category": "dairy",
+      "category": "cheese",
       "icon": "cheese"
     },
     "caesar_dressing": {
+      "category": "sauces",
       "icon": "dressing"
     },
     "cake": {
-      "category": "snacks",
+      "category": "sweets",
       "icon": "cake"
     },
     "cake_icing": {
-      "category": "dairy",
+      "category": "baking",
       "icon": "chocolate_bar"
     },
-    "camembert": {},
+    "camembert": {
+      "category": "cheese"
+    },
     "cane_sugar": {
+      "category": "baking",
       "icon": "sugar"
     },
     "canned_apricots": {
+      "category": "canned",
       "icon": "apricot"
     },
-    "canned_beans": {},
+    "canned_beans": {
+      "category": "canned"
+    },
     "canned_mandarins": {
+      "category": "canned",
       "icon": "citrus"
     },
-    "canned_peas": {},
+    "canned_peas": {
+      "category": "canned"
+    },
     "canned_pineapple": {
+      "category": "canned",
       "icon": "pineapple"
     },
     "canned_soup": {
+      "category": "canned",
       "icon": "can_soup"
     },
     "canned_tomato": {
+      "category": "canned",
       "icon": "can_soup"
     },
     "canned_tuna": {
+      "category": "canned",
       "icon": "fish_food"
     },
     "cannelloni": {
-      "category": "canned",
+      "category": "pasta",
       "icon": "pasta"
     },
     "canola_oil": {
-      "category": "fruits_vegetables",
+      "category": "oil_vinegar",
       "icon": "plastic_bottle"
     },
-    "capers": {},
+    "capers": {
+      "category": "canned"
+    },
     "cardamom": {
-      "category": "canned",
+      "category": "spices",
       "icon": "cinnamon_roll"
     },
     "carrots": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "carrot"
     },
-    "cashew_butter": {},
+    "cashew_butter": {
+      "category": "spreads"
+    },
     "cashews": {
-      "category": "snacks",
+      "category": "nuts",
       "icon": "nut"
     },
     "cat_treats": {
-      "category": "hygiene",
+      "category": "pets",
       "icon": "candy_cane"
     },
     "cauliflower": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "cauliflower"
     },
-    "cayenne_pepper": {},
+    "cayenne_pepper": {
+      "category": "spices"
+    },
     "celeriac": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "kohlrabi"
     },
     "celery": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "celery"
     },
     "cereal_bar": {
-      "category": "snacks",
+      "category": "sweets",
       "icon": "chocolate_bar"
     },
     "cheddar": {
-      "category": "dairy",
+      "category": "cheese",
       "icon": "cheese"
     },
     "cheese": {
-      "category": "dairy",
+      "category": "cheese",
       "icon": "cheese"
     },
-    "cheese_puffs": {},
+    "cheese_puffs": {
+      "category": "salty_snacks"
+    },
     "cherries": {
+      "category": "fruit",
       "icon": "cherry"
     },
     "cherry_tomatoes": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "tomato"
     },
-    "chewing_gum": {},
+    "chewing_gum": {
+      "category": "sweets"
+    },
     "chia_seeds": {
+      "category": "nuts",
       "icon": "chia_seeds"
     },
-    "chicken": {},
-    "chicken_breast": {},
-    "chicken_broth": {},
-    "chicken_nuggets": {},
-    "chicken_thighs": {},
-    "chicken_wings": {},
+    "chicken": {
+      "category": "meat"
+    },
+    "chicken_breast": {
+      "category": "meat"
+    },
+    "chicken_broth": {
+      "category": "spices"
+    },
+    "chicken_nuggets": {
+      "category": "freezer"
+    },
+    "chicken_thighs": {
+      "category": "meat"
+    },
+    "chicken_wings": {
+      "category": "meat"
+    },
     "chickpeas": {
       "category": "canned",
       "icon": "peas"
     },
     "chicory": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "cabbage"
     },
     "chili_oil": {
+      "category": "oil_vinegar",
       "icon": "chili_pepper"
     },
     "chili_pepper": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "chili_pepper"
     },
-    "chili_powder": {},
+    "chili_powder": {
+      "category": "spices"
+    },
     "chips": {
-      "category": "snacks",
+      "category": "salty_snacks",
       "icon": "potato_chips"
     },
     "chives": {
-      "category": "fruits_vegetables",
+      "category": "fresh_herbs",
       "icon": "leek"
     },
     "chocolate": {
-      "category": "snacks",
+      "category": "sweets",
       "icon": "chocolate_bar"
     },
     "chocolate_chips": {
-      "category": "snacks",
+      "category": "baking",
       "icon": "chocolate_bar"
     },
-    "chocolate_milk": {},
-    "chocolate_pudding": {},
-    "chocolate_spread": {},
+    "chocolate_milk": {
+      "category": "milk_cream"
+    },
+    "chocolate_pudding": {
+      "category": "yogurt"
+    },
+    "chocolate_spread": {
+      "category": "spreads"
+    },
     "chopped_tomatoes": {
       "category": "canned",
       "icon": "tomato"
@@ -377,40 +588,48 @@
       "icon": "bread"
     },
     "cider": {
+      "category": "alcohol",
       "icon": "wine_bottle"
     },
     "cider_vinegar": {
-      "category": "canned",
+      "category": "oil_vinegar",
       "icon": "rice_vinegar"
     },
     "cilantro": {
-      "category": "fruits_vegetables",
+      "category": "fresh_herbs",
       "icon": "natural_food"
     },
     "cinnamon": {
-      "category": "canned",
+      "category": "spices",
       "icon": "cinnamon_sticks"
     },
     "cinnamon_stick": {
-      "category": "bread",
+      "category": "spices",
       "icon": "cinnamon_sticks"
     },
-    "cleaning_supplies": {},
+    "cleaning_supplies": {
+      "category": "cleaning"
+    },
     "clementine": {
-      "category": "fruits_vegetables",
+      "category": "fruit",
       "icon": "citrus"
     },
-    "cloves": {},
+    "cloves": {
+      "category": "spices"
+    },
     "cocktail_sauce": {
+      "category": "sauces",
       "icon": "ketchup"
     },
     "cocktail_tomatoes": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "tomato"
     },
-    "cocoa": {},
+    "cocoa": {
+      "category": "baking"
+    },
     "coconut_flakes": {
-      "category": "bread",
+      "category": "baking",
       "icon": "coconut"
     },
     "coconut_milk": {
@@ -418,87 +637,107 @@
       "icon": "coconut"
     },
     "coconut_oil": {
-      "category": "canned",
+      "category": "oil_vinegar",
       "icon": "coconut"
     },
-    "coconut_water": {},
-    "coffee": {},
-    "coffee_beans": {},
+    "coconut_water": {
+      "category": "soft_drinks"
+    },
+    "coffee": {
+      "category": "coffee_tea"
+    },
+    "coffee_beans": {
+      "category": "coffee_tea"
+    },
     "coffee_powder": {
-      "category": "drinks",
+      "category": "coffee_tea",
       "icon": "coffee_beans"
     },
-    "cognac": {},
+    "cognac": {
+      "category": "alcohol"
+    },
     "coke": {
-      "category": "drinks",
+      "category": "soft_drinks",
       "icon": "cola"
     },
     "colorful_sprinkles": {
-      "category": "dairy",
+      "category": "baking",
       "icon": "candy_cane"
     },
     "concealer": {
-      "category": "hygiene",
+      "category": "body_care",
       "icon": "foundation_makeup"
     },
-    "condensed_milk": {},
+    "condensed_milk": {
+      "category": "milk_cream"
+    },
     "conditioner": {
-      "category": "hygiene"
+      "category": "body_care"
     },
     "cookies": {
-      "category": "snacks",
+      "category": "sweets",
       "icon": "cookies"
     },
-    "cooking_cream": {},
-    "cooking_oil": {},
+    "cooking_cream": {
+      "category": "milk_cream"
+    },
+    "cooking_oil": {
+      "category": "oil_vinegar"
+    },
     "coriander": {
-      "category": "fruits_vegetables",
+      "category": "fresh_herbs",
       "icon": "natural_food"
     },
     "corn": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "corn"
     },
     "cornflakes": {
-      "category": "grain",
+      "category": "cereal",
       "icon": "cereal"
     },
     "cornstarch": {
-      "category": "dairy",
+      "category": "baking",
       "icon": "flour"
     },
     "cotton_pads": {
-      "category": "hygiene",
+      "category": "body_care",
       "icon": "wipes"
     },
     "cotton_rounds": {
-      "category": "hygiene",
+      "category": "body_care",
       "icon": "wipes"
     },
-    "cotton_swabs": {},
+    "cotton_swabs": {
+      "category": "body_care"
+    },
     "cough_drops": {
-      "category": "snacks",
+      "category": "medicine",
       "icon": "blister_pack"
     },
-    "cough_syrup": {},
+    "cough_syrup": {
+      "category": "medicine"
+    },
     "couscous": {
-      "category": "grain",
+      "category": "rice_grains",
       "icon": "lentil"
     },
     "covid_rapid_test": {
-      "category": "hygiene"
+      "category": "medicine"
     },
     "cow's_milk": {
-      "category": "dairy",
+      "category": "milk_cream",
       "icon": "milk_carton"
     },
-    "cranberries": {},
+    "cranberries": {
+      "category": "fruit"
+    },
     "cream": {
-      "category": "dairy",
+      "category": "milk_cream",
       "icon": "whipped_cream"
     },
     "cream_cheese": {
-      "category": "dairy",
+      "category": "cheese",
       "icon": "cheese"
     },
     "creamed_spinach": {
@@ -506,156 +745,200 @@
       "icon": "spinach"
     },
     "creme_fraiche": {
-      "category": "dairy",
+      "category": "milk_cream",
       "icon": "whipped_cream"
     },
-    "crepe_tape": {},
+    "crepe_tape": {
+      "category": "other_household"
+    },
     "crispbread": {
       "category": "bread",
       "icon": "bread_loaf"
     },
     "croissants": {
+      "category": "bread",
       "icon": "croissant"
     },
     "cucumber": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "cucumber"
     },
     "cumin": {
-      "category": "canned",
+      "category": "spices",
       "icon": "almond"
     },
     "curd": {
-      "category": "dairy",
+      "category": "yogurt",
       "icon": "yogurt"
     },
-    "currant": {},
-    "curry": {},
+    "currant": {
+      "category": "fruit"
+    },
+    "curry": {
+      "category": "spices"
+    },
     "curry_paste": {
-      "category": "canned",
+      "category": "sauces",
       "icon": "mayonnaise"
     },
     "curry_powder": {
-      "category": "refrigerated",
+      "category": "spices",
       "icon": "barley"
     },
     "curry_sauce": {
-      "category": "canned",
+      "category": "sauces",
       "icon": "ketchup"
     },
     "dark_bread": {
+      "category": "bread",
       "icon": "bread"
     },
     "dates": {
-      "category": "fruits_vegetables",
+      "category": "fruit",
       "icon": "date_fruit"
     },
     "dental_floss": {
-      "category": "hygiene",
+      "category": "body_care",
       "icon": "tooth_cleaning_kit"
     },
     "deodorant": {
-      "category": "hygiene",
+      "category": "body_care",
       "icon": "deodorant_stick"
     },
     "detergent": {
-      "category": "hygiene",
+      "category": "cleaning",
       "icon": "soap_bubble"
     },
-    "detergent_sheets": {},
-    "diarrhea_remedy": {},
+    "detergent_sheets": {
+      "category": "cleaning"
+    },
+    "diarrhea_remedy": {
+      "category": "medicine"
+    },
     "dill": {
-      "category": "freezer",
+      "category": "fresh_herbs",
       "icon": "basil"
     },
-    "dish_soap": {},
+    "dish_soap": {
+      "category": "cleaning"
+    },
     "dishwasher_salt": {
-      "category": "hygiene",
+      "category": "cleaning",
       "icon": "appliances"
     },
     "dishwasher_tabs": {
-      "category": "hygiene",
+      "category": "cleaning",
       "icon": "washing_dishes"
     },
-    "dishwashing_liquid": {},
-    "dishwashing_powder": {},
+    "dishwashing_liquid": {
+      "category": "cleaning"
+    },
+    "dishwashing_powder": {
+      "category": "cleaning"
+    },
     "disinfectant": {
+      "category": "cleaning",
       "icon": "dispenser"
     },
     "disinfection_spray": {
-      "category": "hygiene",
+      "category": "cleaning",
       "icon": "spray"
     },
     "dressing": {
+      "category": "sauces",
       "icon": "dressing"
     },
-    "dried_basil": {},
-    "dried_mint": {},
-    "dried_parsley": {},
+    "dried_basil": {
+      "category": "spices"
+    },
+    "dried_mint": {
+      "category": "spices"
+    },
+    "dried_parsley": {
+      "category": "spices"
+    },
     "dried_tomatoes": {
       "category": "canned",
       "icon": "tomato"
     },
     "dry_yeast": {
-      "category": "canned",
+      "category": "baking",
       "icon": "lentil"
     },
-    "ear_swabs": {},
+    "ear_swabs": {
+      "category": "body_care"
+    },
     "edamame": {
       "category": "freezer",
       "icon": "peas"
     },
-    "egg_nog": {},
+    "egg_nog": {
+      "category": "alcohol"
+    },
     "egg_salad": {
       "category": "refrigerated",
       "icon": "eggs"
     },
     "egg_yolk": {
-      "category": "dairy",
+      "category": "eggs",
       "icon": "eggs"
     },
     "eggplant": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "eggplant"
     },
     "eggs": {
-      "category": "dairy",
+      "category": "eggs",
       "icon": "eggs"
     },
-    "emmental_cheese": {},
-    "energy_drink": {},
+    "emmental_cheese": {
+      "category": "cheese"
+    },
+    "energy_drink": {
+      "category": "soft_drinks"
+    },
     "enoki_mushrooms": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "mushroom"
     },
-    "escalope": {},
+    "escalope": {
+      "category": "meat"
+    },
     "eyebrow_gel": {
-      "category": "hygiene",
+      "category": "body_care",
       "icon": "eyelash"
     },
-    "fajita_sauce": {},
+    "fajita_sauce": {
+      "category": "sauces"
+    },
     "falafel": {
-      "category": "refrigerated",
+      "category": "meat_alternatives",
       "icon": "mozzarella"
     },
     "falafel_powder": {
+      "category": "meat_alternatives",
       "icon": "biscuits"
     },
     "fanta": {
-      "category": "drinks",
+      "category": "soft_drinks",
       "icon": "cola"
     },
     "farmer_bread": {
+      "category": "bread",
       "icon": "bread"
     },
-    "fennel": {},
+    "fennel": {
+      "category": "vegetables"
+    },
     "feta": {
-      "category": "dairy",
+      "category": "cheese",
       "icon": "cheese"
     },
-    "fettuccine": {},
+    "fettuccine": {
+      "category": "pasta"
+    },
     "ffp2": {
-      "category": "hygiene",
+      "category": "medicine",
       "icon": "chicken"
     },
     "fish_sticks": {
@@ -667,17 +950,21 @@
       "icon": "bread_loaf"
     },
     "flour": {
-      "category": "dairy",
+      "category": "baking",
       "icon": "flour"
     },
-    "focaccia": {},
-    "food_coloring": {},
+    "focaccia": {
+      "category": "bread"
+    },
+    "food_coloring": {
+      "category": "baking"
+    },
     "fresh_chili_pepper": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "chili_pepper"
     },
     "fresh_yeast": {
-      "category": "refrigerated",
+      "category": "baking",
       "icon": "lentil"
     },
     "fries": {
@@ -704,194 +991,225 @@
       "category": "freezer",
       "icon": "spinach"
     },
-    "frozen_vegetables": {},
-    "fruit_drink": {},
-    "fruit_jelly": {},
+    "frozen_vegetables": {
+      "category": "freezer"
+    },
+    "fruit_drink": {
+      "category": "soft_drinks"
+    },
+    "fruit_jelly": {
+      "category": "spreads"
+    },
     "fruit_tea": {
+      "category": "coffee_tea",
       "icon": "tea"
     },
     "funeral_card": {
+      "category": "other_household",
       "icon": "paper"
     },
     "garam_masala": {
-      "category": "bread",
+      "category": "spices",
       "icon": "powder"
     },
     "garbage_bag": {
-      "category": "hygiene",
+      "category": "paper_bags",
       "icon": "trash_bag"
     },
     "garlic": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "garlic"
     },
     "garlic_bread": {
+      "category": "bread",
       "icon": "bread"
     },
     "garlic_dip": {
-      "category": "canned",
+      "category": "sauces",
       "icon": "garlic"
     },
     "garlic_granules": {
-      "category": "canned",
+      "category": "spices",
       "icon": "garlic"
     },
-    "gelatine": {},
+    "gelatine": {
+      "category": "baking"
+    },
     "gherkins": {
       "category": "canned",
       "icon": "cucumber"
     },
-    "gin": {},
+    "gin": {
+      "category": "alcohol"
+    },
     "ginger": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "ginger"
     },
     "ginger_ale": {
-      "category": "drinks",
+      "category": "soft_drinks",
       "icon": "cola"
     },
-    "gingerbread": {},
+    "gingerbread": {
+      "category": "sweets"
+    },
     "glass_noodles": {
-      "category": "grain",
+      "category": "pasta",
       "icon": "noodles"
     },
     "gluten": {
-      "category": "bread"
+      "category": "baking"
     },
     "gnocchi": {
       "category": "refrigerated",
       "icon": "potato"
     },
-    "goat_cheese": {},
+    "goat_cheese": {
+      "category": "cheese"
+    },
     "gochujang": {
-      "category": "canned"
+      "category": "sauces"
     },
     "gorgonzola": {
-      "category": "dairy",
+      "category": "cheese",
       "icon": "cheese"
     },
     "gouda": {
-      "category": "dairy",
+      "category": "cheese",
       "icon": "cheese"
     },
-    "grana_padano": {},
+    "grana_padano": {
+      "category": "cheese"
+    },
     "granola": {
-      "category": "snacks",
+      "category": "cereal",
       "icon": "cereal"
     },
     "granola_bar": {
-      "category": "snacks",
+      "category": "sweets",
       "icon": "chocolate_bar"
     },
     "grape_juice": {
-      "category": "drinks",
+      "category": "soft_drinks",
       "icon": "grapes"
     },
-    "grapefruit": {},
+    "grapefruit": {
+      "category": "fruit"
+    },
     "grapes": {
-      "category": "fruits_vegetables",
+      "category": "fruit",
       "icon": "grapes"
     },
     "greek_yogurt": {
-      "category": "dairy",
+      "category": "yogurt",
       "icon": "yogurt"
     },
     "green_asparagus": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "asparagus"
     },
     "green_chili": {
-      "category": "canned",
+      "category": "vegetables",
       "icon": "chili_pepper"
     },
     "green_pesto": {
-      "category": "grain",
+      "category": "sauces",
       "icon": "mayonnaise"
     },
     "grill_cheese": {
-      "category": "refrigerated",
+      "category": "cheese",
       "icon": "cheese"
     },
-    "grill_sauce": {},
-    "guacamole": {},
+    "grill_sauce": {
+      "category": "sauces"
+    },
+    "guacamole": {
+      "category": "refrigerated"
+    },
     "hair_gel": {
-      "category": "hygiene",
+      "category": "body_care",
       "icon": "banana"
     },
     "hair_ties": {
-      "category": "hygiene",
+      "category": "body_care",
       "icon": "scrunchy"
     },
-    "hair_wax": {},
+    "hair_wax": {
+      "category": "body_care"
+    },
     "hairband": {
-      "category": "hygiene",
+      "category": "body_care",
       "icon": "scrunchy"
     },
     "ham": {
-      "category": "refrigerated",
+      "category": "cold_cuts",
       "icon": "jamon"
     },
     "ham_cubes": {
-      "category": "refrigerated",
+      "category": "cold_cuts",
       "icon": "jamon"
     },
     "hand_soap": {
-      "category": "hygiene",
+      "category": "body_care",
       "icon": "soap"
     },
     "handkerchief_box": {
-      "category": "hygiene",
+      "category": "paper_bags",
       "icon": "wipes"
     },
     "handkerchiefs": {
-      "category": "hygiene",
+      "category": "paper_bags",
       "icon": "box_tissue"
     },
     "hard_cheese": {
-      "category": "dairy",
+      "category": "cheese",
       "icon": "cheese"
     },
     "haribo": {
-      "category": "snacks",
+      "category": "sweets",
       "icon": "candy_cane"
     },
     "harissa": {
-      "category": "canned",
+      "category": "sauces",
       "icon": "chili_pepper"
     },
     "hazelnut_cookies": {
+      "category": "sweets",
       "icon": "cookies"
     },
-    "hazelnut_milk": {},
+    "hazelnut_milk": {
+      "category": "milk_cream"
+    },
     "hazelnuts": {
-      "category": "dairy",
+      "category": "nuts",
       "icon": "nut"
     },
     "head_of_lettuce": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "lettuce"
     },
     "herb_baguettes": {
-      "category": "refrigerated",
+      "category": "bread",
       "icon": "baguette"
     },
     "herb_butter": {
-      "category": "dairy",
+      "category": "milk_cream",
       "icon": "butter"
     },
     "herb_cream_cheese": {
-      "category": "dairy",
+      "category": "cheese",
       "icon": "jam"
     },
     "honey": {
-      "category": "dairy",
+      "category": "spreads",
       "icon": "honey"
     },
     "honey_wafers": {
-      "category": "snacks",
+      "category": "sweets",
       "icon": "biscuits"
     },
     "honeydew_melon": {
+      "category": "fruit",
       "icon": "melon"
     },
     "hot_dog_bun": {
@@ -911,421 +1229,479 @@
       "icon": "coal"
     },
     "iceberg_lettuce": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "lettuce"
     },
     "iced_tea": {
-      "category": "drinks",
+      "category": "soft_drinks",
       "icon": "plastic_bottle"
     },
     "instant_soups": {
-      "category": "snacks",
+      "category": "canned",
       "icon": "noodles"
     },
-    "italian_herbs": {},
-    "jalapenos": {},
+    "italian_herbs": {
+      "category": "spices"
+    },
+    "jalapenos": {
+      "category": "vegetables"
+    },
     "jam": {
-      "category": "canned",
+      "category": "spreads",
       "icon": "jam"
     },
     "jasmine_rice": {
-      "category": "grain",
+      "category": "rice_grains",
       "icon": "grains_of_rice"
     },
-    "juice": {},
+    "juice": {
+      "category": "soft_drinks"
+    },
     "kale": {
+      "category": "vegetables",
       "icon": "cabbage"
     },
     "katjes": {
-      "category": "snacks",
+      "category": "sweets",
       "icon": "coffee_beans"
     },
-    "kebab_sauce": {},
+    "kebab_sauce": {
+      "category": "sauces"
+    },
     "ketchup": {
-      "category": "freezer",
+      "category": "sauces",
       "icon": "ketchup"
     },
     "kidney_beans": {
       "category": "canned",
       "icon": "can_soup"
     },
-    "kimchi": {},
+    "kimchi": {
+      "category": "refrigerated"
+    },
     "kitchen_roll": {
-      "category": "hygiene",
+      "category": "paper_bags",
       "icon": "wipes"
     },
     "kitchen_towels": {
-      "category": "hygiene",
+      "category": "paper_bags",
       "icon": "towel"
     },
     "kiwi": {
-      "category": "fruits_vegetables",
+      "category": "fruit",
       "icon": "kiwi"
     },
     "kohlrabi": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "kohlrabi"
     },
     "lasagna": {
-      "category": "grain",
+      "category": "pasta",
       "icon": "lasagna"
     },
     "lasagna_plates": {
-      "category": "canned",
+      "category": "pasta",
       "icon": "lasagna"
     },
     "leaf_spinach": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "spinach"
     },
     "leek": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "leek"
     },
     "lemon": {
-      "category": "fruits_vegetables",
+      "category": "fruit",
       "icon": "citrus"
     },
     "lemon_curd": {
-      "category": "dairy",
+      "category": "spreads",
       "icon": "citrus"
     },
     "lemon_juice": {
-      "category": "drinks",
+      "category": "soft_drinks",
       "icon": "citrus"
     },
-    "lemon_pepper": {},
-    "lemon_sorbet": {},
+    "lemon_pepper": {
+      "category": "spices"
+    },
+    "lemon_sorbet": {
+      "category": "freezer"
+    },
     "lemonade": {
-      "category": "drinks",
+      "category": "soft_drinks",
       "icon": "cola"
     },
     "lemongrass": {
-      "category": "fruits_vegetables"
+      "category": "fresh_herbs"
     },
     "lentil_stew": {
-      "category": "bread",
+      "category": "canned",
       "icon": "can_soup"
     },
     "lentils": {
-      "category": "canned",
+      "category": "rice_grains",
       "icon": "lentil"
     },
     "lettuce": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "lettuce"
     },
-    "light_bulb": {},
+    "light_bulb": {
+      "category": "other_household"
+    },
     "lillet": {
-      "category": "drinks",
+      "category": "alcohol",
       "icon": "wine_bottle"
     },
     "lime": {
-      "category": "fruits_vegetables",
+      "category": "fruit",
       "icon": "citrus"
     },
     "linguine": {
-      "category": "grain",
+      "category": "pasta",
       "icon": "pasta"
     },
     "lip_care": {
-      "category": "hygiene",
+      "category": "body_care",
       "icon": "lipstick"
     },
     "liqueur": {
-      "category": "drinks",
+      "category": "alcohol",
       "icon": "vodka"
     },
-    "liquid_soap": {},
+    "liquid_soap": {
+      "category": "body_care"
+    },
     "liquor": {
-      "category": "drinks",
+      "category": "alcohol",
       "icon": "vodka"
     },
-    "lobster": {},
+    "lobster": {
+      "category": "fish"
+    },
     "low-fat_curd_cheese": {
-      "category": "dairy",
+      "category": "yogurt",
       "icon": "yogurt"
     },
     "macaroni": {
+      "category": "pasta",
       "icon": "pasta"
     },
     "mackerel": {
+      "category": "fish",
       "icon": "fish_food"
     },
     "maggi": {
+      "category": "spices",
       "icon": "soy_sauce"
     },
     "magnesium": {
-      "category": "hygiene",
+      "category": "medicine",
       "icon": "pills"
     },
     "mango": {
-      "category": "fruits_vegetables",
+      "category": "fruit",
       "icon": "plum"
     },
     "maple_syrup": {
-      "category": "canned",
+      "category": "spreads",
       "icon": "soy_sauce"
     },
     "margarine": {
-      "category": "dairy",
+      "category": "milk_cream",
       "icon": "butter"
     },
     "marjoram": {
+      "category": "spices",
       "icon": "basil"
     },
     "marshmallows": {
-      "category": "snacks",
+      "category": "sweets",
       "icon": "candy_cane"
     },
-    "marzipan": {},
+    "marzipan": {
+      "category": "baking"
+    },
     "mascara": {
-      "category": "hygiene",
+      "category": "body_care",
       "icon": "mascara"
     },
     "mascarpone": {
-      "category": "dairy",
+      "category": "cheese",
       "icon": "whipped_cream"
     },
     "mask": {
-      "category": "hygiene",
+      "category": "medicine",
       "icon": "jam"
     },
     "matches": {
+      "category": "other_household",
       "icon": "gas"
     },
     "mayonnaise": {
-      "category": "canned",
+      "category": "sauces",
       "icon": "mustard"
     },
     "meat_substitute_product": {
-      "category": "refrigerated",
+      "category": "meat_alternatives",
       "icon": "beef"
     },
     "melon": {
+      "category": "fruit",
       "icon": "melon"
     },
     "microfiber_cloth": {
-      "category": "hygiene",
+      "category": "cleaning",
       "icon": "cleaning_a_surface"
     },
     "microwave_popcorn": {
+      "category": "salty_snacks",
       "icon": "popcorn"
     },
     "milk": {
-      "category": "dairy",
+      "category": "milk_cream",
       "icon": "milk_carton"
     },
     "mint": {
-      "category": "fruits_vegetables",
+      "category": "fresh_herbs",
       "icon": "basil"
     },
     "mint_candy": {
-      "category": "snacks",
+      "category": "sweets",
       "icon": "sweetener"
     },
     "miso_paste": {
-      "category": "canned",
+      "category": "sauces",
       "icon": "bento"
     },
     "mixed_vegetables": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "broccoli"
     },
     "mochis": {
       "category": "freezer",
       "icon": "mozzarella"
     },
-    "moisturizer": {},
+    "moisturizer": {
+      "category": "body_care"
+    },
     "mold_remover": {
-      "category": "hygiene",
+      "category": "cleaning",
       "icon": "spray"
     },
     "mountain_cheese": {
-      "category": "dairy",
+      "category": "cheese",
       "icon": "cheese"
     },
     "mouth_wash": {
-      "category": "hygiene",
+      "category": "body_care",
       "icon": "tooth_cleaning_kit"
     },
     "mozzarella": {
-      "category": "dairy",
+      "category": "cheese",
       "icon": "mozzarella"
     },
     "muesli": {
-      "category": "canned",
+      "category": "cereal",
       "icon": "cereal"
     },
-    "muesli_bar": {},
-    "muffin": {},
+    "muesli_bar": {
+      "category": "sweets"
+    },
+    "muffin": {
+      "category": "bread"
+    },
     "mulled_wine": {
-      "category": "drinks",
+      "category": "alcohol",
       "icon": "tea"
     },
     "mushrooms": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "mushroom"
     },
-    "mussels": {},
+    "mussels": {
+      "category": "fish"
+    },
     "mustard": {
-      "category": "canned",
+      "category": "sauces",
       "icon": "mustard"
     },
     "naan_bread": {
+      "category": "bread",
       "icon": "naan"
     },
-    "nacho_chips": {},
+    "nacho_chips": {
+      "category": "salty_snacks"
+    },
     "nail_file": {
-      "category": "hygiene",
+      "category": "body_care",
       "icon": "nail_polish"
     },
     "nail_polish_remover": {
-      "category": "hygiene",
+      "category": "body_care",
       "icon": "nail_polish"
     },
-    "nectarines": {},
+    "nectarines": {
+      "category": "fruit"
+    },
     "neutral_oil": {
-      "category": "canned",
+      "category": "oil_vinegar",
       "icon": "plastic_bottle"
     },
-    "noodles": {},
+    "noodles": {
+      "category": "pasta"
+    },
     "nori_sheets": {
       "category": "canned",
       "icon": "sushi"
     },
-    "nutella": {},
+    "nutella": {
+      "category": "spreads"
+    },
     "nutmeg": {
-      "category": "canned",
+      "category": "spices",
       "icon": "hazelnut"
     },
     "oat_milk": {
-      "category": "dairy",
+      "category": "milk_cream",
       "icon": "milk_carton"
     },
     "oatmeal": {
-      "category": "grain",
+      "category": "cereal",
       "icon": "wheat"
     },
     "oatmeal_cookies": {
-      "category": "bread",
+      "category": "sweets",
       "icon": "cookies"
     },
     "oatsome": {
+      "category": "cereal",
       "icon": "cereal"
     },
     "obatzda": {
-      "category": "refrigerated",
+      "category": "cheese",
       "icon": "chocolate_spread"
     },
     "oil": {
-      "category": "canned",
+      "category": "oil_vinegar",
       "icon": "plastic_bottle"
     },
     "olive_oil": {
-      "category": "bread",
+      "category": "oil_vinegar",
       "icon": "olive"
     },
     "olives": {
-      "category": "fruits_vegetables",
+      "category": "canned",
       "icon": "olive"
     },
     "onion": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "onion"
     },
     "onion_powder": {
-      "category": "canned",
+      "category": "spices",
       "icon": "onion"
     },
-    "onion_rings": {},
+    "onion_rings": {
+      "category": "freezer"
+    },
     "orange_juice": {
-      "category": "drinks",
+      "category": "soft_drinks",
       "icon": "orange"
     },
     "oranges": {
-      "category": "fruits_vegetables",
+      "category": "fruit",
       "icon": "orange"
     },
     "oregano": {
-      "category": "canned",
+      "category": "spices",
       "icon": "basil"
     },
     "organic_lemon": {
-      "category": "fruits_vegetables",
+      "category": "fruit",
       "icon": "citrus"
     },
     "organic_waste_bags": {
-      "category": "hygiene",
+      "category": "paper_bags",
       "icon": "trash_bag"
     },
     "oysters": {
+      "category": "fish",
       "icon": "shellfish"
     },
     "pak_choi": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "lettuce"
     },
     "pancetta": {
+      "category": "cold_cuts",
       "icon": "bacon"
     },
     "pantyhose": {
-      "category": "hygiene",
+      "category": "body_care",
       "icon": "nappy"
     },
     "papaya": {
-      "category": "fruits_vegetables",
+      "category": "fruit",
       "icon": "papaya"
     },
     "paprika": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "paprika"
     },
     "paprika_seasoning": {
-      "category": "canned",
+      "category": "spices",
       "icon": "spice"
     },
     "pardina_lentils_dried": {
-      "category": "canned",
+      "category": "rice_grains",
       "icon": "lentil"
     },
     "parmesan": {
-      "category": "dairy",
+      "category": "cheese",
       "icon": "cheese"
     },
     "parsley": {
-      "category": "fruits_vegetables",
+      "category": "fresh_herbs",
       "icon": "basil"
     },
     "pasta": {
-      "category": "grain",
+      "category": "pasta",
       "icon": "penne"
     },
-    "pasta_sauce": {},
-    "pastrami": {},
-    "pastry": {},
+    "pasta_sauce": {
+      "category": "sauces"
+    },
+    "pastrami": {
+      "category": "cold_cuts"
+    },
+    "pastry": {
+      "category": "bread"
+    },
     "peach": {
-      "category": "fruits_vegetables",
+      "category": "fruit",
       "icon": "apricot"
     },
     "peanut_butter": {
-      "category": "dairy",
+      "category": "spreads",
       "icon": "peanuts"
     },
     "peanut_flips": {
-      "category": "snacks",
+      "category": "salty_snacks",
       "icon": "peanuts"
     },
     "peanut_oil": {
-      "category": "drinks",
+      "category": "oil_vinegar",
       "icon": "peanuts"
     },
     "peanuts": {
-      "category": "snacks",
+      "category": "nuts",
       "icon": "peanuts"
     },
     "pears": {
-      "category": "fruits_vegetables",
+      "category": "fruit",
       "icon": "pear"
     },
     "peas": {
@@ -1333,51 +1709,57 @@
       "icon": "peas"
     },
     "pecans": {
+      "category": "nuts",
       "icon": "pecan"
     },
     "penne": {
-      "category": "grain",
+      "category": "pasta",
       "icon": "penne"
     },
     "pepper": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "spice"
     },
     "pepper_mill": {
-      "category": "fruits_vegetables"
+      "category": "spices"
     },
     "peppercorns": {
+      "category": "spices",
       "icon": "spice"
     },
     "peppermint": {
+      "category": "fresh_herbs",
       "icon": "basil"
     },
     "peppers": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "paprika"
     },
     "persian_rice": {
-      "category": "canned",
+      "category": "rice_grains",
       "icon": "grains_of_rice"
     },
     "pesto": {
-      "category": "canned",
+      "category": "sauces",
       "icon": "mayonnaise"
     },
-    "pet_food": {},
+    "pet_food": {
+      "category": "pets"
+    },
     "pickles": {
+      "category": "canned",
       "icon": "cucumber"
     },
     "pilsner": {
-      "category": "drinks",
+      "category": "alcohol",
       "icon": "beer_bottle"
     },
     "pine_nuts": {
-      "category": "canned",
+      "category": "nuts",
       "icon": "nut"
     },
     "pineapple": {
-      "category": "fruits_vegetables",
+      "category": "fruit",
       "icon": "pineapple"
     },
     "pita_bag": {
@@ -1396,36 +1778,44 @@
       "icon": "salami_pizza"
     },
     "plant_magarine": {
-      "category": "dairy",
+      "category": "milk_cream",
       "icon": "butter"
     },
     "plant_oil": {
-      "category": "fruits_vegetables",
+      "category": "oil_vinegar",
       "icon": "wine_bottle"
     },
     "plaster": {
-      "category": "hygiene",
+      "category": "medicine",
       "icon": "bandage"
     },
     "plum": {
+      "category": "fruit",
       "icon": "plum"
     },
     "pointed_peppers": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "paprika"
     },
     "popcorn": {
+      "category": "salty_snacks",
       "icon": "popcorn"
     },
     "porcini_mushrooms": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "mushroom"
     },
-    "porridge": {},
-    "potato_chips": {},
-    "potato_croquettes": {},
+    "porridge": {
+      "category": "cereal"
+    },
+    "potato_chips": {
+      "category": "salty_snacks"
+    },
+    "potato_croquettes": {
+      "category": "freezer"
+    },
     "potato_dumpling_dough": {
-      "category": "snacks",
+      "category": "refrigerated",
       "icon": "potato"
     },
     "potato_wedges": {
@@ -1433,30 +1823,36 @@
       "icon": "french_fries"
     },
     "potatoes": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "potato"
     },
     "potting_soil": {
+      "category": "other_household",
       "icon": "flowers"
     },
     "powder": {
       "icon": "face_powder"
     },
     "powdered_sugar": {
-      "category": "bread",
+      "category": "baking",
       "icon": "sugar"
     },
-    "prawns": {},
-    "pretzel": {},
+    "prawns": {
+      "category": "fish"
+    },
+    "pretzel": {
+      "category": "bread"
+    },
     "processed_cheese": {
-      "category": "dairy",
+      "category": "cheese",
       "icon": "cheese"
     },
     "prosecco": {
-      "category": "drinks",
+      "category": "alcohol",
       "icon": "champagne_bottle"
     },
     "prune": {
+      "category": "nuts",
       "icon": "plum"
     },
     "puff_pastry": {
@@ -1464,135 +1860,139 @@
       "icon": "salami_pizza"
     },
     "pumpkin": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "pumpkin"
     },
     "pumpkin_seeds": {
-      "category": "fruits_vegetables",
+      "category": "nuts",
       "icon": "almond"
     },
     "quark": {
-      "category": "dairy",
+      "category": "yogurt",
       "icon": "yogurt"
     },
     "quinoa": {
-      "category": "grain",
+      "category": "rice_grains",
       "icon": "lentil"
     },
     "radicchio": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "radish"
     },
     "radish": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "radish"
     },
-    "raisins": {},
+    "raisins": {
+      "category": "nuts"
+    },
     "ramen": {
-      "category": "grain",
+      "category": "pasta",
       "icon": "noodles"
     },
     "rapeseed_oil": {
-      "category": "canned"
+      "category": "oil_vinegar"
     },
     "raspberries": {
-      "category": "fruits_vegetables",
+      "category": "fruit",
       "icon": "raspberry"
     },
     "raspberry_syrup": {
-      "category": "drinks",
+      "category": "soft_drinks",
       "icon": "raspberry"
     },
     "razor_blades": {
-      "category": "hygiene",
+      "category": "body_care",
       "icon": "razor"
     },
     "red_bull": {
-      "category": "drinks",
+      "category": "soft_drinks",
       "icon": "energy_drink"
     },
     "red_cabbage": {
-      "category": "canned",
+      "category": "vegetables",
       "icon": "cabbage"
     },
     "red_chili": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "chili_pepper"
     },
     "red_curry_paste": {
-      "category": "canned",
+      "category": "sauces",
       "icon": "mayonnaise"
     },
     "red_lentils": {
-      "category": "canned",
+      "category": "rice_grains",
       "icon": "grains_of_rice"
     },
     "red_onions": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "onion"
     },
     "red_pesto": {
-      "category": "grain",
+      "category": "sauces",
       "icon": "cookie_jar"
     },
     "red_wine": {
-      "category": "drinks",
+      "category": "alcohol",
       "icon": "wine_bottle"
     },
     "red_wine_vinegar": {
-      "category": "canned",
+      "category": "oil_vinegar",
       "icon": "rice_vinegar"
     },
     "rhubarb": {
-      "category": "fruits_vegetables",
+      "category": "fruit",
       "icon": "asparagus"
     },
     "ribbon_noodles": {
-      "category": "canned",
+      "category": "pasta",
       "icon": "pasta"
     },
     "rice": {
-      "category": "grain",
+      "category": "rice_grains",
       "icon": "grains_of_rice"
     },
     "rice_cakes": {
-      "category": "snacks",
+      "category": "salty_snacks",
       "icon": "biscuits"
     },
-    "rice_milk": {},
+    "rice_milk": {
+      "category": "milk_cream"
+    },
     "rice_noodles": {
-      "category": "canned",
+      "category": "pasta",
       "icon": "noodles"
     },
     "rice_paper": {
-      "category": "canned",
+      "category": "rice_grains",
       "icon": "biscuits"
     },
     "rice_ribbon_noodles": {
-      "category": "grain"
+      "category": "pasta"
     },
     "rice_vinegar": {
-      "category": "canned",
+      "category": "oil_vinegar",
       "icon": "rice_vinegar"
     },
     "ricotta": {
-      "category": "dairy",
+      "category": "cheese",
       "icon": "cheese"
     },
     "rinse_tabs": {
-      "category": "hygiene",
+      "category": "cleaning",
       "icon": "soap_bubble"
     },
     "rinsing_agent": {
-      "category": "hygiene",
+      "category": "cleaning",
       "icon": "washing_dishes"
     },
     "risotto_rice": {
-      "category": "grain",
+      "category": "rice_grains",
       "icon": "grains_of_rice"
     },
     "rocket": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "lettuce"
     },
     "roll": {
@@ -1600,74 +2000,85 @@
       "icon": "bread"
     },
     "rosemary": {
-      "category": "fruits_vegetables",
+      "category": "fresh_herbs",
       "icon": "basil"
     },
     "rye_bread": {
+      "category": "bread",
       "icon": "bread"
     },
-    "saffron": {},
+    "saffron": {
+      "category": "spices"
+    },
     "saffron_threads": {
-      "category": "canned",
+      "category": "spices",
       "icon": "natural_food"
     },
     "sage": {
-      "category": "fruits_vegetables",
+      "category": "fresh_herbs",
       "icon": "basil"
     },
     "salad": {
-      "category": "fruits_vegetables"
+      "category": "vegetables"
     },
     "salad_dressing": {
+      "category": "sauces",
       "icon": "dressing"
     },
     "salad_mix": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "lettuce"
     },
     "salad_seeds_mix": {
-      "category": "fruits_vegetables",
+      "category": "spices",
       "icon": "chia_seeds"
     },
     "salami": {
+      "category": "cold_cuts",
       "icon": "salami"
     },
-    "salmon": {},
+    "salmon": {
+      "category": "fish"
+    },
     "salt": {
-      "category": "canned",
+      "category": "spices",
       "icon": "salt_shaker"
     },
     "salt_mill": {
-      "category": "fruits_vegetables"
+      "category": "spices"
     },
     "sambal_oelek": {
-      "category": "canned",
+      "category": "sauces",
       "icon": "mayonnaise"
     },
-    "sardines": {},
+    "sardines": {
+      "category": "canned"
+    },
     "sauce": {
-      "category": "canned",
+      "category": "sauces",
       "icon": "sauce"
     },
-    "sauerkraut": {},
+    "sauerkraut": {
+      "category": "canned"
+    },
     "sausage": {
-      "category": "refrigerated",
+      "category": "cold_cuts",
       "icon": "sausage"
     },
     "sausages": {
-      "category": "refrigerated",
+      "category": "cold_cuts",
       "icon": "sausage"
     },
     "savoy_cabbage": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "cabbage"
     },
     "scallion": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "onion"
     },
     "scattered_cheese": {
-      "category": "dairy",
+      "category": "cheese",
       "icon": "cheese"
     },
     "schlemmerfilet": {
@@ -1679,115 +2090,137 @@
       "icon": "pasta"
     },
     "sea_salt": {
+      "category": "spices",
       "icon": "salt_shaker"
     },
-    "seaweed": {},
+    "seaweed": {
+      "category": "canned"
+    },
     "semolina_porridge": {
-      "category": "dairy",
+      "category": "refrigerated",
       "icon": "whipped_cream"
     },
     "sesame": {
-      "category": "canned",
+      "category": "nuts",
       "icon": "lentil"
     },
     "sesame_oil": {
-      "category": "canned",
+      "category": "oil_vinegar",
       "icon": "beer_bottle"
     },
     "shallot": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "onion"
     },
     "shampoo": {
-      "category": "hygiene",
+      "category": "body_care",
       "icon": "shampoo"
     },
     "shaving_foam": {
-      "category": "hygiene",
+      "category": "body_care",
       "icon": "razor"
     },
     "shawarma_spice": {
+      "category": "spices",
       "icon": "natural_food"
     },
-    "sheep_cheese": {},
-    "sherbet": {},
+    "sheep_cheese": {
+      "category": "cheese"
+    },
+    "sherbet": {
+      "category": "sweets"
+    },
     "shiitake_mushroom": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "mushroom"
     },
-    "shoe_insoles": {},
+    "shoe_insoles": {
+      "category": "body_care"
+    },
     "shower_gel": {
-      "category": "hygiene",
+      "category": "body_care",
       "icon": "shampoo"
     },
     "shredded_cheese": {
-      "category": "dairy",
+      "category": "cheese",
       "icon": "cheese"
     },
-    "shrimp": {},
-    "shrimp_chips": {},
-    "skim_milk": {},
+    "shrimp": {
+      "category": "fish"
+    },
+    "shrimp_chips": {
+      "category": "salty_snacks"
+    },
+    "skim_milk": {
+      "category": "milk_cream"
+    },
     "skyr": {
-      "category": "dairy",
+      "category": "yogurt",
       "icon": "yogurt"
     },
     "sliced_cheese": {
-      "category": "dairy",
+      "category": "cheese",
       "icon": "cheese"
     },
     "smoked_paprika": {
-      "category": "canned",
+      "category": "spices",
       "icon": "paprika"
     },
     "smoked_tofu": {
-      "category": "refrigerated",
+      "category": "meat_alternatives",
       "icon": "natural_food"
     },
     "snacks": {
-      "category": "snacks",
+      "category": "salty_snacks",
       "icon": "peanuts"
     },
-    "snap_peas": {},
+    "snap_peas": {
+      "category": "vegetables"
+    },
     "soap": {
-      "category": "hygiene",
+      "category": "body_care",
       "icon": "soap"
     },
     "soba_noodles": {
-      "category": "grain",
+      "category": "pasta",
       "icon": "noodles"
     },
     "soft_drinks": {
-      "category": "drinks",
+      "category": "soft_drinks",
       "icon": "cola"
     },
     "soup_vegetables": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "carrot"
     },
     "sour_cream": {
-      "category": "dairy",
+      "category": "milk_cream",
       "icon": "whipped_cream"
     },
     "sour_cucumbers": {
       "category": "canned",
       "icon": "cucumber"
     },
-    "sour_milk": {},
+    "sour_milk": {
+      "category": "milk_cream"
+    },
     "soy_cream": {
-      "category": "dairy",
+      "category": "milk_cream",
       "icon": "tetra_pak"
     },
     "soy_hack": {
-      "category": "refrigerated",
+      "category": "meat_alternatives",
       "icon": "meat"
     },
-    "soy_milk": {},
+    "soy_milk": {
+      "category": "milk_cream"
+    },
     "soy_sauce": {
-      "category": "canned",
+      "category": "sauces",
       "icon": "soy_sauce"
     },
     "soy_shred": {
-      "category": "refrigerated",
+      "category": "meat_alternatives",
       "icon": "soy"
     },
     "spaetzle": {
@@ -1795,60 +2228,65 @@
       "icon": "pasta"
     },
     "spaghetti": {
-      "category": "grain",
+      "category": "pasta",
       "icon": "pasta"
     },
     "sparkling_water": {
-      "category": "drinks",
+      "category": "soft_drinks",
       "icon": "plastic_bottle"
     },
-    "spatula": {},
+    "spatula": {
+      "category": "other_household"
+    },
     "spelt": {
-      "category": "grain",
+      "category": "rice_grains",
       "icon": "barley"
     },
     "spinach": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "spinach"
     },
     "sponge_cloth": {
-      "category": "hygiene",
+      "category": "cleaning",
       "icon": "washing_dishes"
     },
     "sponge_fingers": {
-      "category": "snacks",
+      "category": "sweets",
       "icon": "bicycle_helmet"
     },
     "sponge_wipes": {
-      "category": "hygiene",
+      "category": "cleaning",
       "icon": "washing_dishes"
     },
     "sponges": {
-      "category": "hygiene",
+      "category": "cleaning",
       "icon": "soap_bubble"
     },
     "spreading_cream": {
-      "category": "dairy",
+      "category": "cheese",
       "icon": "chocolate_spread"
     },
     "spring_onions": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "leek"
     },
     "sprite": {
-      "category": "drinks",
+      "category": "soft_drinks",
       "icon": "cola"
     },
     "sprouts": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "asparagus"
     },
-    "squash": {},
+    "squash": {
+      "category": "vegetables"
+    },
     "sriracha": {
-      "category": "canned",
+      "category": "sauces",
       "icon": "soy_sauce"
     },
     "steak": {
+      "category": "meat",
       "icon": "beef"
     },
     "strained_tomatoes": {
@@ -1856,28 +2294,30 @@
       "icon": "tomato"
     },
     "strawberries": {
-      "category": "fruits_vegetables",
+      "category": "fruit",
       "icon": "strawberry"
     },
     "sugar": {
-      "category": "dairy",
+      "category": "baking",
       "icon": "sugar"
     },
-    "summer_roll_paper": {},
+    "summer_roll_paper": {
+      "category": "rice_grains"
+    },
     "sunflower_oil": {
-      "category": "canned",
+      "category": "oil_vinegar",
       "icon": "plastic_bottle"
     },
     "sunflower_seeds": {
-      "category": "grain",
+      "category": "nuts",
       "icon": "grains_of_rice"
     },
     "sunscreen": {
-      "category": "hygiene",
+      "category": "body_care",
       "icon": "antiseptic_cream"
     },
     "sushi_rice": {
-      "category": "canned",
+      "category": "rice_grains",
       "icon": "grains_of_rice"
     },
     "swabian_ravioli": {
@@ -1885,55 +2325,61 @@
       "icon": "dumplings"
     },
     "sweet_chili_sauce": {
-      "category": "canned",
+      "category": "sauces",
       "icon": "soy_sauce"
     },
     "sweet_potato": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "sweet_potato"
     },
     "sweet_potatoes": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "sweet_potato"
     },
     "sweets": {
-      "category": "snacks",
+      "category": "sweets",
       "icon": "candy_cane"
     },
-    "tabasco": {},
+    "tabasco": {
+      "category": "sauces"
+    },
     "table_salt": {
-      "category": "canned",
+      "category": "spices",
       "icon": "salt_shaker"
     },
-    "tacos": {},
+    "tacos": {
+      "category": "bread"
+    },
     "tagliatelle": {
-      "category": "canned",
+      "category": "pasta",
       "icon": "pasta"
     },
     "tahini": {
-      "category": "canned",
+      "category": "spreads",
       "icon": "mayonnaise"
     },
     "tangerines": {
-      "category": "fruits_vegetables",
+      "category": "fruit",
       "icon": "orange"
     },
     "tape": {
+      "category": "other_household",
       "icon": "tape"
     },
     "tapioca_flour": {
+      "category": "baking",
       "icon": "flour"
     },
     "tea": {
-      "category": "drinks",
+      "category": "coffee_tea",
       "icon": "tea"
     },
     "teriyaki_sauce": {
-      "category": "canned",
+      "category": "sauces",
       "icon": "soy_sauce"
     },
     "thyme": {
-      "category": "fruits_vegetables",
+      "category": "fresh_herbs",
       "icon": "basil"
     },
     "toast": {
@@ -1941,15 +2387,15 @@
       "icon": "bread_loaf"
     },
     "tofu": {
-      "category": "refrigerated",
+      "category": "meat_alternatives",
       "icon": "natural_food"
     },
     "toilet_paper": {
-      "category": "hygiene",
+      "category": "paper_bags",
       "icon": "toilet_paper"
     },
     "tomato_juice": {
-      "category": "canned",
+      "category": "soft_drinks",
       "icon": "tomato"
     },
     "tomato_paste": {
@@ -1957,114 +2403,136 @@
       "icon": "tomato"
     },
     "tomato_sauce": {
-      "category": "canned",
+      "category": "sauces",
       "icon": "tomato"
     },
     "tomatoes": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "tomato"
     },
     "tonic_water": {
-      "category": "drinks",
+      "category": "soft_drinks",
       "icon": "wine_bottle"
     },
-    "tooth_picks": {},
-    "toothbrush": {},
+    "tooth_picks": {
+      "category": "other_household"
+    },
+    "toothbrush": {
+      "category": "body_care"
+    },
     "toothpaste": {
-      "category": "hygiene",
+      "category": "body_care",
       "icon": "tooth_cleaning_kit"
     },
     "tortellini": {
-      "category": "grain",
+      "category": "pasta",
       "icon": "pasta"
     },
     "tortilla_chips": {
-      "category": "snacks",
+      "category": "salty_snacks",
       "icon": "nachos"
     },
-    "tortillas": {},
+    "tortillas": {
+      "category": "bread"
+    },
     "tuna": {
       "category": "canned",
       "icon": "fish_food"
     },
-    "turkey": {},
+    "turkey": {
+      "category": "meat"
+    },
     "turmeric": {
-      "category": "bread",
+      "category": "spices",
       "icon": "biscuits"
     },
-    "turnips": {},
+    "turnips": {
+      "category": "vegetables"
+    },
     "tzatziki": {
       "category": "refrigerated",
       "icon": "yogurt"
     },
     "udon_noodles": {
-      "category": "canned",
+      "category": "pasta",
       "icon": "noodles"
     },
     "uht_milk": {
-      "category": "dairy",
+      "category": "milk_cream",
       "icon": "milk_carton"
     },
-    "vanilla": {},
-    "vanilla_extract": {},
-    "vanilla_pudding": {},
+    "vanilla": {
+      "category": "baking"
+    },
+    "vanilla_extract": {
+      "category": "baking"
+    },
+    "vanilla_pudding": {
+      "category": "yogurt"
+    },
     "vanilla_sugar": {
-      "category": "dairy",
+      "category": "baking",
       "icon": "flour"
     },
-    "veal": {},
+    "veal": {
+      "category": "meat"
+    },
     "vegetable_bouillon_cube": {
-      "category": "canned",
+      "category": "spices",
       "icon": "can_soup"
     },
     "vegetable_broth": {
-      "category": "canned",
+      "category": "spices",
       "icon": "mayonnaise"
     },
     "vegetable_oil": {
-      "category": "canned",
+      "category": "oil_vinegar",
       "icon": "wine_bottle"
     },
     "vegetable_onion": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "onion"
     },
     "vegetables": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "broccoli"
     },
     "vegetarian_cold_cuts": {
-      "category": "refrigerated",
+      "category": "meat_alternatives",
       "icon": "salami"
     },
     "vinegar": {
-      "category": "canned",
+      "category": "oil_vinegar",
       "icon": "rice_vinegar"
     },
     "vitamin_tablets": {
-      "category": "bread",
+      "category": "medicine",
       "icon": "pills"
     },
     "vodka": {
-      "category": "drinks",
+      "category": "alcohol",
       "icon": "vodka"
     },
-    "waffles": {},
+    "waffles": {
+      "category": "bread"
+    },
     "walnuts": {
-      "category": "dairy",
+      "category": "nuts",
       "icon": "brazil_nut"
     },
     "washing_gel": {
-      "category": "hygiene",
+      "category": "body_care",
       "icon": "soap_bubble"
     },
-    "washing_liquid": {},
+    "washing_liquid": {
+      "category": "cleaning"
+    },
     "washing_powder": {
-      "category": "hygiene",
+      "category": "cleaning",
       "icon": "soap_bubble"
     },
     "water": {
-      "category": "drinks",
+      "category": "soft_drinks",
       "icon": "water"
     },
     "water_ice": {
@@ -2072,35 +2540,41 @@
       "icon": "ice_cream_cone"
     },
     "watermelon": {
-      "category": "fruits_vegetables",
+      "category": "fruit",
       "icon": "melon"
     },
     "wc_cleaner": {
-      "category": "hygiene",
+      "category": "cleaning",
       "icon": "spray"
     },
-    "wheat": {},
+    "wheat": {
+      "category": "rice_grains"
+    },
     "wheat_flour": {
-      "category": "bread",
+      "category": "baking",
       "icon": "flour"
     },
     "whipped_cream": {
-      "category": "dairy",
+      "category": "milk_cream",
       "icon": "whipped_cream"
     },
-    "white_beans": {},
+    "white_beans": {
+      "category": "canned"
+    },
     "white_bread": {
+      "category": "bread",
       "icon": "bread_loaf"
     },
     "white_chocolate": {
+      "category": "sweets",
       "icon": "chocolate_bar"
     },
     "white_wine": {
-      "category": "drinks",
+      "category": "alcohol",
       "icon": "wine_bottle"
     },
     "white_wine_vinegar": {
-      "category": "canned",
+      "category": "oil_vinegar",
       "icon": "wine_bottle"
     },
     "whole_canned_tomatoes": {
@@ -2108,24 +2582,29 @@
       "icon": "tomato"
     },
     "wild_berries": {
-      "category": "fruits_vegetables",
+      "category": "fruit",
       "icon": "raspberry"
     },
     "wild_rice": {
-      "category": "canned",
+      "category": "rice_grains",
       "icon": "grains_of_rice"
     },
     "wildberry_lillet": {
-      "category": "drinks",
+      "category": "alcohol",
       "icon": "cocktail_shaker"
     },
-    "wine": {},
-    "wipes": {},
+    "wine": {
+      "category": "alcohol"
+    },
+    "wipes": {
+      "category": "body_care"
+    },
     "worcester_sauce": {
-      "category": "canned",
+      "category": "sauces",
       "icon": "worcestershire_sauce"
     },
     "wrapping_paper": {
+      "category": "other_household",
       "icon": "sheets"
     },
     "wraps": {
@@ -2133,31 +2612,31 @@
       "icon": "nachos"
     },
     "yeast": {
-      "category": "refrigerated",
+      "category": "baking",
       "icon": "lentil"
     },
     "yeast_flakes": {
-      "category": "canned",
+      "category": "spices",
       "icon": "lentil"
     },
     "yoghurt": {
-      "category": "dairy",
+      "category": "yogurt",
       "icon": "yogurt"
     },
     "yogurt": {
-      "category": "dairy",
+      "category": "yogurt",
       "icon": "yogurt"
     },
     "yum_yum": {
-      "category": "canned",
+      "category": "sauces",
       "icon": "noodles"
     },
     "zinc_cream": {
-      "category": "hygiene",
+      "category": "medicine",
       "icon": "antiseptic_cream"
     },
     "zucchini": {
-      "category": "fruits_vegetables",
+      "category": "vegetables",
       "icon": "cucumber"
     }
   }

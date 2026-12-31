@@ -1,5 +1,6 @@
 {
   "categories": {
+    "baking": "🧁 Pečenje kolača",
     "bread": "🍞Peciva",
     "canned": "🥫 Dugotrajne namirnice",
     "dairy": "🥛 Mliječni proizvodi",
@@ -7,9 +8,15 @@
     "freezer": "❄️ Roba za zamrzavanje",
     "fruits_vegetables": "🥬 Voće i povrće",
     "grain": "🥟 Tjestenina i žitarice",
+    "household": "🧽 Kućanstvo",
     "hygiene": "🧼 Higijenski proizvodi",
+    "meat_alternatives": "🌱 Zamjene za meso",
+    "meat_fish": "🥩 Meso i riba",
+    "pets": "🐾 Kućni ljubimci",
     "refrigerated": "💧 Roba za frižider",
-    "snacks": "🥜 Grickalice"
+    "snacks": "🥜 Grickalice",
+    "spices_sauces": "🧂 Začini i umaci",
+    "spreads": "🍯 Namazi"
   },
   "items": {
     "agave_syrup": "Agavin sirup",

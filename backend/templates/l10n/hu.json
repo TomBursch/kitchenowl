@@ -1,5 +1,6 @@
 {
   "categories": {
+    "baking": "🧁 Sütés",
     "bread": "🍞 Pékáru",
     "canned": "🥫Konzervek",
     "dairy": "🥛 Tejtermékek",
@@ -7,9 +8,15 @@
     "freezer": "❄️ Fagyasztott termékek",
     "fruits_vegetables": "🥬 Zöldségek és gyümölcsök",
     "grain": "🥟 Tészta és gabonafélék",
+    "household": "🧽 Háztartás",
     "hygiene": "🧼 Higéniás termékek",
+    "meat_alternatives": "🌱 Húshelyettesítők",
+    "meat_fish": "🥩 Hús és hal",
+    "pets": "🐾 Háziállatok",
     "refrigerated": "💧 Hűtött termékek",
-    "snacks": "🥜 Nasi"
+    "snacks": "🥜 Nasi",
+    "spices_sauces": "🧂 Fűszerek és szószok",
+    "spreads": "🍯 Kenhető krémek"
   },
   "items": {
     "agave_syrup": "Agavé szirup",

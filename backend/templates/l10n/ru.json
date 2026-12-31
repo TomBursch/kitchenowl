@@ -1,5 +1,6 @@
 {
   "categories": {
+    "baking": "🧁 Для выпечки",
     "bread": "🍞 Выпечка",
     "canned": "🥫 Консервы",
     "dairy": "🥛 Молочное",
@@ -7,9 +8,15 @@
     "freezer": "❄️ Заморозка",
     "fruits_vegetables": "🥬 Фрукты и овощи",
     "grain": "🥟 Макароны и крупы",
+    "household": "🧽 Хозтовары",
     "hygiene": "🧼 Гигиена",
+    "meat_alternatives": "🌱 Заменители мяса",
+    "meat_fish": "🥩 Мясо и рыба",
+    "pets": "🐾 Домашние животные",
     "refrigerated": "💧 Охлаждённое",
-    "snacks": "🥜 Перекус"
+    "snacks": "🥜 Перекус",
+    "spices_sauces": "🧂 Специи и соусы",
+    "spreads": "🍯 Пасты и джемы"
   },
   "items": {
     "agave_syrup": "Сироп агавы",

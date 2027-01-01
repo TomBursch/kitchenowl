@@ -13,6 +13,9 @@ def clusterShoppings(shoppinglist_id: int) -> list | None:
         app.logger.info("no history to investigate")
         return None
 
+    # Ensure chronological order before clustering and deduplicating
+    dropped = sorted(dropped, key=lambda d: (d.created_at, d.id or 0))
+
     # determine shopping instances via clustering
     times = [int(time.mktime(d.created_at.timetuple())) for d in dropped]
 
@@ -39,7 +42,7 @@ def clusterShoppings(shoppinglist_id: int) -> list | None:
     # indices to list of itemlists for each found shopping instance
     shopping_instances = [[dropped[i].item_id for i in cluster] for cluster in clusters]
 
-    # remove duplicates in the instances
-    shopping_instances = [list(set(instance)) for instance in shopping_instances]
+    # remove duplicates while preserving chronological order
+    shopping_instances = [list(dict.fromkeys(instance)) for instance in shopping_instances]
 
     return shopping_instances

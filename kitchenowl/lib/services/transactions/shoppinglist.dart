@@ -214,12 +214,14 @@ class TransactionShoppingListRemoveItems extends Transaction<bool> {
   final Household household;
   final ShoppingList shoppinglist;
   final List<ShoppinglistItem> items;
+  final Map<int, DateTime> itemTimestamps;
 
   TransactionShoppingListRemoveItems({
     DateTime? timestamp,
     required this.household,
     required this.items,
     required this.shoppinglist,
+    this.itemTimestamps = const {},
   }) : super.internal(
           timestamp ?? DateTime.now(),
           "TransactionShoppingListDeleteItems",
@@ -236,6 +238,14 @@ class TransactionShoppingListRemoveItems extends Transaction<bool> {
             .map((e) => ShoppinglistItem.fromJson(e))
             .toList(),
         timestamp: timestamp,
+        itemTimestamps: map['item_timestamps'] is Map
+            ? (map['item_timestamps'] as Map).map(
+                (k, v) => MapEntry(
+                  int.parse(k.toString()),
+                  DateTime.fromMillisecondsSinceEpoch(v as int, isUtc: true),
+                ),
+              )
+            : const {},
       );
 
   @override
@@ -247,6 +257,10 @@ class TransactionShoppingListRemoveItems extends Transaction<bool> {
       'household': household.toJsonWithId(),
       "shoppinglist": shoppinglist.toJsonWithId(),
       "items": items.map((e) => e.toJsonWithId()).toList(),
+      if (itemTimestamps.isNotEmpty)
+        'item_timestamps': itemTimestamps.map(
+          (id, dt) => MapEntry(id.toString(), dt.toUtc().millisecondsSinceEpoch),
+        ),
     });
 
   @override
@@ -268,7 +282,8 @@ class TransactionShoppingListRemoveItems extends Transaction<bool> {
   Future<bool?> runOnline() {
     runLocal();
 
-    return ApiService.getInstance().removeItems(shoppinglist, items, timestamp);
+    return ApiService.getInstance()
+        .removeItems(shoppinglist, items, timestamp, itemTimestamps);
   }
 }
 

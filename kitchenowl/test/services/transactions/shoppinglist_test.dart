@@ -57,4 +57,45 @@ void main() {
     expect(await searchLocally("apple"), ["Äpple"]);
     expect(await searchLocally("creme"), ["Crème fraîche"]);
   });
+
+  test("TransactionShoppingListRemoveItems preserves itemTimestamps in JSON",
+      () {
+    final t1 = DateTime.utc(2027, 1, 1, 12, 0, 0);
+    final t2 = DateTime.utc(2027, 1, 1, 12, 1, 30);
+    final batchTime = DateTime.utc(2027, 1, 1, 12, 5, 0);
+    final tx = TransactionShoppingListRemoveItems(
+      household: household,
+      shoppinglist: const ShoppingList(id: 1, name: "Groceries"),
+      items: const [
+        ShoppinglistItem(id: 50, name: "Bananas"),
+        ShoppinglistItem(id: 10, name: "Eggs"),
+      ],
+      timestamp: batchTime,
+      itemTimestamps: {50: t1, 10: t2},
+    );
+
+    final json = tx.toJson();
+    expect(json['item_timestamps'], {
+      '50': t1.millisecondsSinceEpoch,
+      '10': t2.millisecondsSinceEpoch,
+    });
+
+    final decoded =
+        TransactionShoppingListRemoveItems.fromJson(json, batchTime);
+    expect(decoded.itemTimestamps, {50: t1, 10: t2});
+  });
+
+  test("TransactionShoppingListRemoveItems.fromJson handles legacy payload",
+      () {
+    final batchTime = DateTime.utc(2027, 1, 1, 12, 5, 0);
+    final decoded = TransactionShoppingListRemoveItems.fromJson({
+      'household': household.toJsonWithId(),
+      'shoppinglist': const ShoppingList(id: 1, name: "Groceries").toJsonWithId(),
+      'items': [
+        const ShoppinglistItem(id: 10, name: "Eggs").toJsonWithId(),
+      ],
+    }, batchTime);
+
+    expect(decoded.itemTimestamps, isEmpty);
+  });
 }

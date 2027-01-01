@@ -130,19 +130,23 @@ extension ShoppinglistApi on ApiService {
     ShoppingList shoppinglist,
     List<ShoppinglistItem> items, [
     DateTime? time,
+    Map<int, DateTime>? itemTimestamps,
   ]) async {
     final res = await delete(
       '${route(shoppinglist: shoppinglist)}/items',
       body: jsonEncode({
-        "items": items
-            .map(
-              (item) => {
-                'item_id': item.id,
-                if (time != null)
-                  'removed_at': time.toUtc().millisecondsSinceEpoch,
-              },
-            )
-            .toList(),
+        "items": items.map((item) {
+          final itemId = item.id;
+          final removedAt = (itemId != null && itemTimestamps != null
+                  ? itemTimestamps[itemId]
+                  : null) ??
+              time;
+          return {
+            'item_id': item.id,
+            if (removedAt != null)
+              'removed_at': removedAt.toUtc().millisecondsSinceEpoch,
+          };
+        }).toList(),
       }),
     );
 

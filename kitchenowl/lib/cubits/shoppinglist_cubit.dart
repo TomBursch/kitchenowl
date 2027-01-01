@@ -18,6 +18,10 @@ import 'package:kitchenowl/services/transaction_handler.dart';
 
 class ShoppinglistCubit extends Cubit<ShoppinglistCubitState> {
   final Household household;
+  final TransactionHandler _transactionHandler;
+  final DateTime Function() _now;
+  final bool _listenToServices;
+  final Map<int, DateTime> _selectedItemTimestamps = {};
   Future<void>? _refreshThread;
   String? _refreshCurrentQuery;
   Timer? _periodicRefreshTimer;
@@ -27,8 +31,11 @@ class ShoppinglistCubit extends Cubit<ShoppinglistCubitState> {
       ? (state as SearchShoppinglistCubitState).query
       : "";
 
-  ShoppinglistCubit(this.household)
-      : super(const LoadingShoppinglistCubitState()) {
+  ShoppinglistCubit(this.household, {DateTime Function()? now})
+      : _transactionHandler = TransactionHandler.getInstance(),
+        _now = now ?? DateTime.now,
+        _listenToServices = true,
+        super(const LoadingShoppinglistCubitState()) {
     PreferenceStorage.getInstance().readInt(key: 'itemSorting').then((i) {
       if (i != null && state.sorting.index != i) {
         setSorting(
@@ -62,6 +69,16 @@ class ShoppinglistCubit extends Cubit<ShoppinglistCubitState> {
     );
   }
 
+  ShoppinglistCubit.forTesting(
+    TransactionHandler transactionHandler,
+    this.household,
+    ShoppinglistCubitState initialState, {
+    DateTime Function()? now,
+  })  : _transactionHandler = transactionHandler,
+        _now = now ?? DateTime.now,
+        _listenToServices = false,
+        super(initialState);
+
   void _onConnectionChange() {
     final current = ApiService.getInstance().connectionStatus;
     if (current == Connection.authenticated &&
@@ -74,15 +91,17 @@ class ShoppinglistCubit extends Cubit<ShoppinglistCubitState> {
   @override
   Future<void> close() async {
     _periodicRefreshTimer?.cancel();
-    ApiService.getInstance().removeListener(_onConnectionChange);
-    ApiService.getInstance().offShoppinglistAdd(onShoppinglistAdd);
-    ApiService.getInstance().offShoppinglistUpdate(onShoppinglistUpdate);
-    ApiService.getInstance().offShoppinglistDelete(onShoppinglistDelete);
-    ApiService.getInstance().offShoppinglistItemAdd(onShoppinglistItemAdd);
-    ApiService.getInstance()
-        .offShoppinglistItemRemove(onShoppinglistItemRemove);
-    LocationService.requestedShoppingList
-        .removeListener(_handleRequestedShoppingList);
+    if (_listenToServices) {
+      ApiService.getInstance().removeListener(_onConnectionChange);
+      ApiService.getInstance().offShoppinglistAdd(onShoppinglistAdd);
+      ApiService.getInstance().offShoppinglistUpdate(onShoppinglistUpdate);
+      ApiService.getInstance().offShoppinglistDelete(onShoppinglistDelete);
+      ApiService.getInstance().offShoppinglistItemAdd(onShoppinglistItemAdd);
+      ApiService.getInstance()
+          .offShoppinglistItemRemove(onShoppinglistItemRemove);
+      LocationService.requestedShoppingList
+          .removeListener(_handleRequestedShoppingList);
+    }
     super.close();
   }
 
@@ -247,8 +266,14 @@ class ShoppinglistCubit extends Cubit<ShoppinglistCubitState> {
     final l = List.of(state.selectedListItems);
     if (l.contains(item)) {
       l.remove(item);
+      if (item.id != null) {
+        _selectedItemTimestamps.remove(item.id);
+      }
     } else {
       l.insert(0, item);
+      if (item.id != null) {
+        _selectedItemTimestamps[item.id!] = _now();
+      }
     }
     emit(state.copyWith(selectedListItems: l));
   }
@@ -259,8 +284,29 @@ class ShoppinglistCubit extends Cubit<ShoppinglistCubitState> {
         _state.selectedListItems.isEmpty) {
       return;
     }
-    final selectedItems = _state.selectedListItems
-        .sorted((a, b) => a.id?.compareTo(b.id ?? 0) ?? -1);
+    final itemTimestamps = <int, DateTime>{};
+    for (final item in _state.selectedListItems) {
+      final id = item.id;
+      final tappedAt = id != null ? _selectedItemTimestamps[id] : null;
+      if (id != null && tappedAt != null) {
+        itemTimestamps[id] = tappedAt;
+      }
+    }
+    _selectedItemTimestamps.clear();
+
+    final selectedItems = _state.selectedListItems.sorted((a, b) {
+      final aTime = a.id != null ? itemTimestamps[a.id!] : null;
+      final bTime = b.id != null ? itemTimestamps[b.id!] : null;
+      if (aTime != null && bTime != null) {
+        final cmp = aTime.compareTo(bTime);
+        if (cmp != 0) return cmp;
+      } else if (aTime != null) {
+        return -1;
+      } else if (bTime != null) {
+        return 1;
+      }
+      return a.id?.compareTo(b.id ?? 0) ?? -1;
+    });
     final l = List.of(_state.selectedShoppinglist!.items);
     l.removeWhere(selectedItems.contains);
     final recent = List.of(_state.selectedShoppinglist!.recentItems);
@@ -297,11 +343,12 @@ class ShoppinglistCubit extends Cubit<ShoppinglistCubitState> {
                   .copyWith(items: l, recentItems: recent)),
           selectedListItems: []));
     }
-    if (!await TransactionHandler.getInstance()
+    if (!await _transactionHandler
         .runTransaction(TransactionShoppingListRemoveItems(
       household: household,
       shoppinglist: _state.selectedShoppinglist!,
       items: selectedItems,
+      itemTimestamps: itemTimestamps,
     ))) {
       await refresh();
     }
@@ -332,6 +379,9 @@ class ShoppinglistCubit extends Cubit<ShoppinglistCubitState> {
         key: 'selectedShoppinglist',
         value: shoppingList.id!,
       );
+    }
+    if (shoppingList.id != state.selectedShoppinglistId) {
+      _selectedItemTimestamps.clear();
     }
     emit(state.copyWith(
       selectedListItems:
@@ -404,16 +454,20 @@ class ShoppinglistCubit extends Cubit<ShoppinglistCubitState> {
 
     Future<List<Category>> categories = fetchCategories(true);
 
+    final retainedSelected = state.selectedListItems
+        .map((e) =>
+            shoppingList!.items.firstWhereOrNull((item) => item.id == e.id))
+        .nonNulls
+        .toList();
+    final retainedIds = retainedSelected.map((e) => e.id).nonNulls.toSet();
+    _selectedItemTimestamps.removeWhere((id, _) => !retainedIds.contains(id));
+
     final resState = LoadingShoppinglistCubitState(
       shoppinglists: shoppingLists,
       selectedShoppinglistId: shoppingList.id,
       categories: await categories,
       sorting: state.sorting,
-      selectedListItems: state.selectedListItems
-          .map((e) =>
-              shoppingList!.items.firstWhereOrNull((item) => item.id == e.id))
-          .nonNulls
-          .toList(),
+      selectedListItems: retainedSelected,
     );
 
     if (state is LoadingShoppinglistCubitState) {
@@ -488,6 +542,13 @@ class ShoppinglistCubit extends Cubit<ShoppinglistCubitState> {
           description: queryDescription ?? '',
         ));
       }
+      final retainedSelected = state.selectedListItems
+          .map((e) =>
+              shoppinglist?.items.firstWhereOrNull((item) => item.id == e.id))
+          .nonNulls
+          .toList();
+      final retainedIds = retainedSelected.map((e) => e.id).nonNulls.toSet();
+      _selectedItemTimestamps.removeWhere((id, _) => !retainedIds.contains(id));
       resState = SearchShoppinglistCubitState(
         shoppinglists: shoppingLists,
         selectedShoppinglistId: selectedShoppinglistId,
@@ -495,23 +556,22 @@ class ShoppinglistCubit extends Cubit<ShoppinglistCubitState> {
         query: query,
         categories: await categories,
         sorting: state.sorting,
-        selectedListItems: state.selectedListItems
-            .map((e) =>
-                shoppinglist?.items.firstWhereOrNull((item) => item.id == e.id))
-            .nonNulls
-            .toList(),
+        selectedListItems: retainedSelected,
       );
     } else {
+      final retainedSelected = state.selectedListItems
+          .map((e) =>
+              shoppinglist?.items.firstWhereOrNull((item) => item.id == e.id))
+          .nonNulls
+          .toList();
+      final retainedIds = retainedSelected.map((e) => e.id).nonNulls.toSet();
+      _selectedItemTimestamps.removeWhere((id, _) => !retainedIds.contains(id));
       resState = ShoppinglistCubitState(
         shoppinglists: shoppingLists,
         selectedShoppinglistId: selectedShoppinglistId,
         categories: await categories,
         sorting: state.sorting,
-        selectedListItems: state.selectedListItems
-            .map((e) =>
-                shoppinglist?.items.firstWhereOrNull((item) => item.id == e.id))
-            .nonNulls
-            .toList(),
+        selectedListItems: retainedSelected,
       );
     }
     if (query == _refreshCurrentQuery) {

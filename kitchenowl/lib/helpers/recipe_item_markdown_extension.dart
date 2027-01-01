@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
@@ -8,6 +9,18 @@ import 'package:kitchenowl/models/item.dart';
 import 'package:kitchenowl/models/recipe.dart';
 import 'package:kitchenowl/widgets/item_chip.dart';
 import 'package:markdown/markdown.dart' as md;
+
+/// The item an `@` reference in a description points to. References can't contain
+/// punctuation, so it is ignored in the item names unless one matches exactly.
+RecipeItem? findReferencedItem(List<RecipeItem> items, String reference) {
+  final punctuation =
+      RegExp(r"""\n|\.|\(|\)|\\|\/|\?|\*|\+|,|!|%|$|#|@|^|;|:|"|=|~|{""");
+
+  return items.firstWhereOrNull((e) => e.name.toLowerCase() == reference) ??
+      items.firstWhereOrNull(
+        (e) => e.name.toLowerCase().replaceAll(punctuation, "") == reference,
+      );
+}
 
 class RecipeItemMarkdownBuilder extends MarkdownElementBuilder {
   final List<RecipeItem> items;
@@ -24,9 +37,7 @@ class RecipeItemMarkdownBuilder extends MarkdownElementBuilder {
   ) {
     if ((parentStyle?.fontSize ?? 0) > 14) return null;
 
-    RecipeItem item = items.firstWhere(
-      (e) => e.name.toLowerCase() == element.textContent,
-    );
+    RecipeItem item = findReferencedItem(items, element.textContent)!;
     String? overridenDescription = element.attributes["description"];
     if (overridenDescription != null && itemScaledFactor != null) {
       overridenDescription =
@@ -51,12 +62,6 @@ class RecipeCubitItemMarkdownBuilder extends MarkdownElementBuilder {
 
   RecipeCubitItemMarkdownBuilder({required this.cubit});
 
-  String cleanItemName(String name) {
-    return name.toLowerCase().replaceAll(
-        RegExp(r"""\n|\.|\(|\)|\\|\/|\?|\*|\+|,|!|%|$|#|@|^|;|:|"|=|~|{"""),
-        "");
-  }
-
   @override
   Widget? visitElementAfterWithContext(
     BuildContext context,
@@ -73,17 +78,20 @@ class RecipeCubitItemMarkdownBuilder extends MarkdownElementBuilder {
           child: BlocBuilder<RecipeCubit, RecipeState>(
             bloc: cubit,
             buildWhen: (previous, current) =>
-                previous.dynamicRecipe.items.firstWhere(
-                      (e) => cleanItemName(e.name) == element.textContent,
+                findReferencedItem(
+                      previous.dynamicRecipe.items,
+                      element.textContent,
                     ) !=
-                    current.dynamicRecipe.items.firstWhere(
-                      (e) => cleanItemName(e.name) == element.textContent,
+                    findReferencedItem(
+                      current.dynamicRecipe.items,
+                      element.textContent,
                     ) ||
                 previous.selectedYields != current.selectedYields,
             builder: (context, state) {
-              RecipeItem item = state.dynamicRecipe.items.firstWhere(
-                (e) => cleanItemName(e.name) == element.textContent,
-              );
+              RecipeItem item = findReferencedItem(
+                state.dynamicRecipe.items,
+                element.textContent,
+              )!;
 
               String? overridenDescription = element.attributes["description"];
               if (overridenDescription != null &&
@@ -121,11 +129,7 @@ class RecipeExplicitItemMarkdownSyntax extends md.InlineSyntax {
   @override
   bool onMatch(md.InlineParser parser, Match match) {
     final name = match[1]!.replaceAll("_", " ").trim().toLowerCase();
-    if (!recipe.items
-        .map((e) => e.name.toLowerCase().replaceAll(
-            RegExp(r"""\n|\.|\(|\)|\\|\/|\?|\*|\+|,|!|%|$|#|@|^|;|:|"|=|~|{"""),
-            ""))
-        .contains(name)) {
+    if (findReferencedItem(recipe.items, name) == null) {
       parser.advanceBy(1);
 
       return false;

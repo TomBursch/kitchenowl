@@ -136,8 +136,11 @@ extension ShoppinglistApi on ApiService {
       '${route(shoppinglist: shoppinglist)}/items',
       body: jsonEncode({
         "items": items.map((item) {
-          final removedAt =
-              (item.id != null ? itemTimestamps?[item.id!] : null) ?? time;
+          final itemId = item.id;
+          final removedAt = (itemId != null && itemTimestamps != null
+                  ? itemTimestamps[itemId]
+                  : null) ??
+              time;
           return {
             'item_id': item.id,
             if (removedAt != null)

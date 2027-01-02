@@ -43,6 +43,13 @@ class Category(Model, DbModelAuthorizeMixin):
         res = self.obj_to_dict()
         return res
 
+    def delete(self):
+        # Default items without a category would get their template category
+        # back at the next start (see importLanguage), so they count as edited
+        for item in self.items:
+            item.default = False
+        super().delete()
+
     @classmethod
     def all_by_ordering(cls, household_id: int):
         return (
@@ -118,6 +125,7 @@ class Category(Model, DbModelAuthorizeMixin):
 
         for item in Item.query.filter(Item.category_id == other.id).all():
             item.category_id = self.id
+            item.default = False  # the import would undo the merge
             db.session.add(item)
 
         try:
